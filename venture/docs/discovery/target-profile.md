@@ -1,4 +1,4 @@
-# Target Profile — ScopePilot Customer Discovery
+# Target Profile — ScopeBrim Customer Discovery
 
 No real people, companies, emails, or phone numbers appear here.
 

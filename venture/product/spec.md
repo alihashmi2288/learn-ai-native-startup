@@ -1,6 +1,6 @@
 # Spec: Step 16 Foundation Comparison Worker (`lookupScopeHistory`)
 
-One small read-only ScopePilot worker built twice from the same spec:
+One small read-only ScopeBrim worker built twice from the same spec:
 - **`src/pi-worker.ts`** — durable checkpoint-per-turn worker (modeling Pi Durable inside a SQLite Durable Object).
 - **`src/sdk-worker.ts`** — non-durable in-memory worker (modeling OpenAI Agents SDK inside a Durable Object with no custom checkpointing added).
 

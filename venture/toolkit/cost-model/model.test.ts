@@ -6,7 +6,7 @@ import {
   type JobAssumptions,
 } from "./model.ts";
 
-describe("ScopePilot cost model (Step 13)", () => {
+describe("ScopeBrim cost model (Step 13)", () => {
   it("1. computes job cost as exact sum of model + runtime + review (hand-worked)", () => {
     const simple: JobAssumptions = {
       workItems: [

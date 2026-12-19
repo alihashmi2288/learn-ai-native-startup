@@ -1,4 +1,4 @@
-Done when: `venture/toolkit/tiny-worker/` runs one ScopePilot tool (`lookupScopeTemplates`) inside a 5-turn / $0.05 capped agent loop, offline fixture tests pass with zero key, one real run saves `trace.json` with no key inside it, and I explain the six words in my own words.
+Done when: `venture/toolkit/tiny-worker/` runs one ScopeBrim tool (`lookupScopeTemplates`) inside a 5-turn / $0.05 capped agent loop, offline fixture tests pass with zero key, one real run saves `trace.json` with no key inside it, and I explain the six words in my own words.
 
 Route: On my own
 Hours: in class 0 · at home ___ · with real people 0 · total ___
@@ -9,10 +9,10 @@ Hours: in class 0 · at home ___ · with real people 0 · total ___
 
 - Built `venture/toolkit/tiny-worker/` (strict TypeScript, Node 24, Vitest):
   - `src/types.ts` — shared types for messages, tools, model responses, trace entries, and loop outcomes.
-  - `src/tool.ts` — `lookupScopeTemplates` tool returning synthetic ScopePilot milestones, multi-currency base estimates (`USD`, `AED`, `PKR`), and explicit exclusions.
+  - `src/tool.ts` — `lookupScopeTemplates` tool returning synthetic ScopeBrim milestones, multi-currency base estimates (`USD`, `AED`, `PKR`), and explicit exclusions.
   - `src/loop.ts` — `runAgentLoop()` enforcing a **5-turn cap** and **$0.05 cap** in code, plus per-call token cost calculation (`$3/M` input, `$15/M` output default rate) and `trace` collection.
   - `src/client.ts` — thin **Gemini API free-tier** client (`gemini-3.5-flash-lite`) using built-in `fetch` and sending `GEMINI_API_KEY` in the `x-goog-api-key` header (never in the URL, never hard-coded, never logged).
-  - `src/run.ts` — CLI runner loading local git-ignored `.env`, running one sample ScopePilot client brief, and writing `trace.json` with both `billedCostUsd: 0` (free tier) and estimated equivalent cost used by the `$0.05` cap guard.
+  - `src/run.ts` — CLI runner loading local git-ignored `.env`, running one sample ScopeBrim client brief, and writing `trace.json` with both `billedCostUsd: 0` (free tier) and estimated equivalent cost used by the `$0.05` cap guard.
   - `fixtures/` — recorded JSON fixtures (`recorded-scope.json`, `loop-forever.json`, `expensive-run.json`) for offline, zero-key tests.
   - `test/loop.test.ts` — 4 Vitest tests verifying normal tool call + answer, `turn_cap` stop at 5 turns, `dollar_cap` stop at `$0.05`, and token cost math.
 - Logged the provider switch (Anthropic default → Gemini API free tier) honestly in `venture/docs/decision-log.md` to stay within my `$0–$20/month` cap (`AGENTS.md` allows swapping defaults with a written reason when tests still pass, and `docs/quratulain-zero-cost-ai-workflow.md` covers zero-cost routes).
@@ -26,7 +26,7 @@ Hours: in class 0 · at home ___ · with real people 0 · total ___
 - Stop reason: `model_answer` (called `lookupScopeTemplates` on Turn 1 with `{"projectType":"ecommerce_storefront","currency":"AED"}`, returned formatted estimate/milestones/exclusions on Turn 2)
 - Total turns: `2` (cap: `5`)
 - Billed cost / Est. guard cost: `$0.00` billed (free tier) / `$0.003849` est. guard cost (cap: `$0.05`)
-- Output verified in `venture/toolkit/tiny-worker/trace.json` (zero secrets, zero PII).
+- Output verified in `venture/toolkit/tiny-worker/trace.json` (zero secrets, zero PII; historical real run generated while the project was named **ScopePilot**, kept unmodified after the rename to **ScopeBrim**).
 - Fix logged during run: Gemini 3 requires echoing `thoughtSignature` back on `functionCall` parts in Turn 2; added adapter-local signature map inside `src/client.ts` (keeping `types.ts` and `loop.ts` provider-agnostic) and tightened the system instruction after the first Turn 2 returned only `","`.
 
 ## The six words (in my own words)

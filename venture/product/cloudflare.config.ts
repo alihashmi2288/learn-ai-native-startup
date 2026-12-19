@@ -1,11 +1,11 @@
-// Typed Cloudflare CLI (`cf`) config for ScopePilot's single Worker codebase.
+// Typed Cloudflare CLI (`cf`) config for ScopeBrim's single Worker codebase.
 // Compatibility date set to today in UTC (2026-12-19).
 export default {
-  name: "scopepilot-staging",
+  name: "scopebrim-staging",
   main: "src/index.ts",
   compatibilityDate: "2026-12-19",
   exports: {
-    ScopePilotWorkerDO: {
+    ScopeBrimWorkerDO: {
       type: "durableObject",
       storage: "sqlite",
     },

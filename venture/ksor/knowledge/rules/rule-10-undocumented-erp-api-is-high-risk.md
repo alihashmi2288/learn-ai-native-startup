@@ -3,7 +3,7 @@ id: rule-10
 title: "Flag undocumented third-party APIs as HIGH risk"
 status: draft
 owner: human:founder
-audience: scopepilot-worker
+audience: scopebrim-worker
 version: 1
 approval: null
 ---

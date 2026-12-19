@@ -1,6 +1,6 @@
-# Interview Guide — ScopePilot (Audited, No Pitch)
+# Interview Guide — ScopeBrim (Audited, No Pitch)
 
-**Goal:** Test all 3 riskiest assumptions in [`venture/docs/problem.md`](../problem.md) strictly through **recent past events** (never future hypotheticals, never pitching ScopePilot).  
+**Goal:** Test all 3 riskiest assumptions in [`venture/docs/problem.md`](../problem.md) strictly through **recent past events** (never future hypotheticals, never pitching ScopeBrim).  
 **Duration:** 20 minutes. Read [`consent.md`](consent.md) first.
 
 ## Final 10 Questions (Audited)

@@ -1,8 +1,8 @@
-# Promptfoo evaluation config for ScopePilot's tiny-worker (Step 6).
+# Promptfoo evaluation config for ScopeBrim's tiny-worker (Step 6).
 # Checks code assertions FIRST (exact template/currency/exclusions),
 # and reserves a model-graded rubric ONLY for reasoning soundness.
 # Cases live in golden/cases.jsonl so they stay portable across frameworks.
-description: "ScopePilot Step 6 — Golden Set Evaluation (Dev + Held-Out Split)"
+description: "ScopeBrim Step 6 — Golden Set Evaluation (Dev + Held-Out Split)"
 
 prompts:
   - "{{input}}"

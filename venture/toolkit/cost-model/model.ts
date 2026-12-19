@@ -1,4 +1,4 @@
-// Deterministic unit-economics cost model for ScopePilot (Step 13).
+// Deterministic unit-economics cost model for ScopeBrim (Step 13).
 // Prices dated 2026-12-19. Every assumption is labelled measured | quoted | guessed.
 
 export type EvidenceLabel = "measured" | "quoted" | "guessed";
@@ -48,7 +48,7 @@ export type JobAssumptions = {
   volumeEvidence: EvidenceLabel;
 };
 
-// Default planning model for ScopePilot (using standard Sonnet-class pricing as a
+// Default planning model for ScopeBrim (using standard Sonnet-class pricing as a
 // conservative paid-production stress test, NOT free-tier $0).
 export const DEFAULT_JOB_ASSUMPTIONS: JobAssumptions = {
   workItems: [

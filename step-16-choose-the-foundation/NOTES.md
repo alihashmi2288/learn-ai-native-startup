@@ -7,10 +7,10 @@ Hours: in class 0 · at home ___ · with real people 0 · total ___
 
 ## What I did
 
-- Initialized **`venture/product/`** (ScopePilot's single codebase from Step 16 onward):
+- Initialized **`venture/product/`** (ScopeBrim's single codebase from Step 16 onward):
   - `CLAUDE.md` — pins `agents` `0.35.x`, `@earendil-works/pi-durable` `1.8.x`, `@earendil-works/pi-ai` `1.8.x`, `@openai/agents` `0.23.x`, Node `24.x`, `cf` `1.0.x`, plus `api.memo()`, tenant-isolation, and secret rules.
   - `AGENTS.md` — 1-line pointer to `venture/product/CLAUDE.md`.
-  - `cloudflare.config.ts` — typed `cf` config (`compatibilityDate: "2026-12-19"`, SQLite DO `ScopePilotWorkerDO`).
+  - `cloudflare.config.ts` — typed `cf` config (`compatibilityDate: "2026-12-19"`, SQLite DO `ScopeBrimWorkerDO`).
   - `spec.md` — read-only `lookupScopeHistory` spec with 3 required failure tests.
   - `src/shared.ts`, `src/pi-worker.ts`, `src/sdk-worker.ts`, and `test/foundation.test.ts` (Vitest):
     - **Kill test result:** Pi Durable checkpoint model resumed after Turn 1 crash with **`1` tool execution**; plain SDK-in-DO model lost in-memory state and repeated Turn 1 (**`2` tool executions**).
@@ -37,5 +37,5 @@ Missed: none
 ## Reflection
 
 - What I learned: Comparing two harnesses fairly means holding the spec, read-only tool, and cases constant, then killing both mid-run and pricing both with my Step 13 numbers—checkpointed durable execution resumed cleanly with 1 tool execution instead of repeating Turn 1 (2 executions), and swapping to `gemini-3.5-flash-lite` works only if I still check quality on the same golden set and compare cost per successful job.
-- What was hard, and how I got past it: Separating the worker's foundation (what each ScopePilot job runs on) from the future platform layer and making sure I didn't let the agent pick for me—I kept the Open Stack choice logged as my decision with reversal criteria and pinned dependency ranges in `venture/product/CLAUDE.md` so updates can't silently change behavior.
+- What was hard, and how I got past it: Separating the worker's foundation (what each ScopeBrim job runs on) from the future platform layer and making sure I didn't let the agent pick for me—I kept the Open Stack choice logged as my decision with reversal criteria and pinned dependency ranges in `venture/product/CLAUDE.md` so updates can't silently change behavior.
 - What I will learn next on my own: Running the same mid-run kill test against a live deployed Cloudflare Durable Object (not just the 64ms offline Vitest suite) and checking `gemini-3.5-flash-lite` pass rates on my real Step 6 golden set once I fill the `expected` answers.

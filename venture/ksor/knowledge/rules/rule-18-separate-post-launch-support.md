@@ -3,7 +3,7 @@ id: rule-18
 title: "Separate post-launch bug window from new features"
 status: draft
 owner: human:founder
-audience: scopepilot-worker
+audience: scopebrim-worker
 version: 1
 approval: null
 ---

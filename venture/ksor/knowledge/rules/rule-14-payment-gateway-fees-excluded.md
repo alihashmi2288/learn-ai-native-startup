@@ -3,7 +3,7 @@ id: rule-14
 title: "Exclude payment processor fees and merchant approval"
 status: draft
 owner: human:founder
-audience: scopepilot-worker
+audience: scopebrim-worker
 version: 1
 approval: null
 ---

@@ -3,7 +3,7 @@ id: rule-15
 title: "Keep real client PII out of templates and tests"
 status: draft
 owner: human:founder
-audience: scopepilot-worker
+audience: scopebrim-worker
 version: 1
 approval: null
 ---

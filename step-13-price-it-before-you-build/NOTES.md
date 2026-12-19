@@ -8,7 +8,7 @@ Hours: in class 0 · at home ___ · with real people 0 · total ___
 ## What I did
 
 - Built [`venture/toolkit/cost-model/`](../venture/toolkit/cost-model/) (`SPEC.md`, `model.ts`, `model.test.ts`, strict TypeScript + Vitest):
-  - Breaks 1 ScopePilot accepted proposal into `scope_risk_triage`, `scope_draft` (`548` input tokens **measured** from Step 2 `trace.json`), `calculate_scope_quote` (code = `$0.00` **measured**), `followup_draft`, runtime, and human review minutes.
+  - Breaks 1 ScopeBrim accepted proposal into `scope_risk_triage`, `scope_draft` (`548` input tokens **measured** from Step 2 `trace.json`), `calculate_scope_quote` (code = `$0.00` **measured**), `followup_draft`, runtime, and human review minutes.
   - Labels every input `measured`, `quoted`, or `guessed` — **zero fake `INT-XX` quotes invented** (Step 12 is still `0 / 10` real calls).
   - Stress-tests paid Sonnet-class pricing (`$3/M` in, `$15/M` out) rather than hiding behind free-tier `$0`.
 - Wrote [`venture/docs/first-price.md`](../venture/docs/first-price.md): draft **`$4.00 / accepted proposal`** (`$20/mo` for 5), Contribution I **`$1.98/job` (`49.5%`)** at 5 min QA, and sensitivity table showing **human review minutes is `99.0%` of direct cost** — doubling review from 5 to 10 min flips Contribution I **negative (`-$0.0194/job`)**!
@@ -31,6 +31,6 @@ Missed: none
 
 ## Reflection
 
-- What I learned: Pricing before building turns vague optimism into unit economics—modeling one accepted ScopePilot proposal as tested code (`model.ts` + `model.test.ts`) exposed that human QA (99.0% of direct cost) drives Contribution I far more than tokens, and doubling review from 5 to 10 minutes flips it negative (-$0.0194/job).
+- What I learned: Pricing before building turns vague optimism into unit economics—modeling one accepted ScopeBrim proposal as tested code (`model.ts` + `model.test.ts`) exposed that human QA (99.0% of direct cost) drives Contribution I far more than tokens, and doubling review from 5 to 10 minutes flips it negative (-$0.0194/job).
 - What was hard, and how I got past it: Keeping every input honest while real customer interviews are still pending—I labeled each line strictly as `measured`, `quoted`, or `guessed` (using 548 measured input tokens from Step 2 `trace.json` and $0.00 deterministic code for `calculate_scope_quote`) with zero fake `INT-XX` quotes.
 - What I will learn next on my own: Replacing the `guessed` review minutes and willingness-to-pay inputs with timed prototype QA runs and real quotes from freelancer/agency interviews, then re-running `model.ts` to test whether $4.00 per accepted proposal ($20/mo for 5) holds up or needs tighter QA scoping.

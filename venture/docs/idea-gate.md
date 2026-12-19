@@ -1,4 +1,4 @@
-# Idea Gate — ScopePilot (Step 15, Honest Draft Pending Real Discovery Evidence)
+# Idea Gate — ScopeBrim (Step 15, Honest Draft Pending Real Discovery Evidence)
 
 > **Integrity rule:** Zero fabricated interviews, prototype sessions, pilots, or letters of intent. Passing an honest gate requires marking what is **not passed yet** plainly — never pretending unrun discovery passed.
 

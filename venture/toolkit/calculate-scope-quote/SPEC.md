@@ -1,6 +1,6 @@
 # SPEC: `calculateScopeQuote`
 
-One small, real function for **ScopePilot** (AI Proposal & Scope Builder): given a quote's target currency, optional discount, optional tax percentage, and a list of project milestones, return a deterministic, exact-money quote summary — or return a structured error when the input breaks a rule.
+One small, real function for **ScopeBrim** (AI Proposal & Scope Builder): given a quote's target currency, optional discount, optional tax percentage, and a list of project milestones, return a deterministic, exact-money quote summary — or return a structured error when the input breaks a rule.
 
 ## Signature
 

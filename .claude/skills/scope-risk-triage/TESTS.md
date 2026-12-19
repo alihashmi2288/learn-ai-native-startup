@@ -1,6 +1,6 @@
 # TESTS: `scope-risk-triage`
 
-Three anonymized ScopePilot briefs that **must** trigger the skill, plus one look-alike request that **must not**.
+Three anonymized ScopeBrim briefs that **must** trigger the skill, plus one look-alike request that **must not**.
 
 ## Description Tuning Record (Before → After)
 - **Initial draft description (too broad):** *"Helps with client projects, quotes, and proposals."*

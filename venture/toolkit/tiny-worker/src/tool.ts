@@ -1,4 +1,4 @@
-// One domain tool for ScopePilot: lookupScopeTemplates.
+// One domain tool for ScopeBrim: lookupScopeTemplates.
 // All data below is synthetic (made up) for the Founder's Toolkit.
 import type { ToolDefinition } from "./types.ts";
 
@@ -61,7 +61,7 @@ const TEMPLATES: Record<ScopeTemplate["projectType"], ScopeTemplate> = {
 export const LOOKUP_SCOPE_TEMPLATES_TOOL: ToolDefinition = {
   name: "lookupScopeTemplates",
   description:
-    "Look up ScopePilot's standard project milestones, multi-currency base estimates (USD, AED, PKR), and explicit exclusions for a project type before drafting a client scope summary.",
+    "Look up ScopeBrim's standard project milestones, multi-currency base estimates (USD, AED, PKR), and explicit exclusions for a project type before drafting a client scope summary.",
   input_schema: {
     type: "object",
     properties: {

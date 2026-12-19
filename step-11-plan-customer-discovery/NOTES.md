@@ -7,7 +7,7 @@ Hours: in class 0 · at home ___ · with real people 0 · total ___
 
 ## What I did
 
-- Built the full ScopePilot customer-discovery kit in [`venture/docs/discovery/`](../venture/docs/discovery/):
+- Built the full ScopeBrim customer-discovery kit in [`venture/docs/discovery/`](../venture/docs/discovery/):
   - `target-profile.md` — 2 personas, prioritizing **2–10 person digital agencies first** (tests Assumption #3 & Team Tier hypothesis) and solo web devs second; screening rule excludes AI-enthusiast bias.
   - `interview-guide.md` — 10 past-behavior questions mapping directly to all 3 riskiest assumptions (`A1–A3` in `problem.md`), 3 deflection probes, zero pitch, and an explicit audit table converting 4 rejected biased questions into past-event rewrites.
   - `outreach.md` — short, zero-pitch messages for LinkedIn DM, WhatsApp/community, and email, with a strict **max-2 follow-up cadence** (Day 3, Day 8, then stop).
@@ -34,4 +34,4 @@ Missed: none
 
 - What I learned: A real discovery interview stays strictly in the past — replacing "would you pay" or "don't you find" questions with "tell me about the last time" prompts and deflection probes stops polite yeses from polluting evidence. Anonymized IDs (`INT-XX`) and explicit consent keep the tracker clean inside Git.
 - What was hard, and how I got past it: Stripping pitch language and future-tense pricing questions out of `interview-guide.md` and `outreach.md` — I handled it by auditing 4 biased drafts into rewritten past-behavior questions and keeping `discovery-tracker.csv` strictly headers-only with zero PII columns or fake rows.
-- What I will learn next on my own: Running actual 20-minute calls with 2–10 person digital agencies (Priority 1) and solo web devs (Priority 2), probing past deflection answers like "scoping is fine mostly," and logging real anonymized observations without leading interviewees toward ScopePilot.
+- What I will learn next on my own: Running actual 20-minute calls with 2–10 person digital agencies (Priority 1) and solo web devs (Priority 2), probing past deflection answers like "scoping is fine mostly," and logging real anonymized observations without leading interviewees toward ScopeBrim.

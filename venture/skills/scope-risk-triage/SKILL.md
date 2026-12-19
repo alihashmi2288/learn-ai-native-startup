@@ -1,13 +1,13 @@
 ---
 name: scope-risk-triage
-description: Triages a raw client project brief or discovery summary for scope-creep risk, missing exclusions, currency/payment ambiguities, and pricing-model fit (fixed milestone vs. discovery-first vs. hourly) before drafting a ScopePilot proposal. Use ONLY when evaluating a client brief, RFP, or freelance/agency project inquiry for scoping risk and pricing structure. Do NOT use for summarizing customer-discovery interviews, writing marketing copy, calculating final tax/invoice totals, or debugging application code.
+description: Triages a raw client project brief or discovery summary for scope-creep risk, missing exclusions, currency/payment ambiguities, and pricing-model fit (fixed milestone vs. discovery-first vs. hourly) before drafting a ScopeBrim proposal. Use ONLY when evaluating a client brief, RFP, or freelance/agency project inquiry for scoping risk and pricing structure. Do NOT use for summarizing customer-discovery interviews, writing marketing copy, calculating final tax/invoice totals, or debugging application code.
 ---
 
-# Scope Risk Triage (ScopePilot Expert Skill)
+# Scope Risk Triage (ScopeBrim Expert Skill)
 
 Apply structured agency-scoping judgment to catch hidden scope creep and missing exclusions *before* sending a quote.
 
-> **Verification Status:** Written by ScopePilot's solo founder (builder + manual scoping operator) using AI-assisted drafting. Rules marked `AI expert, verified against [source]` were checked against primary docs/standards; rules marked `draft: verify with external agency expert` still require sign-off from an independent senior agency estimator before production reliance.
+> **Verification Status:** Written by ScopeBrim's solo founder (builder + manual scoping operator) using AI-assisted drafting. Rules marked `AI expert, verified against [source]` were checked against primary docs/standards; rules marked `draft: verify with external agency expert` still require sign-off from an independent senior agency estimator before production reliance.
 
 ## Rules
 
@@ -25,7 +25,7 @@ Apply structured agency-scoping judgment to catch hidden scope creep and missing
 
 4. **R4 — Never mix currencies inside a single quote.**
    Flag briefs referencing more than one currency (e.g., USD + AED + PKR) and force a single target billing currency before pricing.
-   - *Source:* `AI expert, verified against venture/toolkit/calculate-scope-quote/SPEC.md` (ScopePilot Rule 4: `CURRENCY_MISMATCH` hard refusal).
+   - *Source:* `AI expert, verified against venture/toolkit/calculate-scope-quote/SPEC.md` (ScopeBrim Rule 4: `CURRENCY_MISMATCH` hard refusal).
 
 5. **R5 — Flag unstated content, migration, and integration ownership.**
    If the brief requires copywriting, product photography, data migration from an old CMS, or undocumented third-party APIs, mark it **HIGH RISK** and assign an explicit owner (client vs. developer) before quoting.

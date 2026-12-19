@@ -1,6 +1,6 @@
-# Outreach Drafts & Follow-Up Cadence — ScopePilot
+# Outreach Drafts & Follow-Up Cadence — ScopeBrim
 
-**Rule:** Never pitch ScopePilot in outreach. Ask for 20 minutes to learn how they handled scoping and quotes recently. Keep all real names, handles, emails, and links strictly **outside this repo**.
+**Rule:** Never pitch ScopeBrim in outreach. Ask for 20 minutes to learn how they handled scoping and quotes recently. Keep all real names, handles, emails, and links strictly **outside this repo**.
 
 ## Channel 1 — LinkedIn DM (Agency Founders / Solo Devs)
 > Hi — I'm researching how small web agencies and independent devs turn messy client briefs into scopes and quotes today. Not selling anything. Would you be open to a quick 20-minute chat this week about how you handled your last proposal?

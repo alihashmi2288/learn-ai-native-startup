@@ -3,7 +3,7 @@ id: rule-09
 title: "Require sample data before quoting migrations"
 status: draft
 owner: human:founder
-audience: scopepilot-worker
+audience: scopebrim-worker
 version: 1
 approval: null
 ---

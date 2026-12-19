@@ -3,7 +3,7 @@ id: rule-05
 title: "Never mix currencies in one quote"
 status: draft
 owner: human:founder
-audience: scopepilot-worker
+audience: scopebrim-worker
 version: 1
 approval: null
 ---

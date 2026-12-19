@@ -9,7 +9,7 @@ Hours: in class 0 · at home ___ · with real people 0 · total ___
 
 - Built two Agent Skills in `venture/skills/` and copied both into `.claude/skills/` and `.agents/skills/`:
   1. **Founder skill:** `interview-debrief` (`SKILL.md` under 80 lines + `TESTS.md`) — converts anonymized customer-discovery notes into `Confirmed`, `Challenged`, and `Surprised` findings with short quotes, the question that drew each out, next non-leading questions, and a strict PII refusal rule.
-  2. **Expert skill (ScopePilot):** `scope-risk-triage` (`SKILL.md` + `TESTS.md`) — codifies 6 scoping-risk rules (`R1–R6`), **5 worked examples**, risk level, recommended pricing model, required exclusions, and max 4 clarifying questions.
+  2. **Expert skill (ScopeBrim):** `scope-risk-triage` (`SKILL.md` + `TESTS.md`) — codifies 6 scoping-risk rules (`R1–R6`), **5 worked examples**, risk level, recommended pricing model, required exclusions, and max 4 clarifying questions.
 - **Honest verification status:** Rules verified against code/standards (`R2`, `R4`, `R6` boundary) are marked `AI expert, verified against [...]`; operator-practice rules (`R1`, `R3`, `R5`, plus legal/compliance specifics of `R6`) are honestly marked `draft: verify with external agency expert` until a senior agency estimator signs off before production reliance.
 - Tuned both `description` fields from overly broad first drafts to narrow positive triggers + explicit negative exclusions (`Do NOT use for...`), documented in each skill's `TESTS.md`.
 - Logged the expert-skill choice in `venture/docs/decision-log.md` (`Who decided: Me`).
@@ -33,4 +33,4 @@ Missed: none
 
 - What I learned: Keeping `CLAUDE.md` lean for always-on rules and moving repeatable procedures into skills keeps context sharp—and a skill's description is what actually controls when it triggers, not just what is inside the body.
 - What was hard, and how I got past it: Writing trigger descriptions narrow enough to avoid false positives while still catching natural phrasing—I handled it by testing both positive inputs and at least one negative prompt that should not load the skill.
-- What I will learn next on my own: How to decide cleanly between a skill (judgment/procedures), an MCP tool (live data/actions), and a hard permission/hook (non-negotiable safety rules) as ScopePilot grows.
+- What I will learn next on my own: How to decide cleanly between a skill (judgment/procedures), an MCP tool (live data/actions), and a hard permission/hook (non-negotiable safety rules) as ScopeBrim grows.

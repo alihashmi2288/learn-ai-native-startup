@@ -1,4 +1,4 @@
-// Deterministic, exact-money quote calculator for ScopePilot.
+// Deterministic, exact-money quote calculator for ScopeBrim.
 // Implemented strictly against SPEC.md without modifying quote.test.ts.
 
 export type Currency = "USD" | "AED" | "PKR";

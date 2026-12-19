@@ -9,7 +9,7 @@ Hours: in class 0 · at home ___ · with real people 0 · total ___
 ## What I did
 
 - Added the complete Step 6 evaluation harness inside `venture/toolkit/tiny-worker/`:
-  - `golden/cases.jsonl` — **20 synthetic ScopePilot cases** (`15` common, `3` awkward, `2` costly/dangerous), with **5 marked `held_out: true`** (`C-16` through `C-20`). All `"expected"` fields intentionally left blank per Step 6's rule so I fill them myself before running evals.
+  - `golden/cases.jsonl` — **20 synthetic ScopeBrim cases** (`15` common, `3` awkward, `2` costly/dangerous), with **5 marked `held_out: true`** (`C-16` through `C-20`). All `"expected"` fields intentionally left blank per Step 6's rule so I fill them myself before running evals.
   - `prices.ts` — published token rates with `checkedDate: "2026-12-19"` for two models (`claude-sonnet-4-5` standard reference vs. `gemini-3.5-flash-lite` economy/free tier) plus `computeEffectiveCostPerJob()` (factoring in human rework cost per failure).
   - `provider.ts` — custom Promptfoo TypeScript provider wrapping `runAgentLoop` (reads `GEMINI_API_KEY` from local env only; never logs or commits keys).
   - `promptfooconfig.yaml` — Promptfoo config running **code assertions first**, reserving `llm-rubric` judge ONLY for reasoning soundness.
@@ -18,7 +18,7 @@ Hours: in class 0 · at home ___ · with real people 0 · total ___
 ## Model choice (honest baseline, no fabricated comparison scores)
 
 - **Active baseline choice:** `gemini-3.5-flash-lite` (as configured in `prices.ts`, free-tier `GEMINI_API_KEY` from git-ignored `.env`, no paid billing enabled).
-- **Rationale:** Keeps spend strictly inside my `$0–$20/month` Step 00 cap (no Anthropic API key currently available) while giving me a reproducible baseline across the 20-case ScopePilot golden set.
+- **Rationale:** Keeps spend strictly inside my `$0–$20/month` Step 00 cap (no Anthropic API key currently available) while giving me a reproducible baseline across the 20-case ScopeBrim golden set.
 - **Revisit trigger:** Once I fill `expected` in `golden/cases.jsonl` and run real evaluations, I will re-run `computeEffectiveCostPerJob()` with measured pass/error rates—if rework cost pushes the effective cost per job higher than a stronger model, I will log a model upgrade decision in `venture/docs/decision-log.md`.
 
 ## Defence 1 outline (max 5 minutes — Milestone 1 pass/fail)
@@ -46,4 +46,4 @@ Missed: none
 
 - What I learned: Measuring an AI worker honestly requires fixing `expected` answers and holding out unseen cases (`C-16` to `C-20`) before iterating, checking deterministic fields in code first, and comparing **effective cost per job** (model spend + human rework cost) instead of per-token price alone.
 - What was hard, and how I got past it: Avoiding fake precision while keeping zero-key tests—I handled it by generating an honest baseline `eval-report.md` with `0` fabricated scores, separating code assertions from `llm-rubric`, and keeping the live run pending until my own `expected` answers are filled in `golden/cases.jsonl`.
-- What I will learn next on my own: Calibrating the `llm-rubric` judge on ScopePilot reasoning cases against my own manual grades so I know how often the judge agrees with me before trusting eval numbers.
+- What I will learn next on my own: Calibrating the `llm-rubric` judge on ScopeBrim reasoning cases against my own manual grades so I know how often the judge agrees with me before trusting eval numbers.

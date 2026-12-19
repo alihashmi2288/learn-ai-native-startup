@@ -3,7 +3,7 @@ id: rule-20
 title: "Require human approval before client send"
 status: draft
 owner: human:founder
-audience: scopepilot-worker
+audience: scopebrim-worker
 version: 1
 approval: null
 ---
@@ -11,7 +11,7 @@ approval: null
 # Require human approval before client send
 
 ## Rule
-ScopePilot drafts scopes and follow-up messages; a human must review and approve every quote before it reaches a client.
+ScopeBrim drafts scopes and follow-up messages; a human must review and approve every quote before it reaches a client.
 
 ## Anonymized Example
 Worker outputs draft proposal; client send requires explicit founder/user action.

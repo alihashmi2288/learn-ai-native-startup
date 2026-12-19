@@ -3,7 +3,7 @@ id: rule-11
 title: "Trigger compliance gate on regulated data"
 status: draft
 owner: human:founder
-audience: scopepilot-worker
+audience: scopebrim-worker
 version: 1
 approval: null
 ---

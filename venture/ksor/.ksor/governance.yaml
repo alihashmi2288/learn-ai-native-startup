@@ -1,5 +1,5 @@
 version: 1
-instance: scopepilot-ksor
+instance: scopebrim-ksor
 authorities:
   - path: "knowledge/rules/"
     owner_role: "human:founder"

@@ -28,7 +28,7 @@ const resultsPath = resolve("eval-results.json");
 const hasLiveResults = existsSync(resultsPath);
 
 const lines: string[] = [
-  "# ScopePilot Eval Report (Step 6)",
+  "# ScopeBrim Eval Report (Step 6)",
   "",
   "## Golden Set Summary",
   `- Total cases: **${cases.length}** (${devCases.length} dev · **${heldOutCases.length} held-out**)`,

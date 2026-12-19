@@ -1,4 +1,4 @@
-// Runs ScopePilot's tiny worker once on a sample client brief via Gemini API free tier
+// Runs ScopeBrim's tiny worker once on a sample client brief via Gemini API free tier
 // and writes trace.json. Never logs or writes your API key.
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";

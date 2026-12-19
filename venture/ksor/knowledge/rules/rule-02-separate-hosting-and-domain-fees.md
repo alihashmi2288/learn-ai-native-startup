@@ -3,7 +3,7 @@ id: rule-02
 title: "Exclude hosting and domain renewals"
 status: draft
 owner: human:founder
-audience: scopepilot-worker
+audience: scopebrim-worker
 version: 1
 approval: null
 ---

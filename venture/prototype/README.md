@@ -1,6 +1,6 @@
-# ScopePilot Prototype Prop (Step 14)
+# ScopeBrim Prototype Prop (Step 14)
 
-A single-file, zero-dependency interactive prop showing ScopePilot's one core interaction: **paste brief → risk check → single-currency milestone table → explicit exclusions → follow-up draft**.
+A single-file, zero-dependency interactive prop showing ScopeBrim's one core interaction: **paste brief → risk check → single-currency milestone table → explicit exclusions → follow-up draft**.
 
 ## How to Run
 Open `index.html` directly in any browser (no `npm install`, no server, no API key, no database, no login).

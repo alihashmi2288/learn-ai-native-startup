@@ -3,7 +3,7 @@ id: rule-12
 title: "Refuse unlimited revisions and lifetime free ops"
 status: draft
 owner: human:founder
-audience: scopepilot-worker
+audience: scopebrim-worker
 version: 1
 approval: null
 ---

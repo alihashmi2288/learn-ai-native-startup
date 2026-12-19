@@ -1,8 +1,8 @@
-# Founders & Ownership — ScopePilot (Solo Founder, Open to Founding Pair)
+# Founders & Ownership — ScopeBrim (Solo Founder, Open to Founding Pair)
 
 ## 1. Who Owns What
 
-Today **ScopePilot** is operated by a **solo founder** (`human:founder`) holding both builder and initial domain-operator responsibilities, with AI strictly as a drafting/development teammate (never an approving authority).
+Today **ScopeBrim** is operated by a **solo founder** (`human:founder`) holding both builder and initial domain-operator responsibilities, with AI strictly as a drafting/development teammate (never an approving authority).
 
 | Area | Current Owner (Solo) | If a Domain Partner Joins |
 | --- | --- | --- |

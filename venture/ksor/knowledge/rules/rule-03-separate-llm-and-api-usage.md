@@ -3,7 +3,7 @@ id: rule-03
 title: "Exclude LLM and third-party API usage"
 status: draft
 owner: human:founder
-audience: scopepilot-worker
+audience: scopebrim-worker
 version: 1
 approval: null
 ---

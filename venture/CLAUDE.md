@@ -1,4 +1,4 @@
-# ScopePilot (working name)
+# ScopeBrim (working name)
 
 **Vertical:** Turning raw client web-project briefs and discovery notes into structured technical scopes, milestone tables, single-currency pricing breakdowns (`USD`, `AED`, or `PKR`), explicit exclusions, and ready-to-send follow-up messages — on every new client inquiry.
 **Beachhead:** Independent web developers and small digital agencies (1–10 people) quoting websites, e-commerce storefronts, and SaaS MVPs in PKT, UAE, UK, and EU working hours.

@@ -1,4 +1,4 @@
-# Foundation Memo — ScopePilot (Step 16)
+# Foundation Memo — ScopeBrim (Step 16)
 
 > **Date:** `2026-12-19` · **Decision owner:** `human:founder` (**Me**)  
 > **Honest label note:** Token counts from Step 2 `trace.json` are `measured`; the **64ms Vitest kill test (`1` vs `2` tool runs) is local/simulated** (live Cloudflare Durable Object crash test pending Step 18+). Cloud hosting/session fees and Claude Managed Agents session-hour pricing are `estimated` from published references — zero fabricated production invoices.
@@ -28,7 +28,7 @@
 
 **Why:**
 1. **Fits `$0–$20/month` budget cap:** Free tiers cover dev/toolkit; paid scale starts cheap without hosted per-session-hour fees.
-2. **Model independence:** Lets ScopePilot route cheap tasks (`followup_draft`, formatting) to `gemini-3.5-flash-lite` and hard scoping tasks to stronger models without rewriting the harness.
+2. **Model independence:** Lets ScopeBrim route cheap tasks (`followup_draft`, formatting) to `gemini-3.5-flash-lite` and hard scoping tasks to stronger models without rewriting the harness.
 3. **Built-in durability:** Checkpoints every turn in SQLite DO storage so crashes/waits never repeat side effects or bill idle compute.
 4. **Universal AI Application fit:** One Cloudflare Worker hosts **both** the standalone AI Worker and the stateless MCP connector (`/mcp`).
 

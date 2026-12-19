@@ -1,4 +1,4 @@
-Done when: Cloudflare billing alert and Neon free-tier limits are recorded, `venture/toolkit/cloud-afternoon/` has the Worker (`scopepilot-toolkit`), SQLite Durable Object (`CompanyCounter`), forced-RLS Neon migration, `.dev.vars.example`, passing isolation tests (3 tenant-wall checks + unforced failure proof), `cloud.png` screenshot of live `/rows`, `CLEANUP.md` confirming deletion, my practice score and reflection lines, and `step-05-done` tagged and pushed.
+Done when: Cloudflare billing alert and Neon free-tier limits are recorded, `venture/toolkit/cloud-afternoon/` has the Worker (`scopebrim-toolkit`), SQLite Durable Object (`CompanyCounter`), forced-RLS Neon migration, `.dev.vars.example`, passing isolation tests (3 tenant-wall checks + unforced failure proof), `cloud.png` screenshot of live `/rows`, `CLEANUP.md` confirming deletion, my practice score and reflection lines, and `step-05-done` tagged and pushed.
 
 Route: On my own
 Hours: in class 0 · at home ___ · with real people 0 · total ___
@@ -14,8 +14,8 @@ Hours: in class 0 · at home ___ · with real people 0 · total ___
 ## What I did
 
 - Built `venture/toolkit/cloud-afternoon/` (strict TypeScript, Node 24, Vitest):
-  - `cloudflare.config.ts` — typed `cf` config, Worker `scopepilot-toolkit`, `compatibilityDate: "2026-12-19"`, SQLite-backed Durable Object `CompanyCounter`.
-  - `migrations/001_notes_rls.sql` — creates `scopepilot_app` (`NOBYPASSRLS`), table `notes(id, company_id, body)`, `ENABLE` + `FORCE ROW LEVEL SECURITY`, `USING`/`WITH CHECK` policies on `NULLIF(current_setting('app.company_id', true), '')`, and 2 synthetic companies (`company-a`, `company-b`).
+  - `cloudflare.config.ts` — typed `cf` config, Worker `scopebrim-toolkit`, `compatibilityDate: "2026-12-19"`, SQLite-backed Durable Object `CompanyCounter`.
+  - `migrations/001_notes_rls.sql` — creates `scopebrim_app` (`NOBYPASSRLS`), table `notes(id, company_id, body)`, `ENABLE` + `FORCE ROW LEVEL SECURITY`, `USING`/`WITH CHECK` policies on `NULLIF(current_setting('app.company_id', true), '')`, and 2 synthetic companies (`company-a`, `company-b`).
   - `src/rls.ts` — transaction-scoped `set_config('app.company_id', $1, true)` SQL helper, `counterObjectName()`, and test store supporting `forceRls: true | false`.
   - `src/index.ts` — `/hello`, `/count/<company>`, and `/rows` (toolkit-only `x-test-company-id` header; from Step 20 onward, company always comes from verified sign-in).
   - `test/rls.test.ts` — 5 Vitest tests proving: (1) `company-a` gets only A's rows, (2) `company-a` filtering for `company-b` gets nothing, (3) unset company gets nothing, (4) turning `forceRls` off leaks rows (failure proof), and (5) per-transaction `set_config(..., true)` + isolated DO names.

@@ -1,6 +1,6 @@
-# Review Contract — ScopePilot (Version 1, Draft)
+# Review Contract — ScopeBrim (Version 1, Draft)
 
-Every proposal, technical scope, or client-facing quote produced by ScopePilot's AI Worker passes this contract **before** it leaves the workspace or reaches a client.
+Every proposal, technical scope, or client-facing quote produced by ScopeBrim's AI Worker passes this contract **before** it leaves the workspace or reaches a client.
 
 ## 1. Mandatory Pass-or-Fail Checks (Deterministic / Hard Gates)
 
@@ -29,4 +29,4 @@ Every item below must **PASS**; any single failure blocks sending:
 ## 4. Sign-Off (No Personal Details)
 
 - **Version 1 founder signature (build & test only):** `Role: human:founder` · `Date: ________` *(unsigned until founder reviews)*
-- **Who MUST sign before real customers rely on ScopePilot output:** An independent **qualified senior agency estimator / project-management expert** (or a paid professional reviewer / the pilot customer's own technical lead) must review the 20 KSoR rules and sign Version 2 of this contract before production customer reliance.
+- **Who MUST sign before real customers rely on ScopeBrim output:** An independent **qualified senior agency estimator / project-management expert** (or a paid professional reviewer / the pilot customer's own technical lead) must review the 20 KSoR rules and sign Version 2 of this contract before production customer reliance.

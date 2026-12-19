@@ -15,7 +15,7 @@ export async function runSdkWorker(params: {
 
   if (!isQuestionInScope(params.prompt)) {
     return {
-      answer: "Out of scope: ScopePilot only answers questions about your company's past quotes and scopes.",
+      answer: "Out of scope: ScopeBrim only answers questions about your company's past quotes and scopes.",
       refused: true,
       toolExecutions: 0,
       resumedFromCheckpoint: false,

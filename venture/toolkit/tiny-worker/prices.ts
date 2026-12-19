@@ -1,4 +1,4 @@
-// Published per-million token rates used for ScopePilot's Step 6 eval cost math.
+// Published per-million token rates used for ScopeBrim's Step 6 eval cost math.
 // Checked date: 2026-12-19. Verify against current provider pricing pages before production.
 
 export type ModelPricing = {

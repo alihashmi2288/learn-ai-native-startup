@@ -22,7 +22,7 @@ function createFixtureClient(responses: ModelResponse[], repeatLast = false): Mo
   };
 }
 
-describe("ScopePilot tiny-worker loop", () => {
+describe("ScopeBrim tiny-worker loop", () => {
   it("calls lookupScopeTemplates once with the right input and stops on model_answer", async () => {
     const client = createFixtureClient(loadFixture("recorded-scope.json"));
     const result = await runAgentLoop(

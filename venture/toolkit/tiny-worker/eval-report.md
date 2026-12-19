@@ -1,4 +1,4 @@
-# ScopePilot Eval Report (Step 6)
+# ScopeBrim Eval Report (Step 6)
 
 ## Golden Set Summary
 - Total cases: **20** (15 dev · **5 held-out**)

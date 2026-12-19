@@ -1,4 +1,4 @@
-// Custom Promptfoo provider wrapping ScopePilot's tiny-worker agent loop.
+// Custom Promptfoo provider wrapping ScopeBrim's tiny-worker agent loop.
 // Never logs or commits API keys. Reads GEMINI_API_KEY from local env only.
 import { createGeminiClient } from "./src/client.ts";
 import { runAgentLoop } from "./src/loop.ts";
@@ -12,7 +12,7 @@ type ProviderOptions = {
   };
 };
 
-export default class ScopePilotProvider {
+export default class ScopeBrimProvider {
   private readonly model: string;
   private readonly pricingKey: string;
 
@@ -22,7 +22,7 @@ export default class ScopePilotProvider {
   }
 
   id(): string {
-    return `scopepilot:${this.model}`;
+    return `scopebrim:${this.model}`;
   }
 
   async callApi(prompt: string): Promise<{

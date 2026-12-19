@@ -1,4 +1,4 @@
-# Problem Hypothesis — ScopePilot (Draft for Step 12 Discovery)
+# Problem Hypothesis — ScopeBrim (Draft for Step 12 Discovery)
 
 ## 1. Final Problem Statement (Version 4 — Testable)
 

@@ -1,4 +1,4 @@
-// Shared types for ScopePilot's tiny agent loop.
+// Shared types for ScopeBrim's tiny agent loop.
 // Keeping the model client behind a small interface lets tests run from
 // recorded JSON fixtures with zero API key and zero network calls.
 

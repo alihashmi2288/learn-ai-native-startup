@@ -1,4 +1,4 @@
-# First Price & Unit Economics — ScopePilot (Draft, Pending `INT-XX` Quotes)
+# First Price & Unit Economics — ScopeBrim (Draft, Pending `INT-XX` Quotes)
 
 > **Honest evidence note:** Step 12 interviews are currently `0 / 10` real calls completed, so **zero interviewee quotes (`INT-XX`) are invented here**. Competitor prices are sourced from `venture/docs/market.md` (checked `2026-12-19`), and `scope_draft` input tokens come from our real Step 2 `trace.json` (`548` input tokens). Everything else is honestly labelled `guessed`.
 
@@ -47,6 +47,6 @@ Computed by [`venture/toolkit/cost-model/model.ts`](../toolkit/cost-model/model.
 - Doubling model tokens changes Contribution I by only **`$0.0144`**.
 - Doubling review time from 5 min to **10 min** flips Contribution I **negative (`-$0.0194/job`)**!
 - **Strategic takeaway:**
-  - If **ScopePilot provides human QA** (done-for-you service), `$4.00/proposal` is too low — price must be **`$15–$25+` per reviewed proposal**.
-  - If **the buyer reviews their own draft** (self-serve software with automated deterministic checks from `quote.ts` + `review-contract.md`), ScopePilot's direct variable cost per job drops to **`~$0.02/job`** (**`>99%` gross margin** before support!).
+  - If **ScopeBrim provides human QA** (done-for-you service), `$4.00/proposal` is too low — price must be **`$15–$25+` per reviewed proposal**.
+  - If **the buyer reviews their own draft** (self-serve software with automated deterministic checks from `quote.ts` + `review-contract.md`), ScopeBrim's direct variable cost per job drops to **`~$0.02/job`** (**`>99%` gross margin** before support!).
 - **Next interview question to test it (Step 12):** *"On the last quote you sent, how many minutes did you spend checking numbers and exclusions yourself — and would you pay less to check it yourself or more for someone to verify it?"*

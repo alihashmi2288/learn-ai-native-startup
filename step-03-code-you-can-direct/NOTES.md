@@ -7,7 +7,7 @@ Hours: in class 0 · at home ___ · with real people 0 · total ___
 
 ## What I did
 
-- Built `venture/toolkit/calculate-scope-quote/` for **ScopePilot** using the strict **spec → failing tests commit → implementation → checklist review** workflow:
+- Built `venture/toolkit/calculate-scope-quote/` for **ScopeBrim** using the strict **spec → failing tests commit → implementation → checklist review** workflow:
   1. Wrote `SPEC.md` (signature, 7 rules, 8 normal & awkward cases) and `quote.test.ts` (8 Vitest tests).
   2. Ran `npm test` and confirmed failure before `quote.ts` existed (`Cannot find module './quote.ts'`).
   3. Committed the spec and failing tests **first** (`0520c3c`: `step-03: spec and failing tests for calculateScopeQuote`, 5 files: `SPEC.md`, `package-lock.json`, `package.json`, `quote.test.ts`, `tsconfig.json`).
@@ -34,4 +34,4 @@ Missed: none
 
 - What I learned: Committing `SPEC.md` and failing tests (`quote.test.ts`, commit `0520c3c`) before writing `quote.ts` keeps the agent honest—passing tests mean nothing if the test expectations were quietly changed or awkward cases were left out of the spec.
 - What was hard, and how I got past it: Spotting edge cases that passing happy-path tests still miss (like `INVALID_DAYS`, `INVALID_TAX_RATE`, `NaN`, and `Infinity`)—I handled it by automating the typecheck/tests first and reserving `REVIEW.md` for judgment checks against the spec.
-- What I will learn next on my own: How to write tighter spec edge-case tables before coding so future ScopePilot features (multi-currency rounding, milestone totals, and exclusions) catch bugs at the test stage rather than in manual review.
+- What I will learn next on my own: How to write tighter spec edge-case tables before coding so future ScopeBrim features (multi-currency rounding, milestone totals, and exclusions) catch bugs at the test stage rather than in manual review.

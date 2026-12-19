@@ -3,7 +3,7 @@ id: rule-01
 title: "Missing acceptance criteria blocks fixed pricing"
 status: draft
 owner: human:founder
-audience: scopepilot-worker
+audience: scopebrim-worker
 version: 1
 approval: null
 ---

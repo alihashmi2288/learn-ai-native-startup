@@ -3,7 +3,7 @@ id: rule-04
 title: "Cap revision rounds per milestone"
 status: draft
 owner: human:founder
-audience: scopepilot-worker
+audience: scopebrim-worker
 version: 1
 approval: null
 ---

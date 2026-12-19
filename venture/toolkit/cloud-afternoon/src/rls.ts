@@ -1,4 +1,4 @@
-// Transaction-scoped RLS helper for ScopePilot's Step 5 toolkit.
+// Transaction-scoped RLS helper for ScopeBrim's Step 5 toolkit.
 // In Step 5 ONLY, /rows reads x-test-company-id to test the database wall.
 // From Step 20 onward, companyId MUST ALWAYS come from verified sign-in — never a header or input.
 

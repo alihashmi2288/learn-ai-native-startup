@@ -1,4 +1,4 @@
-Done when: `venture/docs/founders.md` sets solo ownership, pair decision/dispute protocol, time commitment, and lawyer note; `venture/ksor/` holds 20 anonymized ScopePilot rules left strictly as `status: draft` (zero AI-recorded approvals); `venture/docs/review-contract.md` defines pass/fail vs. judgment checks and who must sign before customers rely on outputs; decisions are logged; my practice score and reflection are recorded; and `step-08-done` is tagged and pushed.
+Done when: `venture/docs/founders.md` sets solo ownership, pair decision/dispute protocol, time commitment, and lawyer note; `venture/ksor/` holds 20 anonymized ScopeBrim rules left strictly as `status: draft` (zero AI-recorded approvals); `venture/docs/review-contract.md` defines pass/fail vs. judgment checks and who must sign before customers rely on outputs; decisions are logged; my practice score and reflection are recorded; and `step-08-done` is tagged and pushed.
 
 Route: On my own
 Hours: in class 0 · at home ___ · with real people 0 · total ___
@@ -8,7 +8,7 @@ Hours: in class 0 · at home ___ · with real people 0 · total ___
 ## What I did
 
 - Created [`venture/docs/founders.md`](../venture/docs/founders.md): solo ownership table (`human:founder`), pair decision/dispute deadlock protocol (for if a domain partner joins), `15–20 hrs/week` PKT commitment, `$0–$20/month` cap, and explicit lawyer note for equity/IP agreements.
-- Created [`venture/docs/review-contract.md`](../venture/docs/review-contract.md) (Version 1, draft): 6 mandatory pass/fail checks, 4 human judgment checks, rejection loop, unsigned role+date signature line (`human:founder`), and explicit statement of who **must** sign Version 2 before real customers rely on ScopePilot output (independent qualified senior agency estimator / paid reviewer / pilot customer's technical lead).
+- Created [`venture/docs/review-contract.md`](../venture/docs/review-contract.md) (Version 1, draft): 6 mandatory pass/fail checks, 4 human judgment checks, rejection loop, unsigned role+date signature line (`human:founder`), and explicit statement of who **must** sign Version 2 before real customers rely on ScopeBrim output (independent qualified senior agency estimator / paid reviewer / pilot customer's technical lead).
 - Created [`venture/ksor/`](../venture/ksor/) with `instance.md`, `.ksor/governance.yaml` (`drafts_admitted: false`, `ai_may_approve: false`, `approval_authority: human:founder`), and **20 scoping rules** in `knowledge/rules/rule-01-...md` through `rule-20-...md` — each with an anonymized example, source, and **`status: draft` (`approval: null`)**.
 - **Governance honesty note:** AI recorded **zero approvals**. Pending tasks for full production admission (`step-08-done-v2`): run `npx @panaversity/ksor@latest build` after personally checking each source and recording founder approvals marked `"AI expert, verified against [source]"`, then upgrade `approval_authority` to `human:expert` when a senior agency estimator joins.
 - Logged Step 8's governance decision in `venture/docs/decision-log.md` (`Who decided: Me`).
@@ -16,7 +16,7 @@ Hours: in class 0 · at home ___ · with real people 0 · total ___
 ## Dr. Gilsdorf grades
 
 - **Governance discipline (9.7/10):** All 20 rules are drafted with anonymized examples + explicit sources, `ai_may_approve: false`, and zero AI-recorded approvals or fake human signatures.
-- **Clarity & completeness (9.5/10):** `founders.md`, `review-contract.md`, and 20 KSoR rules cover the full ScopePilot scoping workflow from acceptance criteria through client handoff.
+- **Clarity & completeness (9.5/10):** `founders.md`, `review-contract.md`, and 20 KSoR rules cover the full ScopeBrim scoping workflow from acceptance criteria through client handoff.
 - **Pending items (flagged honestly):** Running `ksor build` locally, verifying primary sources + approving as `human:founder`, signing `review-contract.md`, and recruiting an external agency estimator for Version 2 before real customer reliance.
 
 ## What I would do differently

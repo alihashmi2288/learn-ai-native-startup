@@ -3,7 +3,7 @@ id: rule-13
 title: "Tie delivery to milestone sign-off and payment"
 status: draft
 owner: human:founder
-audience: scopepilot-worker
+audience: scopebrim-worker
 version: 1
 approval: null
 ---

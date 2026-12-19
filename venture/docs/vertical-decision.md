@@ -1,4 +1,4 @@
-# Vertical Decision — ScopePilot (Draft, finalized at Step 15 Idea Gate)
+# Vertical Decision — ScopeBrim (Draft, finalized at Step 15 Idea Gate)
 
 ## 1. The Body of Work (One Sentence)
 
@@ -16,7 +16,7 @@
 | 4 | Budget holder can say yes without a committee | **2** | In solo freelancers and 1–10 person digital agencies, the founder/owner/operator controls tool spend directly (no enterprise procurement committee). |
 | 5 | Reach at least 20 buyers in a month | **1** | Founder sits in PKT (UTC+5) with 2–6 PM weekday overlap across Pakistan, UAE, UK, and EU and prior sales background, **but no 20-prospect outreach list is validated yet** → *Open question for Step 11:* Build and test outreach to 25 freelancers/agencies. |
 | 6 | A person can check the output (reviewable & signable) | **2** | Every scope has concrete checkable items: milestone count/days, single-currency exact total (`calculateScopeQuote`), explicit exclusions (`R1–R6` in `scope-risk-triage`), and client-ready copy reviewed by the human before sending. |
-| 7 | Data access with rights to use it | **1** | Raw client briefs contain confidential client requirements; ScopePilot must use synthetic data for tests and explicit customer opt-in + tenant isolation before handling real briefs → *Open question for Step 10/11:* Will freelancers paste briefs directly if PII is redacted? |
+| 7 | Data access with rights to use it | **1** | Raw client briefs contain confidential client requirements; ScopeBrim must use synthetic data for tests and explicit customer opt-in + tenant isolation before handling real briefs → *Open question for Step 10/11:* Will freelancers paste briefs directly if PII is redacted? |
 | 8 | Committed domain expert (0 stops the vertical) | **1** | **AI-expert / operator route (no external senior estimator signed yet):** Solo founder has hands-on manual scoping experience (`Ventora` + freelance builds); rules in `venture/skills/scope-risk-triage/SKILL.md` distinguish verified vs. `draft: verify with external agency expert`. **Named route to human signature:** recruit 1 experienced agency founder/PM advisor before production reliance (Steps 8–15). |
 
 **Total: 10 / 16 (draft — 4 items intentionally scored `1` pending Step 9–12 evidence).** Zero fabricated `2`s.
@@ -45,9 +45,9 @@
 
 ---
 
-## 5. AI's Case Against ScopePilot (Unsoftened Sceptical-Investor Objections)
+## 5. AI's Case Against ScopeBrim (Unsoftened Sceptical-Investor Objections)
 
-1. **"ChatGPT/Claude already writes proposals for free."** Why pay for ScopePilot when copying a brief into a chat window takes 30 seconds?
+1. **"ChatGPT/Claude already writes proposals for free."** Why pay for ScopeBrim when copying a brief into a chat window takes 30 seconds?
    - *Evidence that would prove this wrong:* Freelancers repeatedly losing unbilled hours to missing exclusions, mixed-currency errors, or inconsistent milestone pricing that free chat misses.
 2. **Low frequency / high churn.** Independent devs only send a few big quotes a month — they subscribe for one pitch, then cancel.
    - *Evidence that would prove this wrong:* Discovery showing 6–15+ inquiries/month per agency, OR per-proposal credit pricing beating flat monthly subscriptions.
@@ -67,7 +67,7 @@ Generic chat writes fluent prose *without* deterministic quote math (`calculateS
 
 Buyers' existing systems: **Chat AI hosts (Claude, ChatGPT)** for drafting; **Google Docs / Notion / PDF editors** for documents; **Stripe / Wise / Payoneer** for billing; **Bonsai / HoneyBook / PandaDoc / HubSpot** for agencies already on suites.
 
-| PPP Question | Assessment for ScopePilot |
+| PPP Question | Assessment for ScopeBrim |
 | --- | --- |
 | **1. API maturity** | High for AI chat hosts (MCP & MCP Apps standard); **mixed/low** for ad-hoc Google Docs + WhatsApp + PDF copy-paste workflows used by solo freelancers. |
 | **2. Marketplace presence** | Growing for **Claude/ChatGPT MCP directories** (direct discovery inside where devs already work); fragmented across incumbent proposal tools. |
@@ -75,5 +75,5 @@ Buyers' existing systems: **Chat AI hosts (Claude, ChatGPT)** for drafting; **Go
 | **4. AI applicability** | **High** — turning messy unstructured text into structured milestones, exclusions, and risk triage fits AI Workers well, with deterministic code handling all money math. |
 
 **Chosen entry route:** **Native-first core + MCP distribution piggyback** (*hybrid native-first* under PPP).
-- **Why:** Most target solo freelancers and tiny agencies do **not** run a single incumbent system worth locking behind one vendor adapter on day one — their work lives in fragmented chat/docs. So ScopePilot owns its **native records** in Neon (forced RLS) from day one, while **piggybacking on Claude and ChatGPT via MCP Apps** as low-CAC discovery doors (avoiding switching friction without handing away core logic or customer ownership).
+- **Why:** Most target solo freelancers and tiny agencies do **not** run a single incumbent system worth locking behind one vendor adapter on day one — their work lives in fragmented chat/docs. So ScopeBrim owns its **native records** in Neon (forced RLS) from day one, while **piggybacking on Claude and ChatGPT via MCP Apps** as low-CAC discovery doors (avoiding switching friction without handing away core logic or customer ownership).
 - **Revisit trigger:** At each gate (Steps 15, 27, 42, 45), revisit adding a DSoR adapter (e.g., HubSpot/Notion/PandaDoc/Stripe invoicing) if interviews show a majority of paying agencies demand direct sync into one specific incumbent tool.

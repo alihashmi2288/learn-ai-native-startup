@@ -3,7 +3,7 @@ id: rule-07
 title: "Apply discounts before calculating tax"
 status: draft
 owner: human:founder
-audience: scopepilot-worker
+audience: scopebrim-worker
 version: 1
 approval: null
 ---

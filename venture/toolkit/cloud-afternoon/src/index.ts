@@ -1,4 +1,4 @@
-// ScopePilot Step 5 Toolkit Worker (`scopepilot-toolkit`).
+// ScopeBrim Step 5 Toolkit Worker (`scopebrim-toolkit`).
 // Three routes:
 //   GET /hello             -> health check
 //   GET /count/<company>   -> increments a SQLite-backed Durable Object named "company:<company>"
@@ -50,8 +50,8 @@ export default {
     if (url.pathname === "/hello") {
       return Response.json({
         ok: true,
-        service: "scopepilot-toolkit",
-        message: "ScopePilot Worker is running.",
+        service: "scopebrim-toolkit",
+        message: "ScopeBrim Worker is running.",
       });
     }
 
@@ -90,7 +90,7 @@ export default {
         companyId: companyId || null,
         filterCompanyId: filterCompanyId ?? null,
         rlsNote:
-          "Connect @neondatabase/serverless Pool here during live deploy to execute transactionPlan inside a single transaction as scopepilot_app (NOBYPASSRLS).",
+          "Connect @neondatabase/serverless Pool here during live deploy to execute transactionPlan inside a single transaction as scopebrim_app (NOBYPASSRLS).",
         transactionPlan: plan,
       });
     }

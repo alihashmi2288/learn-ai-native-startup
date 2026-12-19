@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ScopePilot — Idea-Stage Prop (Synthetic Data Only)</title>
+  <title>ScopeBrim — Idea-Stage Prop (Synthetic Data Only)</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -81,7 +81,7 @@
   </div>
 
   <div class="card">
-    <h1 style="margin:0 0 0.3rem; font-size:1.45rem;">ScopePilot — Brief to Scope</h1>
+    <h1 style="margin:0 0 0.3rem; font-size:1.45rem;">ScopeBrim — Brief to Scope</h1>
     <p style="margin:0 0 0.8rem; color:#4b5563; font-size:0.92rem;">Paste a synthetic client brief or load a sample, then generate the scoped quote.</p>
     <textarea id="brief" placeholder="Example: 5-page Next.js site, client supplies Figma and copy, quote in USD, max 2 revisions..."></textarea>
     <div class="row">
@@ -151,7 +151,7 @@
 
       if (currencies.length > 1) {
         risk = "MEDIUM"; badgeClass = "medium"; model = "Stop / Clarify Single Currency First";
-        rules.push("R4 (Currency mismatch): Brief mixes " + currencies.join(" + ") + ". ScopePilot refuses to sum mixed currencies silently.");
+        rules.push("R4 (Currency mismatch): Brief mixes " + currencies.join(" + ") + ". ScopeBrim refuses to sum mixed currencies silently.");
         milestones = [{ name: "Pending single currency selection", days: 0, amount: "Blocked (CURRENCY_MISMATCH)" }];
       } else if (isClinic) {
         risk = "HIGH"; badgeClass = "high"; model = "Paid Discovery First (Compliance Gate)";
@@ -191,7 +191,7 @@
         "Hi — thanks for sharing the brief! Before I lock the final quote:\n" +
         "1. Recommended path: " + model + "\n" +
         "2. Key items excluded from the build fee: hosting/domains, third-party API/gateway fees, and extra revision rounds beyond 2.\n" +
-        "3. Could you confirm your target billing currency and final asset/copy timeline?\n\n[Review before sending — ScopePilot Draft]";
+        "3. Could you confirm your target billing currency and final asset/copy timeline?\n\n[Review before sending — ScopeBrim Draft]";
     }
   </script>
 </body>

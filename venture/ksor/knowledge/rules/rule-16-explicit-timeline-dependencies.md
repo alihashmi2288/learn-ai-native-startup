@@ -3,7 +3,7 @@ id: rule-16
 title: "State client-delay timeline rule"
 status: draft
 owner: human:founder
-audience: scopepilot-worker
+audience: scopebrim-worker
 version: 1
 approval: null
 ---

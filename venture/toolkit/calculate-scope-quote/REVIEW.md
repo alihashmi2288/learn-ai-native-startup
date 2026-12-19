@@ -24,4 +24,4 @@ Reviewed against [`SPEC.md`](SPEC.md) and [`quote.test.ts`](quote.test.ts) after
 
 ## Decision on Fixes
 
-- Per Step 3's rule, I **did not modify `quote.test.ts` or `quote.ts` silently** during review. I recorded these exact gaps here so the tests-first history stays honest; in the MVP core (Step 17+), ScopePilot will add Zod 4 runtime schemas, tests for every error branch (`INVALID_DAYS`, `INVALID_TAX_RATE`, `NaN`/`Infinity`, negative discount), and integer minor-unit/exact-decimal arithmetic.
+- Per Step 3's rule, I **did not modify `quote.test.ts` or `quote.ts` silently** during review. I recorded these exact gaps here so the tests-first history stays honest; in the MVP core (Step 17+), ScopeBrim will add Zod 4 runtime schemas, tests for every error branch (`INVALID_DAYS`, `INVALID_TAX_RATE`, `NaN`/`Infinity`, negative discount), and integer minor-unit/exact-decimal arithmetic.

@@ -1,6 +1,6 @@
-# SPEC: ScopePilot Cost Model (`cost-model`)
+# SPEC: ScopeBrim Cost Model (`cost-model`)
 
-Computes the direct cost and **Contribution I** for one ScopePilot **accepted proposal** (and one customer for one month), before building the full MVP.
+Computes the direct cost and **Contribution I** for one ScopeBrim **accepted proposal** (and one customer for one month), before building the full MVP.
 
 ## Parts of One Job (1 Accepted Proposal)
 1. **`scope_risk_triage`** (AI model call) — evaluates raw brief against KSoR rules `R1–R6`.

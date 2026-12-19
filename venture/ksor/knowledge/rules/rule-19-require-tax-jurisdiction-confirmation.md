@@ -3,7 +3,7 @@ id: rule-19
 title: "Confirm tax rate before quoting final tax"
 status: draft
 owner: human:founder
-audience: scopepilot-worker
+audience: scopebrim-worker
 version: 1
 approval: null
 ---

@@ -1,4 +1,4 @@
-# Prototype Sessions — ScopePilot (`0 / 5` Completed)
+# Prototype Sessions — ScopeBrim (`0 / 5` Completed)
 
 > **Status: `[PENDING REAL SESSIONS]`** — Zero fabricated sessions. Run five real consented sessions using `venture/docs/discovery/consent.md`, hand them the task, stay quiet, and record **what they DID** separately from **what they SAID**.
 

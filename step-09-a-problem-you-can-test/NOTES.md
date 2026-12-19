@@ -10,7 +10,7 @@ Hours: in class 0 · at home ___ · with real people 0 · total ___
 - Wrote [`venture/docs/problem.md`](../venture/docs/problem.md):
   - **Version history (v1 → v4):** Sharpened from *"waste too much time / lose money"* (4/10 testability) to concrete, falsifiable thresholds (`2+ quotes/mo`, `2–6 hours`, `unbilled rework in past 6 months`, real current alternatives including **old Google Docs/PDFs, spreadsheets, and generic ChatGPT/Claude** — 9.5/10).
   - **3 riskiest assumptions (ranked by cost of being wrong):** (1) Pain beats free chat + old docs (`≥6/10` + `≥4/10`), (2) Confidentiality won't block pasting briefs (`≥6/10`), (3) Quote volume justifies recurring pay (`≥5/10`). Every assumption has a **last-time interview question** (no future hypotheticals) and a **kill criterion**.
-  - **Devil's-advocate round:** Recorded the strongest arguments against ScopePilot, what I changed (added generic ChatGPT/Claude as alternative, added Assumption #3, grounded questions in past unbilled hours), and what I kept pending real interviews.
+  - **Devil's-advocate round:** Recorded the strongest arguments against ScopeBrim, what I changed (added generic ChatGPT/Claude as alternative, added Assumption #3, grounded questions in past unbilled hours), and what I kept pending real interviews.
 - Logged Step 9's locked hypothesis & kill criteria in `venture/docs/decision-log.md` (`Who decided: Me`).
 
 ## Dr. Gilsdorf grades
@@ -21,7 +21,7 @@ Hours: in class 0 · at home ___ · with real people 0 · total ___
 
 ## What I would do differently
 
-- Bring a past ScopePilot-style quote of my own into Step 11 outreach prep to test whether `2–6 hours` matches actual stopwatch time across small vs. complex builds.
+- Bring a past ScopeBrim-style quote of my own into Step 11 outreach prep to test whether `2–6 hours` matches actual stopwatch time across small vs. complex builds.
 
 ## Practice
 
@@ -31,5 +31,5 @@ Missed: none
 ## Reflection
 
 - What I learned: A testable problem statement strips out solution pitching and vague adjectives in favor of numbers and observable past behavior, real competitors include the status quo (spreadsheets, templates, and manual notes), and kill criteria only stay honest when written *before* interviews.
-- What was hard, and how I got past it: Avoiding "demo equals validation" when building ScopePilot fast—I sharpened `venture/docs/problem.md` across four rounds (4/10 to 9.5/10), logged the devil's-advocate objection round, and locked in last-time interview questions plus pre-committed thresholds for the 3 riskiest assumptions before running interviews.
+- What was hard, and how I got past it: Avoiding "demo equals validation" when building ScopeBrim fast—I sharpened `venture/docs/problem.md` across four rounds (4/10 to 9.5/10), logged the devil's-advocate objection round, and locked in last-time interview questions plus pre-committed thresholds for the 3 riskiest assumptions before running interviews.
 - What I will learn next on my own: Running tight, non-leading last-time interviews with freelancers and 1–10 person agency owners and actually honoring my pre-committed kill criteria if the evidence pushes back.

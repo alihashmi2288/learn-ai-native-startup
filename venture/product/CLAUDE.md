@@ -1,4 +1,4 @@
-# ScopePilot Product (`venture/product/`) — Engineering Rules
+# ScopeBrim Product (`venture/product/`) — Engineering Rules
 
 ## Pinned Target Versions (Checked Dec 2026 — Do Not Bump Blindly)
 > *Note: `package.json` currently installs only `typescript`, `vitest`, and `@types/node` for the zero-cost offline Step 16 comparison. Install the pinned runtime packages below only when moving to live Workers/DO deploys (Step 18+).*

@@ -14,7 +14,7 @@ const SEED_ROWS: NoteRow[] = [
   { id: 3, company_id: "company-b", body: "Company B: AED e-commerce storefront" },
 ];
 
-describe("ScopePilot Step 5 tenant isolation (forced RLS)", () => {
+describe("ScopeBrim Step 5 tenant isolation (forced RLS)", () => {
   it("1. query as company-a returns only company-a rows", async () => {
     const store = createInMemoryRlsStore(SEED_ROWS, { forceRls: true });
     const rows = await store.queryNotes({ companyId: "company-a" });

@@ -3,7 +3,7 @@ id: rule-06
 title: "Compute all money math in code"
 status: draft
 owner: human:founder
-audience: scopepilot-worker
+audience: scopebrim-worker
 version: 1
 approval: null
 ---

@@ -1,6 +1,6 @@
-# ScopePilot Knowledge System of Record (KSoR)
+# ScopeBrim Knowledge System of Record (KSoR)
 
-This directory holds ScopePilot's governed scoping rules in `knowledge/rules/`.
+This directory holds ScopeBrim's governed scoping rules in `knowledge/rules/`.
 
 ## Core Governance Rule
 - **Drafts never reach the AI Worker.** Only rules explicitly approved by the owning human role (`human:founder` now, upgraded to `human:expert` once a senior agency estimator joins) are admitted to machine surfaces.
