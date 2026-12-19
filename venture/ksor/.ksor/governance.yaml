@@ -1,0 +1,12 @@
+version: 1
+instance: scopepilot-ksor
+authorities:
+  - path: "knowledge/rules/"
+    owner_role: "human:founder"
+    approval_authority: "human:founder"
+    note: "Upgrade owner_role and approval_authority to human:expert once an external senior agency estimator joins."
+rules:
+  drafts_admitted: false
+  require_source: true
+  require_example: true
+  ai_may_approve: false
