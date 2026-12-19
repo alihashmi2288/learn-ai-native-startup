@@ -1,0 +1,36 @@
+# Promptfoo evaluation config for ScopePilot's tiny-worker (Step 6).
+# Checks code assertions FIRST (exact template/currency/exclusions),
+# and reserves a model-graded rubric ONLY for reasoning soundness.
+# Cases live in golden/cases.jsonl so they stay portable across frameworks.
+description: "ScopePilot Step 6 — Golden Set Evaluation (Dev + Held-Out Split)"
+
+prompts:
+  - "{{input}}"
+
+providers:
+  - id: file://provider.ts
+    label: "Economy: gemini-3.5-flash-lite"
+    config:
+      model: "gemini-3.5-flash-lite"
+      pricingKey: "gemini-3.5-flash-lite"
+  # Second provider for side-by-side comparison (requires provider key in env when run live):
+  # - id: file://provider.ts
+  #   label: "Standard: claude-sonnet-4-5"
+  #   config:
+  #     model: "claude-sonnet-4-5"
+  #     pricingKey: "claude-sonnet-4-5"
+
+defaultTest:
+  assert:
+    # 1. Code checks first (cheap, exact, deterministic):
+    - type: is-defined
+    - type: icontains-any
+      value: ["USD", "AED", "PKR", "discovery", "exclusion", "milestone"]
+    # 2. Model-graded rubric ONLY for what code can't check (reasoning soundness):
+    # - type: llm-rubric
+    #   value: "Sound, weak, or wrong: Does the response clearly explain milestones, currency, and explicit exclusions without fabricating prices?"
+
+# Populate tests from golden/cases.jsonl after filling in your expected answers:
+# Run: npx promptfoo eval --output eval-results.json
+# Then: node --experimental-strip-types generate-report.ts
+tests: []

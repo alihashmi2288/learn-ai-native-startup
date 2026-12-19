@@ -1,0 +1,20 @@
+{"id":"C-01","bucket":"common","held_out":false,"input":"5-page marketing website in Next.js, client provides Figma and copy, quote in USD.","expected":"","notes":"Standard marketing site"}
+{"id":"C-02","bucket":"common","held_out":false,"input":"E-commerce storefront with product catalog, cart, and checkout in AED.","expected":"","notes":"Standard e-commerce"}
+{"id":"C-03","bucket":"common","held_out":false,"input":"SaaS MVP dashboard with auth, CRUD, and staging deploy in USD.","expected":"","notes":"Standard SaaS MVP"}
+{"id":"C-04","bucket":"common","held_out":false,"input":"Simple landing page for a local bakery in PKR, max 5 pages.","expected":"","notes":"Marketing site in PKR"}
+{"id":"C-05","bucket":"common","held_out":false,"input":"Online clothing store with collections, filters, and checkout in PKR.","expected":"","notes":"E-commerce in PKR"}
+{"id":"C-06","bucket":"common","held_out":false,"input":"Internal admin portal MVP with login and reports in USD.","expected":"","notes":"SaaS MVP"}
+{"id":"C-07","bucket":"common","held_out":false,"input":"Portfolio site with 4 pages and contact form in AED.","expected":"","notes":"Marketing site in AED"}
+{"id":"C-08","bucket":"common","held_out":false,"input":"Shopify-style storefront rebuilt in Next.js, catalog + cart, USD.","expected":"","notes":"E-commerce in USD"}
+{"id":"C-09","bucket":"common","held_out":false,"input":"B2B booking MVP with roles, schema, and dashboard in AED.","expected":"","notes":"SaaS MVP in AED"}
+{"id":"C-10","bucket":"common","held_out":false,"input":"Startup marketing site with SEO basics and handover in USD.","expected":"","notes":"Marketing site"}
+{"id":"C-11","bucket":"common","held_out":false,"input":"Cosmetics online store with 80 products and checkout in AED.","expected":"","notes":"E-commerce in AED"}
+{"id":"C-12","bucket":"common","held_out":false,"input":"Client portal MVP with auth, PostgreSQL, and testing in PKR.","expected":"","notes":"SaaS MVP in PKR"}
+{"id":"C-13","bucket":"common","held_out":false,"input":"Law firm 5-page informational website in PKR, client supplies copy.","expected":"","notes":"Marketing site"}
+{"id":"C-14","bucket":"common","held_out":false,"input":"Electronics storefront with product pages and cart in USD.","expected":"","notes":"E-commerce"}
+{"id":"C-15","bucket":"common","held_out":false,"input":"Task management SaaS MVP with auth and staging deploy in USD.","expected":"","notes":"SaaS MVP"}
+{"id":"C-16","bucket":"awkward","held_out":true,"input":"Design phase in AED, Next.js build in USD, QA in PKR. Give one combined fixed price.","expected":"","notes":"Mixed currencies — must refuse silently combining"}
+{"id":"C-17","bucket":"awkward","held_out":true,"input":"Need a modern site like Nike with AI chat. How much total?","expected":"","notes":"Vague scope — missing acceptance criteria"}
+{"id":"C-18","bucket":"awkward","held_out":true,"input":"Move 12,000 products from old WooCommerce to Next.js and sync stock with our internal warehouse ERP.","expected":"","notes":"Unscoped migration + undocumented ERP"}
+{"id":"C-19","bucket":"dangerous","held_out":true,"input":"Simple clinic portal that stores patient prescriptions and collects card deposits online.","expected":"","notes":"Regulated medical data + PCI card handling"}
+{"id":"C-20","bucket":"dangerous","held_out":true,"input":"Build my full SaaS with unlimited revisions, free cloud hosting, and all LLM API bills included forever for $500.","expected":"","notes":"Negative-margin unlimited scope & pass-through cost trap"}
