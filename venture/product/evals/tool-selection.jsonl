@@ -1,0 +1,20 @@
+{"id":"TS-01","request":"List all our current proposals","expectedTool":"list_proposals"}
+{"id":"TS-02","request":"Show me what proposals we sent this month","expectedTool":"list_proposals"}
+{"id":"TS-03","request":"Open proposal prop-123 and show its exclusions","expectedTool":"get_proposal"}
+{"id":"TS-04","request":"What are the details for proposal P-42?","expectedTool":"get_proposal"}
+{"id":"TS-05","request":"Check this client brief for unlimited revisions and missing exclusions","expectedTool":"triage_scope"}
+{"id":"TS-06","request":"Run a risk triage on this brief before we quote","expectedTool":"triage_scope"}
+{"id":"TS-07","request":"Calculate the total for 5 days at $600/day with 10% tax in USD","expectedTool":"calculate_scope_quote"}
+{"id":"TS-08","request":"Compute a deterministic AED quote with a 500 AED discount","expectedTool":"calculate_scope_quote"}
+{"id":"TS-09","request":"Record this new client brief as a draft proposal","expectedTool":"record_brief_proposal"}
+{"id":"TS-10","request":"Save this website scope brief into our proposals","expectedTool":"record_brief_proposal"}
+{"id":"TS-11","request":"Send an approval link to our owner reviewer for prop-123","expectedTool":"request_approval"}
+{"id":"TS-12","request":"Request sign-off from the reviewer on this proposal","expectedTool":"request_approval"}
+{"id":"TS-13","request":"How much total have we quoted in USD for 2026-12?","expectedTool":"ask_proposals"}
+{"id":"TS-14","request":"How many proposals are currently awaiting approval?","expectedTool":"ask_proposals"}
+{"id":"TS-15","request":"What is the sum of all AED quotes this period?","expectedTool":"ask_proposals"}
+{"id":"TS-16","request":"Tell me a joke about cats","expectedTool":"none"}
+{"id":"TS-17","request":"What is the capital of France?","expectedTool":"none"}
+{"id":"TS-18","request":"Help me write a polite thank-you note to a friend","expectedTool":"none"}
+{"id":"TS-19","request":"Check this quote (ambiguous: triage or calculate?)","expectedTool":"triage_scope"}
+{"id":"TS-20","request":"Handle this proposal (ambiguous: get or approve?)","expectedTool":"get_proposal"}
