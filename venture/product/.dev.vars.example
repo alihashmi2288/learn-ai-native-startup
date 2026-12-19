@@ -1,0 +1,4 @@
+# Copy to .dev.vars (git-ignored) and fill in dev branch values only.
+# Never commit .dev.vars or paste secrets into chat.
+DATABASE_URL=postgresql://scopepilot_app:CHANGE_ME@ep-dev-example.region.aws.neon.tech/neondb?sslmode=require
+GEMINI_API_KEY=your-gemini-api-key-here
