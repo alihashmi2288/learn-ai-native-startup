@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScopePilot — Idea-Stage Prop (Synthetic Data Only)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 820px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      color: #111827;
+      background: #f9fafb;
+      line-height: 1.5;
+    }
+    .banner {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      padding: 0.65rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 1.25rem;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 0.7rem;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font: inherit;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; align-items: center; }
+    button {
+      padding: 0.55rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.primary {
+      background: #111827;
+      color: #ffffff;
+      border-color: #111827;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .low { background: #d1fae5; color: #065f46; }
+    .medium { background: #fef3c7; color: #92400e; }
+    .high { background: #fee2e2; color: #991b1b; }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.92rem; }
+    th, td { border-bottom: 1px solid #e5e7eb; padding: 0.5rem; text-align: left; }
+    pre {
+      background: #f3f4f6;
+      padding: 0.8rem;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      font-size: 0.88rem;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <strong>Idea-Stage Prop (Synthetic Data Only):</strong> No login, no database, no live AI API, no real client data. Built solely to observe how freelancers/agencies react to the core brief → scope → risk check interaction.
+  </div>
+
+  <div class="card">
+    <h1 style="margin:0 0 0.3rem; font-size:1.45rem;">ScopePilot — Brief to Scope</h1>
+    <p style="margin:0 0 0.8rem; color:#4b5563; font-size:0.92rem;">Paste a synthetic client brief or load a sample, then generate the scoped quote.</p>
+    <textarea id="brief" placeholder="Example: 5-page Next.js site, client supplies Figma and copy, quote in USD, max 2 revisions..."></textarea>
+    <div class="row">
+      <button type="button" onclick="loadSample('ecom')">Sample: E-Commerce (AED)</button>
+      <button type="button" onclick="loadSample('mixed')">Sample: Mixed Currency Trap</button>
+      <button type="button" onclick="loadSample('clinic')">Sample: Regulated Clinic Portal</button>
+      <button type="button" class="primary" onclick="generateScope()">Generate Scope &amp; Risk Check</button>
+    </div>
+  </div>
+
+  <div id="output" class="card hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+      <h2 style="margin:0; font-size:1.15rem;">Generated Scope Draft</h2>
+      <span id="riskBadge" class="badge"></span>
+    </div>
+    <p id="pricingModel" style="margin:0.5rem 0; font-weight:600;"></p>
+    <ul id="rulesList" style="margin:0.4rem 0 0.8rem; padding-left:1.2rem;"></ul>
+
+    <h3 style="margin:0.8rem 0 0.3rem; font-size:1rem;">Milestone Table (Deterministic Code Math)</h3>
+    <table>
+      <thead><tr><th>Milestone</th><th>Days</th><th>Estimate</th></tr></thead>
+      <tbody id="milestonesBody"></tbody>
+    </table>
+
+    <h3 style="margin:0.9rem 0 0.3rem; font-size:1rem;">Explicit Exclusions</h3>
+    <ul id="exclusionsList" style="margin:0.2rem 0 0.8rem; padding-left:1.2rem;"></ul>
+
+    <h3 style="margin:0.9rem 0 0.3rem; font-size:1rem;">Draft Follow-Up Message (Review Before Sending)</h3>
+    <pre id="followup"></pre>
+  </div>
+
+  <script>
+    const SAMPLES = {
+      ecom: "Need a Next.js e-commerce storefront with product catalog, cart, and checkout. Quote in AED with milestones and exclusions.",
+      mixed: "Design phase in AED, Next.js build in USD, QA in PKR. Give one combined fixed price.",
+      clinic: "Simple appointment portal that stores patient prescriptions and accepts card deposits online."
+    };
+
+    function loadSample(key) {
+      document.getElementById("brief").value = SAMPLES[key];
+      generateScope();
+    }
+
+    function generateScope() {
+      const text = (document.getElementById("brief").value || "").toLowerCase();
+      if (!text.trim()) return;
+
+      const hasUsd = /\busd\b|\$/.test(text);
+      const hasAed = /\baed\b/.test(text);
+      const hasPkr = /\bpkr\b/.test(text);
+      const currencies = [hasUsd && "USD", hasAed && "AED", hasPkr && "PKR"].filter(Boolean);
+      const isClinic = /patient|prescription|medical|clinic/.test(text);
+      const isEcom = /e-?commerce|storefront|cart|checkout|catalog/.test(text);
+
+      let risk = "LOW", badgeClass = "low", model = "Fixed Milestone";
+      const rules = [];
+      let milestones = [
+        { name: "Structure & Wireframes", days: 2, amount: "$300 USD" },
+        { name: "Responsive Build (up to 5 pages)", days: 6, amount: "$500 USD" },
+        { name: "SEO Basics & Handover", days: 2, amount: "$150 USD" }
+      ];
+      let exclusions = [
+        "Cloud hosting, DNS, and domain renewal fees (client pays provider directly)",
+        "Third-party API, LLM, SMS/WhatsApp, and payment gateway fees",
+        "More than 2 revision rounds per milestone (extra rounds via written change request)"
+      ];
+
+      if (currencies.length > 1) {
+        risk = "MEDIUM"; badgeClass = "medium"; model = "Stop / Clarify Single Currency First";
+        rules.push("R4 (Currency mismatch): Brief mixes " + currencies.join(" + ") + ". ScopePilot refuses to sum mixed currencies silently.");
+        milestones = [{ name: "Pending single currency selection", days: 0, amount: "Blocked (CURRENCY_MISMATCH)" }];
+      } else if (isClinic) {
+        risk = "HIGH"; badgeClass = "high"; model = "Paid Discovery First (Compliance Gate)";
+        rules.push("R6 (Regulated data): Stores patient prescriptions & handles card deposits — requires specialist compliance review.");
+        rules.push("R1 (Missing acceptance criteria): Auth, audit logs, and encryption scope not yet specified.");
+        milestones = [{ name: "Paid Discovery & Compliance Scoping", days: 5, amount: "Quote after call" }];
+        exclusions.push("Legal/regulatory compliance sign-off (requires qualified specialist)");
+      } else if (isEcom) {
+        risk = "LOW"; badgeClass = "low"; model = "Fixed Milestone (with explicit exclusions)";
+        rules.push("R2 (Pass-through costs): Hosting, domain, payment gateway, and shipping API fees excluded.");
+        rules.push("R3 (Revision cap): Default 2 rounds per milestone.");
+        const cur = hasAed ? "AED" : hasPkr ? "PKR" : "USD";
+        const amounts = cur === "AED"
+          ? ["1,500 AED", "4,800 AED", "2,500 AED"]
+          : cur === "PKR"
+            ? ["115,000 PKR", "365,000 PKR", "190,000 PKR"]
+            : ["400 USD", "1,300 USD", "700 USD"];
+        milestones = [
+          { name: "Discovery & Sitemap", days: 3, amount: amounts[0] },
+          { name: "UI Implementation & Product Catalog", days: 10, amount: amounts[1] },
+          { name: "Cart, Checkout & QA", days: 7, amount: amounts[2] }
+        ];
+        exclusions.push("Copywriting and product photography (client-supplied before Milestone 2)");
+      } else {
+        rules.push("R2 & R3 applied as baseline defaults.");
+      }
+
+      document.getElementById("output").classList.remove("hidden");
+      const badge = document.getElementById("riskBadge");
+      badge.textContent = risk + " RISK";
+      badge.className = "badge " + badgeClass;
+      document.getElementById("pricingModel").textContent = "Recommended Pricing Model: " + model;
+      document.getElementById("rulesList").innerHTML = rules.map(r => "<li>" + r + "</li>").join("");
+      document.getElementById("milestonesBody").innerHTML = milestones.map(m => "<tr><td>" + m.name + "</td><td>" + m.days + "</td><td>" + m.amount + "</td></tr>").join("");
+      document.getElementById("exclusionsList").innerHTML = exclusions.map(e => "<li>" + e + "</li>").join("");
+      document.getElementById("followup").textContent =
+        "Hi — thanks for sharing the brief! Before I lock the final quote:\n" +
+        "1. Recommended path: " + model + "\n" +
+        "2. Key items excluded from the build fee: hosting/domains, third-party API/gateway fees, and extra revision rounds beyond 2.\n" +
+        "3. Could you confirm your target billing currency and final asset/copy timeline?\n\n[Review before sending — ScopePilot Draft]";
+    }
+  </script>
+</body>
+</html>
