@@ -1,0 +1,14 @@
+[
+  {
+    "stop_reason": "tool_use",
+    "content": [
+      {
+        "type": "tool_use",
+        "id": "toolu_expensive_1",
+        "name": "lookupScopeTemplates",
+        "input": { "projectType": "saas_mvp", "currency": "USD" }
+      }
+    ],
+    "usage": { "input_tokens": 20000, "output_tokens": 500 }
+  }
+]

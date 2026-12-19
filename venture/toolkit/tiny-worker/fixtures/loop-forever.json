@@ -1,0 +1,14 @@
+[
+  {
+    "stop_reason": "tool_use",
+    "content": [
+      {
+        "type": "tool_use",
+        "id": "toolu_loop_1",
+        "name": "lookupScopeTemplates",
+        "input": { "projectType": "ecommerce_storefront", "currency": "USD" }
+      }
+    ],
+    "usage": { "input_tokens": 400, "output_tokens": 40 }
+  }
+]

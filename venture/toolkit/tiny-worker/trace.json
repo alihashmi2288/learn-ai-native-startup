@@ -1,0 +1,41 @@
+{
+  "provider": "gemini-free-tier",
+  "model": "gemini-3.5-flash-lite",
+  "billedCostUsd": 0,
+  "estimatedCostNote": "Gemini API free tier bills $0.00. totalCostUsd and per-turn costUsd reflect estimated equivalent cost at $3/M input and $15/M output used to enforce the $0.05 cap guard.",
+  "answer": "### Estimated Cost\n**8,800 AED**\n\n---\n\n### Project Milestones\n\n| Milestone | Estimated Duration |\n| :--- | :--- |\n| Discovery & Sitemap | 3 days |\n| UI Implementation & Product Catalog | 10 days |\n| Cart, Checkout & QA | 7 days |\n\n---\n\n### Explicit Exclusions\n* Cloud hosting and domain renewal fees\n* Third-party payment gateway or shipping API fees\n* Copywriting, product photography, and beyond-two revision rounds",
+  "stopReason": "model_answer",
+  "totalTurns": 2,
+  "totalCostUsd": 0.003849,
+  "toolCalls": [
+    {
+      "name": "lookupScopeTemplates",
+      "input": {
+        "currency": "AED",
+        "projectType": "ecommerce_storefront"
+      }
+    }
+  ],
+  "trace": [
+    {
+      "turn": 1,
+      "inputTokens": 232,
+      "outputTokens": 26,
+      "costUsd": 0.001086,
+      "durationMs": 800,
+      "stopReason": "tool_use",
+      "toolsRequested": [
+        "lookupScopeTemplates"
+      ]
+    },
+    {
+      "turn": 2,
+      "inputTokens": 376,
+      "outputTokens": 109,
+      "costUsd": 0.002763,
+      "durationMs": 696,
+      "stopReason": "end_turn",
+      "toolsRequested": []
+    }
+  ]
+}

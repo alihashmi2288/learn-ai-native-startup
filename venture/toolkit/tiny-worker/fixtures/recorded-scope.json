@@ -1,0 +1,33 @@
+[
+  {
+    "stop_reason": "tool_use",
+    "content": [
+      {
+        "type": "tool_use",
+        "id": "toolu_01_scope_lookup",
+        "name": "lookupScopeTemplates",
+        "input": {
+          "projectType": "ecommerce_storefront",
+          "currency": "AED"
+        }
+      }
+    ],
+    "usage": {
+      "input_tokens": 520,
+      "output_tokens": 58
+    }
+  },
+  {
+    "stop_reason": "end_turn",
+    "content": [
+      {
+        "type": "text",
+        "text": "Estimated Next.js e-commerce storefront: AED 8,800 (~20 days across Discovery & Sitemap, UI & Catalog, and Cart/Checkout/QA). Excludes hosting/domains, third-party payment/shipping fees, copywriting, photography, and more than two revision rounds."
+      }
+    ],
+    "usage": {
+      "input_tokens": 710,
+      "output_tokens": 64
+    }
+  }
+]
