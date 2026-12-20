@@ -90,10 +90,11 @@ export class WhatsAppChannel {
     title?: string;
   }): Promise<{
     status: "DENIED" | "INVITE_SENT" | "DUPLICATE_IGNORED" | "APPROVAL_BLOCKED_USE_LINK" | "HANDLED";
+    reason?: string;
     reply: string;
   }> {
     if (!verifyWhatsAppSignature(input.rawBody, input.signatureHeader, this.appSecret)) {
-      return { status: "DENIED", reason: "INVALID_SIGNATURE", reply: "" } as never;
+      return { status: "DENIED", reason: "INVALID_SIGNATURE", reply: "" };
     }
 
     if (this.seenMessageIds.has(input.messageId)) {

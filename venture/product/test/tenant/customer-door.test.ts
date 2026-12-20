@@ -111,6 +111,7 @@ describe("Step 20 — Customer Door, Roles, Cross-Tenant Wall & WhatsApp Channel
       text: "hello",
     });
     expect(bad.status).toBe("DENIED");
+    expect(bad.reason).toBe("INVALID_SIGNATURE");
 
     // 2. Unlinked number gets invite ONLY
     const unlinked = await wa.handleWebhook({

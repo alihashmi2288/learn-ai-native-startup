@@ -55,3 +55,4 @@
 - Never read/write secrets, `.dev.vars`, or real customer PII into Git.
 - Never run `git commit`, `git tag`, or `git push` autonomously (human reviews diff first).
 - Never deploy paid cloud resources outside the `$0–$20/month` cap without explicit approval.
+- Never use `as never` or unsafe type casts on auth, webhook, or security return values (added Step 28, `D-07`).

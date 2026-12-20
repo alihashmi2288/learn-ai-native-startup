@@ -1,0 +1,35 @@
+name: ScopeBrim Product CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "venture/product/**"
+      - ".github/workflows/scopebrim-ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "venture/product/**"
+      - ".github/workflows/scopebrim-ci.yml"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: venture/product
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: venture/product/package-lock.json
+      - run: npm ci
+      - run: |
+          if grep -rn "as never" src/; then
+            echo "ERROR: Unsafe 'as never' cast found in src/ (see CLAUDE.md D-07)."
+            exit 1
+          fi
+      - run: npm run typecheck
+      - run: npm test
