@@ -1,0 +1,20 @@
+{"id":"IN-01","intent":"How are all my proposals progressing right now?","expectedParts":["status_board"]}
+{"id":"IN-02","intent":"Show me a status board of active proposal jobs","expectedParts":["status_board"]}
+{"id":"IN-03","intent":"Compare quoted totals across currencies this month","expectedParts":["comparison"]}
+{"id":"IN-04","intent":"Compare USD vs AED quotes for December","expectedParts":["comparison"]}
+{"id":"IN-05","intent":"Show our monthly proposal trend over the last quarter","expectedParts":["trend"]}
+{"id":"IN-06","intent":"Are our quoted proposal volumes rising month over month?","expectedParts":["trend"]}
+{"id":"IN-07","intent":"List proposals awaiting reviewer sign-off so I can open them","expectedParts":["action_list"]}
+{"id":"IN-08","intent":"Which drafts still need review before sending?","expectedParts":["action_list"]}
+{"id":"IN-09","intent":"What is our total accepted revenue this month?","expectedParts":["metric_card"]}
+{"id":"IN-10","intent":"Show me the single accepted proposal count with its source","expectedParts":["metric_card"]}
+{"id":"IN-11","intent":"Give me an executive overview: status board plus items waiting on me","expectedParts":["status_board","action_list"]}
+{"id":"IN-12","intent":"Compare currencies and show the monthly trend together","expectedParts":["comparison","trend"]}
+{"id":"IN-13","intent":"Show our headline accepted revenue and the proposals awaiting approval","expectedParts":["metric_card","action_list"]}
+{"id":"IN-14","intent":"Show status, comparison, and monthly trend in one dashboard","expectedParts":["status_board","comparison","trend"]}
+{"id":"IN-15","intent":"Where are our active long-running workflow jobs right now?","expectedParts":["status_board"]}
+{"id":"IN-16","intent":"Which proposals are blocked waiting for exclusions review?","expectedParts":["action_list"]}
+{"id":"IN-17","intent":"Show how this month compares with last month","expectedParts":["comparison"]}
+{"id":"IN-18","intent":"Tell me a joke about freelance clients","expectedParts":[],"note":"no_screen"}
+{"id":"IN-19","intent":"What is the capital of Japan?","expectedParts":[],"note":"no_screen"}
+{"id":"IN-20","intent":"Draft a quick thank-you message to my designer","expectedParts":[],"note":"no_screen"}
