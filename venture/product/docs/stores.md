@@ -12,6 +12,7 @@
 | 8 | **Application Logs / MCP Call Logs** | `correlationId`, `companyId`, `tool`, `status` (zero brief text!) | `companyId` | Auto-expire (30 days); zero raw client content stored |
 | 9 | **WhatsApp Platform & Phone Links** | Phone-to-member link table + Meta's message copies | `organizationId` (link table) / **External (Meta)** | Unlink phone numbers in DB; **cannot delete Meta's copies** |
 | 10 | **AI Gateway & Model Providers (Gemini)** | Provider request/response telemetry | Gateway metadata (`companyId`) / **External (Google)** | Request retention limit; **cannot force-delete past unpaid-tier logs** |
+| 11 | **Placeholder Mapping (`placeholder_mappings`)** | Temporary PII tokens for `mask_and_restore` | `company_id` (`FORCE ROW LEVEL SECURITY`) | Auto-purged after **7 days** + erased by `deleteCompany` (`test/privacy/canary.test.ts`) |
 
 ## CI Test Coverage Map
 - **Postgres (`proposals`, `dsor_*`), SSoR, DOs, Workflows, R2, Cache, Connector Vault, MCP, API, WhatsApp, and Injected-Invoice:** covered offline inside `.github/workflows/scopebrim-ci.yml` (`npm test` → `test/cross-tenant/all-stores.test.ts`, `test/contract/dsor-contract.test.ts`, `test/tenant/customer-door.test.ts`, `test/mcp/mcp-server.test.ts`, `test/long-work/long-work.test.ts`, `test/handoff.test.ts`, `test/platform/platform.test.ts`).
