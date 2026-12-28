@@ -6,6 +6,7 @@
 - **Active workspace proposals, briefs & R2 files:** Pilot duration + **30 days** (or deleted within **24 hours** of written request).
 - **Application & MCP call logs (IDs only, zero brief text):** **30 days**.
 - **Append-only decision/audit IDs (no personal text):** **1 year** (integrity/dispute trail).
+- **Billing invoices & append-only credits (`BillingLedger`, Store #13):** retained for the **statutory accounting/tax period** required in the registered entity's jurisdiction (confirm exact retention years with accountant/lawyer before first real invoice; never delete financial history, erase optional mutable contact notes instead).
 
 ## 2. How Deletion Works (Lineage + Proof)
 1. Follow the lineage record across every store listed in [stores.md](./stores.md).
