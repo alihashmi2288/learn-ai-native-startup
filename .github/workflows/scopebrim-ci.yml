@@ -30,8 +30,8 @@ jobs:
       - run: npm ci
       - name: Guard against unsafe 'as never' casts (CLAUDE.md D-07)
         run: |
-          if grep -rn "as never" src/; then
-            echo "ERROR: Unsafe 'as never' cast found in src/ (see CLAUDE.md D-07)."
+          if grep -rn "as never" src/ reports/; then
+            echo "ERROR: Unsafe 'as never' cast found in src/ or reports/ (see CLAUDE.md D-07)."
             exit 1
           fi
       - name: Validate KSoR rules (block malformed rules or unapproved promotions)
