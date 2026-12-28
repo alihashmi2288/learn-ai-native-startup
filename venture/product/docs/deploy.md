@@ -8,6 +8,7 @@
 - [ ] `work-checker secrets` & `people` — 0 exceptions
 - [ ] Cloudflare billing alert enabled inside `$0–$20/month` cap
 - [ ] Paid Services tier verified before serving any EEA / Switzerland / UK user (see `venture/docs/privacy-notice.md`)
+- [ ] Security docs release check: verify whether this release changes `venture/docs/security/security-page.md`, `subprocessors.md`, or `questionnaire.md`, and update them alongside the code
 
 ## 2. Secrets (Founder Runs Manually — Never Commit)
 ```powershell
