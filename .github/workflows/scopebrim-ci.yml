@@ -5,11 +5,13 @@ on:
     branches: [main]
     paths:
       - "venture/product/**"
+      - "venture/ksor/**"
       - ".github/workflows/scopebrim-ci.yml"
   pull_request:
     branches: [main]
     paths:
       - "venture/product/**"
+      - "venture/ksor/**"
       - ".github/workflows/scopebrim-ci.yml"
 
 jobs:
@@ -26,10 +28,36 @@ jobs:
           cache: "npm"
           cache-dependency-path: venture/product/package-lock.json
       - run: npm ci
-      - run: |
+      - name: Guard against unsafe 'as never' casts (CLAUDE.md D-07)
+        run: |
           if grep -rn "as never" src/; then
             echo "ERROR: Unsafe 'as never' cast found in src/ (see CLAUDE.md D-07)."
             exit 1
           fi
-      - run: npm run typecheck
-      - run: npm test
+      - name: Validate KSoR rules (block malformed rules or unapproved promotions)
+        working-directory: .
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const dir = "venture/ksor/knowledge/rules";
+            const files = fs.readdirSync(dir).filter(f => f.endsWith(".md"));
+            if (files.length === 0) throw new Error("No KSoR rule files found");
+            for (const f of files) {
+              const txt = fs.readFileSync(path.join(dir, f), "utf8");
+              if (!/^status:\s*(draft|approved)\b/m.test(txt)) {
+                throw new Error(`Malformed KSoR rule (missing valid status): ${f}`);
+              }
+              if (/^status:\s*approved\b/m.test(txt) && /^approval:\s*null\b/m.test(txt)) {
+                throw new Error(`Approved rule missing human approval record: ${f}`);
+              }
+            }
+            console.log(`Validated ${files.length} KSoR rule files.`);
+          '
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Run full Vitest suite (cross-tenant, retrieval, connector-eval gate)
+        run: npm test
+      - name: Gate reminder — live Promptfoo MCP connector eval
+        if: env.ANTHROPIC_API_KEY == ''
+        run: echo "Live Promptfoo connector eval skipped (no ANTHROPIC_API_KEY secret configured yet; staging deploy pending)."

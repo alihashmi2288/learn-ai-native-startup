@@ -1,0 +1,35 @@
+name: ScopeBrim Weekly Connector Eval
+
+on:
+  schedule:
+    # Runs every Monday at 06:00 UTC to catch external model/client regressions
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  weekly-connector-eval:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: venture/product
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      SCOPEBRIM_MCP_URL: ${{ secrets.SCOPEBRIM_MCP_URL }}
+      SCOPEBRIM_STAGING_MCP_TOKEN: ${{ secrets.SCOPEBRIM_STAGING_MCP_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: venture/product/package-lock.json
+      - run: npm ci
+      - name: Run live Promptfoo connector eval (only when staging secrets exist)
+        if: env.ANTHROPIC_API_KEY != '' && env.SCOPEBRIM_MCP_URL != '' && env.SCOPEBRIM_STAGING_MCP_TOKEN != ''
+        run: npx -y promptfoo@latest eval -c evals/connector/promptfooconfig.yaml --no-cache
+      - name: Honest skip when staging secrets are not yet configured
+        if: env.ANTHROPIC_API_KEY == '' || env.SCOPEBRIM_MCP_URL == '' || env.SCOPEBRIM_STAGING_MCP_TOKEN == ''
+        run: |
+          echo "::notice title=Weekly Live Eval Skipped::SKIPPED — secrets not configured (0 live evals ran)"
+          echo "### Weekly Connector Eval: SKIPPED" >> "$GITHUB_STEP_SUMMARY"
+          echo "SKIPPED — secrets not configured (\`0\` live evals ran). Budgeted live-eval cadence: weekly Mondays (~\$1.20–\$3.20/mo est.) on synthetic staging data only; switch to daily (~\$9.00–\$24.00/mo est.) once paying customers arrive." >> "$GITHUB_STEP_SUMMARY"

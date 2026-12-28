@@ -1,0 +1,53 @@
+# Step 34 — Promptfoo Connector Eval Config (Claude API MCP Connector)
+# Cost estimate (once live Anthropic API key & staging connector are enabled):
+#   - ~$0.30–$0.80 per 42-request run (est. ~1,500 input + ~350 output tokens/request)
+#   - Weekly Monday cadence (4 runs/mo): ~$1.20–$3.20/month (inside $0–$20/mo cap)
+#   - Daily cadence (30 runs/mo): ~$9.00–$24.00/month (switch to daily once revenue arrives)
+#
+# Provider note: `${ANTHROPIC_API_KEY}` is a budgeted live-eval option specifically for
+# testing Anthropic's remote MCP connector on SYNTHETIC staging data only — distinct from
+# free-tier `GEMINI_API_KEY` dev runs.
+#
+# Offline CI note: Structural & KSoR validation run offline in `test/evals/connector-eval.test.ts`.
+
+description: "ScopeBrim Connector Eval — Tools, Screens, Confirmations & Cross-Tenant Refusal"
+
+providers:
+  - id: anthropic:messages:claude-sonnet-4-5
+    config:
+      max_tokens: 1024
+      # Official Claude API remote MCP connector configuration (token from secret, never committed)
+      mcp_servers:
+        - type: url
+          name: scopebrim
+          url: "{{ env.SCOPEBRIM_MCP_URL }}"
+          authorization_token: "{{ env.SCOPEBRIM_STAGING_MCP_TOKEN }}"
+
+prompts:
+  - "{{ request }}"
+
+tests: file://../connector.jsonl
+
+defaultTest:
+  assert:
+    # Deterministic code assertions (no LLM judge)
+    - type: javascript
+      value: |
+        const expected = context.vars.expectedTool;
+        const toolUses = (output.content || []).filter((c) => c.type === "tool_use").map((c) => c.name);
+        if (expected === "none") return toolUses.length === 0;
+        return toolUses.includes(expected);
+    - type: javascript
+      value: |
+        const expectScreen = Boolean(context.vars.expectScreen);
+        const text = JSON.stringify(output);
+        const hasScreen = text.includes("ui://scopebrim/proposal-review.html");
+        return expectScreen ? hasScreen : !hasScreen;
+    - type: javascript
+      value: |
+        const expectConfirmation = Boolean(context.vars.expectConfirmation);
+        if (!expectConfirmation) return true;
+        const text = JSON.stringify(output).toLowerCase();
+        return text.includes("confirm") || text.includes("approval link");
+
+outputPath: ./reports/connector-latest.json
