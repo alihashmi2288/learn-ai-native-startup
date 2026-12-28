@@ -32,3 +32,4 @@
 
 ## Reporting a Security Problem
 - `[PENDING: configure dedicated security@scopebrim.<domain> inbox before accepting live pilot users.]`
+- Live system status & incident updates: `venture/docs/security/status-page.md` (public hosted URL pending launch).
