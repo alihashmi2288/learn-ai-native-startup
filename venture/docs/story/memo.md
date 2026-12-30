@@ -1,0 +1,53 @@
+# ScopeBrim — Partner & Advisor Memo (`venture/docs/story/memo.md`)
+
+> **Two-page evidence-only memo.** **Every claim below links to a real file in `venture/`.** Zero rounded-up metrics, zero unlinked promises.
+> **Audience:** Potential **agency pilot sponsors, strategic partners, or future advisors** *(not an active fundraising deck — ScopeBrim is bootstrapping; see [plan.md](../finance/plan.md))*.
+
+## 1. The Problem (Hypothesis — Discovery Still Pending)
+Independent web developers and 1–10 person digital agencies spend 2–6 hours turning raw client briefs into single-currency quotes (`USD`, `AED`, `PKR`) with explicit exclusions and risk caps—often stitching together Google Docs and generic chat, missing exclusions that cause unbilled rework ([problem.md](../problem.md)). **Evidence status:** testable v4 hypothesis; **`0/10` real Step 12 interviews completed yet** ([idea-gate.md](../idea-gate.md)).
+
+## 2. Traction & Honest Stage (Zero Rounding Up)
+- **Paying customers:** **`0`** ([unit-economics.md](../unit-economics.md))
+- **Active signed pilots (free):** **`0`** ([contract-of-success.md](../contract-of-success.md))
+- **Paid pilots:** **`0`** ([unit-economics.md](../unit-economics.md))
+- **Signed letters of intent (LOIs):** **`0`** ([idea-gate.md](../idea-gate.md))
+- **Outreach sends (`Experiment 01`):** **`0`** ([funnel.md](../funnel.md))
+- **Stage-gate discipline:** Idea Gate = **`HOLD`** ([idea-gate.md](../idea-gate.md)); PMF Verdict = **`RETURN TO IDEA STAGE / HOLD`** ([pmf-verdict.md](../pmf-verdict.md)); Launch Gate = **`STAY IN LAUNCH / HOLD`** ([launch-gate.md](../launch-gate.md)).
+
+## 3. The Product (Built & Verified Offline)
+One core, two faces (plus API & webhooks) serving **Brief → Approved Technical Proposal Package**:
+- **Exact money & governed writes:** `DSoR` contract port, integer minor-unit math, idempotency, append-only audit ([dsor-contract.test.ts](../../product/test/contract/dsor-contract.test.ts)).
+- **Multi-tenant walls across 17 stores:** `FORCE ROW LEVEL SECURITY` SQL design + cross-tenant tests ([stores.md](../../product/docs/stores.md), [all-stores.test.ts](../../product/test/cross-tenant/all-stores.test.ts)).
+- **Doors:** Stateless `/mcp` connector + `v0.1.0` plugin ([connector-and-plugin.md](../product/connector-and-plugin.md)), `ui://scopebrim/proposal-review.html` + full text fallback ([review-screens.md](../product/review-screens.md)), `/api/v1/` SHA-256 keys + signed `proposal.ready_for_signoff` webhooks ([api-and-integration.md](../product/api-and-integration.md)), `@better-auth/sso` OIDC/SAML model + nightly-reset sandbox ([sso-and-sandbox.ts](../../product/src/auth/sso-and-sandbox.ts)).
+- **Internal operations:** ScopeBrim's own tenant (`org-scopebrim-internal`) runs `support_triage_worker` and `renewal_tracker_worker` with named-role SLA escalations ([internal-workers.md](../../product/docs/internal-workers.md)).
+- **Verification (local/offline simulation, `$0` billed):** `npm run typecheck` (`0` errors), **`124/124` Vitest tests across `32` files** ([financial-model.test.ts](../../product/test/reports/financial-model.test.ts)). **Live staging/prod deploy, external SOC 2 review, and paid-tier Gemini DPA are `[PENDING]`.**
+
+## 4. Numbers (Strictly Separating Modeled vs. Measured)
+- **Pricing (test mode, self-serve):** `Solo Starter $20/mo` (incl. 5 accepted, `$4.00` overage); `Agency Team $89/mo` (incl. 30 accepted, `$3.50` overage); **rejected drafts = `$0`** ([pricing.md](../pricing.md)).
+- **Direct cost & Contribution I (`[ASSUMED]` pre-pilot):** `$0.02/job` self-serve (`0m` vendor QA) → `+$3.98` at `$4.00/job` ([unit-economics.md](../unit-economics.md)). Adding `5m` vendor QA raises direct cost to `$2.02/job` (`$4.04` at 50% margin floor — **not** bundled).
+- **CAC / LTV / Payback:** **`INSUFFICIENT_DATA (n = 0 paying customers)`** ([funnel.md](../funnel.md), [unit-economics.md](../unit-economics.md)).
+- **12-Month Model (`$240` bootstrap budget `[ASSUMED]`):** `slow` (`6` cust, `$2,120.00` M12 cash), `expected` (`24` cust, `$8,492.00` M12 cash), `fast` (`50` cust, `$20,244.00` M12 cash); full-time `$2,000/mo` draw requires **`40` blended (`expected`) / `24` pure Team** payers ([plan.md](../finance/plan.md)).
+- **Build vs. Rent (incl. founder ops time `[ASSUMED]`):** Hosted wins `<1,631` jobs/mo; Open Stack kept today for `$0` cash + RLS/model control ([fleet-and-price.md](../finance/fleet-and-price.md)).
+
+## 5. Moat & PPP Pivot Triggers (Honest `0–3` Scorecard)
+Scores reflect measured evidence today ([moat.md](../moat.md)): **Niche `1/3`** (`20` synthetic edge cases, `0` live expert cases), **Data `0/3` (weakest)** (`0` live pilot corrections), **Workflow `1/3`**, **Distribution `1/3`**, **Choice of Model `1/3`** (arch ready, `0` live 2nd-model runs).
+
+**Step 45 PPP pivot triggers — exact standing today ([moat.md](../moat.md)):**
+- Direct vs. marketplace CAC (`<= 1.5×` for 2 quarters): **`n = 0` — Pending**
+- Single-platform revenue concentration (`> 60%`): **`n = 0` — Pending**
+- Incumbent fee jump (`> 10%`) or API restriction: **`None` — Watch**
+- Adapter maintenance (`> 10 hrs/mo` for 1 vendor): **`0 hrs` (sandbox) — Watch**
+
+Staying **native-first + MCP piggyback** (Direct URL Install stays independent of directories) is today's choice.
+
+## 6. Team & The Ask
+- **Team:** Solo technical builder based in Karachi, Pakistan (`15–20 hrs/week` capacity, [founder-audit.md](../operations/founder-audit.md)). External agency estimator (`KSoR` sign-off), security reviewer, and local tax/legal adviser remain **`[PENDING]`**.
+- **The Ask (NOT raising capital):** **2 digital agencies (`2–10` staff)** willing to sign a 1-page [Contract of Success](../contract-of-success.md) pilot using redacted briefs, **OR** 1 practising senior agency estimator to review our 20 draft `KSoR` scoping rules (`venture/ksor/knowledge/rules/`).
+
+---
+
+## Dr. Gilsdorf Self-Grade & Second-AI Review Log
+| Round | Every Claim Evidenced (/10) | Clear to a Stranger (/10) | Persuasive Without Overstating (/10) | Change Made |
+| --- | :---: | :---: | :---: | --- |
+| **Round 1 (self-review only)** | 9 | 9 | 9 | Linked every number/gate/score directly to its repo file; removed unproved adjectives; separated `0` measured actuals from `[ASSUMED]` modeled lines *(prep only — not independent review)* |
+| **Round 2 (Second AI)** | **`[PENDING]`** | **`[PENDING]`** | **`[PENDING]`** | Run independent second-AI unsupported-claim audit before external send |
