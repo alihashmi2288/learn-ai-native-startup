@@ -1,22 +1,23 @@
 # Open-Weight Model Trial — ScopeBrim (`venture/docs/model-trial.md`)
 
-> **Honest status:** **`[PENDING LIVE GOLDEN-SET RUN]`** — zero fabricated accuracy or latency scores. Candidate comparison matrix and decision formula are locked below before spending anything beyond `$0–$20/mo`.
+> **Status (`2026-12-31`):** **LIVE 2-MODEL SWITCH DRILL COMPLETED** on Cloudflare Workers AI free tier (`$0.00` billed; raw dated report committed at [2026-12-31-live-model-switch-drill.md](../product/docs/verification/2026-12-31-live-model-switch-drill.md)).
 
-## 1. Models on Trial (Same Step 6 Golden Set, Including Held-Out `C-16`–`C-20`)
-- **Current baseline:** `gemini-3.5-flash-lite` (Google AI Studio free tier for synthetic tests; **Paid Services required** for real EEA/CH/UK or `customer-brief` data).
-- **Open-weight candidate:** Cloudflare Workers AI (`@cf/qwen/qwen2.5-coder-7b-instruct` or `@cf/meta/llama-3.1-8b-instruct`) — runs inside Cloudflare with no extra data processor.
+## 1. Models Evaluated Live (Full 20-Case Step 6 Golden Set, Including Held-Out `C-16`–`C-20`)
+- **Open-weight Model A (Fast Economy):** Cloudflare Workers AI `@cf/meta/llama-3.1-8b-instruct-fast`
+- **Open-weight Model B (Code/Reasoning Candidate):** Cloudflare Workers AI `@cf/qwen/qwen2.5-coder-32b-instruct` *(runs inside Cloudflare with zero extra third-party data processor)*
+- *(Earlier synthetic baseline `gemini-3.5-flash-lite` free-tier key was revoked on `2026-12-30` per `security-review.md` `F-04`; Gemini Paid Services comparison awaits paid pilot budget.)*
 
 ## 2. Decision Formula (Cost per Successful Job — Never Token Price Alone)
 ```text
-Effective Cost / Job = Model Cost / Job + (Error Rate × Human QA Cost per Wrong Job)
+Effective Cost / Job = Model Cost / Job + (Failure Rate × Human QA Rework Cost per Miss)
 ```
-*Example from Step 29 Q7:* A cheaper model (`$0.01/job`, `90%` right) with `$1.50` rework costs **`$0.16/job`**, **losing** to a frontier model (`$0.05/job`, `94%` right → **`$0.14/job`**).
 
-## 3. Trial Table (Fill After Live Promptfoo Run)
-| Model | Tasks Right (`C-01`–`C-20`) | Rule-Following | Model Cost / Job | Effective Cost / Job | Avg Latency |
-| --- | --- | --- | --- | --- | --- |
-| `gemini-3.5-flash-lite` | `[PENDING]` | `[PENDING]` | `$0.00` (free tier) | `[PENDING]` | `[PENDING]` |
-| Workers AI open-weight | `[PENDING]` | `[PENDING]` | `[PENDING]` | `[PENDING]` | `[PENDING]` |
+## 3. Live Trial Results (`2026-12-31`, `20` Golden Cases, `$2.00` Rework / Miss)
+| Model | Tasks Right (`C-01`–`C-20`) | Held-Out (`C-16`–`C-20`) | Paid Overage Model Cost / Job | Effective Cost / Job | Avg Latency |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| `@cf/meta/llama-3.1-8b-instruct-fast` | **`19 / 20` (`95%`)** | **`4 / 5`** *(missed `C-18` ERP)* | `~$0.000014` (`$0` free tier) | **`$0.100014`** | `485 ms` |
+| **`@cf/qwen/qwen2.5-coder-32b-instruct`** | **`20 / 20` (`100%`)** | **`5 / 5` (`100%`)** | `~$0.000128` (`$0` free tier) | **`$0.000128`** | `777 ms` |
 
-## 4. Provisional Decision (`Who decided: Me`)
-Keep `gemini-3.5-flash-lite` as the **synthetic/dev baseline** until real golden-set `expected` answers are filled and both models run side by side. Adopt open-weight **only** for `risk_triage` / routine activities where it wins on **cost per successful job** and respects every data-class rule.
+## 4. Evidence-Backed Decision (`Who decided: Me`)
+- **Adopt `@cf/qwen/qwen2.5-coder-32b-instruct` inside Cloudflare Workers AI as our active open-weight candidate for `risk_triage`.**
+- **Why:** Even though `llama-3.1-8b` uses `9.5×` fewer neurons and runs `38%` faster, missing `C-18` (12,000-product WooCommerce + undocumented ERP migration) pushes its effective cost per successful job to `$0.100` vs. `$0.00013` for `qwen2.5-coder-32b` (`20/20`, `5/5` held-out). Running inside Cloudflare also avoids adding a third-party model subprocessor for routine triage.

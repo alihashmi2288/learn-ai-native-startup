@@ -4,7 +4,7 @@
 
 | Day | Ceremony / Output | Owner |
 | --- | --- | --- |
-| **Monday `08:00 UTC`** | Automated `weekly-brief.ts` lands (SLO, C1/C2, funnel, biggest mover, threshold alerts) | Automated Cron Trigger |
+| **Monday `08:00 UTC`** | Planned automated `weekly-brief.ts` brief (SLO, C1/C2, funnel, biggest mover, threshold alerts — **`[PENDING live Cron deploy]`**) | Planned Cron Trigger |
 | **Monday (30 min)** | Sprint planning: pick at most **2–3 scoped items** that have a completed `spec-template.md` | Founder |
 | **Tue–Thu** | Focused build/test blocks (no spec = coding agent does not build!) + approved outreach batch | Founder + Coding Agent |
 | **Friday (30 min)** | Review: check CI green, update `decision-log.md` & `unit-economics.md` if numbers moved, prep next week | Founder |

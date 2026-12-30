@@ -1,5 +1,7 @@
 Done when: ScopeBrim computes monthly Contribution I and II per anonymized customer and worker (with the Step 31 privacy-filter Container as its own line), reconciles against provider bills (flagging >5% variance), runs sensitivity across review rate/model mix/context length, calculates 50% and 70% margin price floors, and documents CAC/LTV/payback formulas honestly with `0` fabricated customer or bill figures.
 
+**Waiting on time:** First real paid pilot month and monthly provider bill reconciliation (Cloudflare, Neon, Paid-tier Gemini). Nothing about live customer bills or paid cohorts is estimated or back-dated early.
+
 # Step 36 — Know Your Numbers
 
 ## What I built

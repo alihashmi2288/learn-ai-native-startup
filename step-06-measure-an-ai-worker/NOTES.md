@@ -1,6 +1,6 @@
 Done when: `venture/toolkit/tiny-worker/` has the 20-case `golden/cases.jsonl` (15 common, 3 awkward, 2 dangerous; 5 held out, filled by me), `prices.ts`, `provider.ts`, `promptfooconfig.yaml`, `generate-report.ts`, and `eval-report.md` comparing two models on dev vs. held-out cases, my Defence 1 video is linked above, my practice score and reflection are recorded, and `step-06-done` is tagged and pushed.
 
-Defence video: [PENDING — recording next right after committing Step 6] *(I will add the real unlisted Loom/YouTube link here before finishing Milestone 1 / tagging `step-06-done-v2` — no URL invented.)*
+Defence video: https://youtu.be/eMiEOIlMs8I *(Milestone 1 — Step 06 Toolkit Defence, `4:50`, public / verified playable without sign-in)*
 Route: On my own
 Hours: in class 0 · at home ___ · with real people 0 · total ___
 

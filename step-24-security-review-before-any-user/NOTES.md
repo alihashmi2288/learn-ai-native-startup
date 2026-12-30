@@ -1,6 +1,7 @@
 Done when: `venture/docs/security-review.md` covers the full threat model (including WhatsApp), 5-area findings with real `npm audit` output and written accepted risks, `evals/redteam/promptfooconfig.yaml` is committed, `privacy-notice.md` and `pilot-terms.md` are drafted with lawyer-review disclaimers, and Defence 3 link slot is ready at the top of `NOTES.md`.
 
-**Defence 3 video link (Milestone 3):** `[PENDING — recording next right after committing Step 24]` *(never fabricate a URL)*
+**Defence 3 video link (Milestone 3):** https://youtu.be/idHYkjmpOrY *(`4:56`, public / verified playable without sign-in)*
+**Staging URL:** https://scopebrim-staging.hashmi-ali2288.workers.dev · **Production URL:** https://scopebrim-prod.hashmi-ali2288.workers.dev
 
 Route: On my own
 Hours: in class 0 · at home ___ · with real people 0 · total ___

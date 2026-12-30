@@ -17,7 +17,7 @@
 
 | Day | What Stalled / Needed a Person / Went Wrong | Worker / Rule / Person? | Root Cause | Concrete Fix |
 | --- | --- | --- | --- | --- |
-| Mon–Fri | *(No real week-away run completed yet)* | — | Pre-pilot (`0` live customers, `0` live staging deploy) | Schedule real 5-working-day test after Step 26 live pilots are active |
+| Mon–Fri | *(No real week-away run completed yet)* | — | Pre-pilot (`0` live customers; live staging/prod Workers deployed `2026-12-30`, live DO/Workflow/Cron ops still pending) | Schedule real 5-working-day test after Step 26 live pilots are active |
 
 ## 3. Honest Verdict
 - **Did the company run without the founder?** **`NOT YET TESTED`** — Automated contracts and offline tests exist (`test/operations/internal-workers.test.ts`), **but a planned week away is not evidence**. Take the real 5-working-day test and update this verdict honestly before the capstone.

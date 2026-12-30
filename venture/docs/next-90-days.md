@@ -10,10 +10,10 @@
   - Sign **2 one-page Contracts of Success** run inside the live deployed product (Paid AI tier + DPA).
 - **Measure of success (Target date: `2027-02-13`):** `>= 2` signed real-agency pilots completing real proposals through deployed ScopeBrim + real `usage_events`, real QA minutes, and real CAC recorded.
 
-## Priority 2 — Deploy Live Staging/Prod & Close Open Technical Gates (Days 15–60)
-- **Why:** Turns offline `124/124` proofs into live production evidence across Tests 1, 2, 4, and 5 of a Universal AI Application.
+## Priority 2 — Close Remaining Live Host, Red-Team & Legal Gates (Days 15–60)
+- **Why:** Turns our live deployed Cloudflare/Neon core (`129/129` tests) into complete live host & external-review proof across Tests 1, 2, 4, and 5 of a Universal AI Application.
 - **Exact actions:**
-  - Upgrade `venture/product/` live stack check (TypeScript 7 / Zod 4 / MCP SDK v2 / `NOBYPASSRLS` Neon app role — `cloudflare.config.ts` already in place), deploy staging + prod (`/healthz` `200`, `/mcp` `401`).
+  - *(Completed `2026-12-30`)* Upgraded `venture/product/` to TypeScript 7.1.2, Zod 4.6.7, Vitest 5.1.2, `@modelcontextprotocol/sdk`, live Neon PG17 `NOBYPASSRLS` + `pgvector` RLS + 200-tx load run, and live Cloudflare staging/prod Workers (`/healthz` `200`, Web Crypto Bearer `/mcp` `401`).
   - Run live **Promptfoo red-team**, **live `claude.png` & `chatgpt.png` captures**, **live ChatGPT package test**, **live webhook test**, **live Privacy Filter 100-text regional eval**, **live Neon PITR restore drill**, and **live 2nd-model switch drill**.
   - Complete external human security review & lawyer review of `privacy-notice.md` / `terms.md` / PK cross-border billing (`payments-from-abroad.md`).
 - **Measure of success (Target date: `2027-02-28`):** All 5 Universal AI Application tests verified live on staging/prod, raw anonymized eval reports committed, and `unit-economics.md` reconciled against real Month-1 bills.

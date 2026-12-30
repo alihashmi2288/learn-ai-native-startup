@@ -1,6 +1,6 @@
 # Launch Gate Evaluation — ScopeBrim (`venture/docs/launch-gate.md`)
 
-> **Decision (`Who decided: Me`, `2026-12-29`):** **`STAY IN LAUNCH / HOLD`** — do **NOT** claim Scale readiness yet. Engineering and operating-system foundations are built and tested offline (`98/98` tests across `24` files once Step 42 completes), **but real customer evidence, live staging drills, and measured CAC/LTV are still missing**.
+> **Decision (`Who decided: Me`, `2026-12-29`):** **`STAY IN LAUNCH / HOLD`** — do **NOT** claim Scale readiness yet. Engineering and operating-system foundations are built and tested (`98/98` tests across `24` files at Step 42; now **`129/129` locally across `34` files** as of `2026-12-30`, CI skips live Neon without `DATABASE_URL`), **but real customer evidence, live Neon PITR/incident drills, live Cron deploy, and measured CAC/LTV are still missing**.
 > **Second-AI independent review:** **`[PENDING]`**
 
 ## Three-Part Launch Exit Test

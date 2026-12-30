@@ -1,6 +1,7 @@
 Done when: ScopeBrim completes its honest capstone package — `scale-gate.md` (`NOT YET PASSED / HOLD`, second-AI audit `[PENDING]`), `evidence-trail.md` (Step 9 → 51), `three-questions.md`, `universal-ai-application.md` (5 tests honestly separated offline vs. live), `next-90-days.md` (3 focused priorities), and `traction.md` (`0` payers, `$0` revenue, `$0` tool spend) — logs Step 51's decision in `decision-log.md`, adds the *Sell the work, not the software* paragraph, and marks Defence 7 video `[PENDING]`.
 
-**Defence 7 (Demo Day Recording — up to 10 min):** **`[PENDING recording & public YouTube upload without sign-in]`**
+**Defence 7 (Demo Day Recording — Milestone 7):** https://youtu.be/3f48rZZ9PVc *(`9:56`, public / verified playable without sign-in)*
+**Production URL:** https://scopebrim-prod.hashmi-ali2288.workers.dev · **Staging URL:** https://scopebrim-staging.hashmi-ali2288.workers.dev
 
 # Step 51 — Capstone, Demo Day (Milestone 7 / Defence 7)
 
@@ -30,8 +31,8 @@ Since Step 7, my framing sharpened from selling a generic "AI proposal writer" i
 5. **8:00–10:00** (`3`) — [next-90-days.md](../../venture/docs/next-90-days.md) (3 priorities w/ target dates) + honest close *(one-person unicorn framed strictly as a **direction**, never a valuation claim or milestone)*
 
 ## Verification & Pending Live Items
-- **Verified offline (`0` spend):** `venture/product/` untouched (`124/124` Vitest pass across `32` files from Step 49); `75/75` relative links verified across all 6 capstone docs; CI cast guard (`0` matches in `src/` & `reports/`); `work-checker` `secrets`/`people` (**`0` exceptions** across all 8 files).
-- **Pending live work:** Defence 7 YouTube recording (public/no sign-in), independent second-AI audit of `scale-gate.md` & `evidence-trail.md`, live staging/prod deploy, live 2nd-model switch drill, real agency pilots, and real 5-day week away.
+- **Verified (`2026-12-30`–`31`, `$0` spend):** `npm run typecheck` (`0` TS 7.1.2 errors), `npm test` (**`130/130` locally across `35` files** incl. live Neon PG17 forced RLS & 100-text regional privacy eval; GitHub CI skips live Neon without `DATABASE_URL` → `129` passed, `1` skipped), `npm audit` (`0` vulns), live Cloudflare staging & production Workers (`/healthz` live Neon `SELECT 1`, JSON-RPC `/mcp`, `401`/`403` auth walls, `x-correlation-id`), 200-tx live Neon load run, live signed HTTPS webhook proof, live 2-model Workers AI switch drill (`qwen2.5-coder-32b` `20/20` vs. `llama-3.1-8b` `19/20`), all **7 public Defence videos linked**, and `work-checker` `secrets`/`people` (**`0` exceptions**).
+- **Pending live/human work:** Independent second-AI gate audits, live interactive Better Auth sign-in routes & DO/Workflow/Cron deploy, live Claude/ChatGPT UI captures, real agency prototype sessions (Step 14) & signed pilots (Step 26), and real 5-day week away (`Waiting on time:`).
 
 ## Gilsdorf Grades (Self-Assessment)
 

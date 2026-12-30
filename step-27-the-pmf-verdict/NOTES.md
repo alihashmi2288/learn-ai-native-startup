@@ -1,6 +1,6 @@
 Done when: `venture/docs/pmf-verdict.md` contains all 7 sections compared verbatim against Step 25's `metrics.md` targets, reports `0 of 0` Sean Ellis responses and effort test `not yet measurable (0 real pilot users; 0 pull observed)` honestly, includes the strongest case against and 3 diagnostic answers, commits to `RETURN TO IDEA STAGE / HOLD` with explicit reversal criteria, and leaves Defence 4 link marked pending at the top.
 
-**Defence 4 video link (Milestone 4):** `[PENDING — recording next right after committing Step 27]` *(never fabricate a URL)*
+**Defence 4 video link (Milestone 4):** https://youtu.be/PvJWClHiTRI *(`3:32`, public / verified playable without sign-in)*
 
 Route: On my own
 Hours: in class 0 · at home ___ · with real people 0 · total ___

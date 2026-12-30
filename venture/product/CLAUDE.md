@@ -38,7 +38,7 @@
 - Manual copy-paste of approved proposal text (no built-in e-sign/email blast in slice) keeps MVP shippable solo.
 
 ## Pinned Target Versions (Checked Dec 2026 — Do Not Bump Blindly)
-> `package.json` currently installs only `typescript`, `vitest`, and `@types/node` for offline tests. Install runtime packages only when moving to live deploys (Step 18+).
+> `package.json` installs `typescript@7.1.2`, `vitest@5.1.2`, `@types/node`, `zod@4.6.7`, `@modelcontextprotocol/sdk`, `better-auth`, `@neondatabase/serverless`, and `pg` (zero `npm audit` vulnerabilities). Offline tests run with zero secrets; live Neon RLS test activates automatically when `DATABASE_URL` is configured.
 
 - Node.js `24.x` (TS strict mode) · `agents` `0.35.x` · `@earendil-works/pi-durable` `1.8.x` (one-way SQLite DO migration)
 - `@earendil-works/pi-ai` `1.8.x` · `@openai/agents` `0.23.x` (comparison baseline only) · `cf` `1.0.x` (`storage: "sqlite"`)

@@ -6,12 +6,14 @@ on:
     paths:
       - "venture/product/**"
       - "venture/ksor/**"
+      - "venture/plugin/**"
       - ".github/workflows/scopebrim-ci.yml"
   pull_request:
     branches: [main]
     paths:
       - "venture/product/**"
       - "venture/ksor/**"
+      - "venture/plugin/**"
       - ".github/workflows/scopebrim-ci.yml"
 
 jobs:
@@ -60,4 +62,4 @@ jobs:
         run: npm test
       - name: Gate reminder — live Promptfoo MCP connector eval
         if: env.ANTHROPIC_API_KEY == ''
-        run: echo "Live Promptfoo connector eval skipped (no ANTHROPIC_API_KEY secret configured yet; staging deploy pending)."
+        run: echo "Live Promptfoo connector eval skipped (no ANTHROPIC_API_KEY secret configured in CI yet; staging/prod Workers are live — interactive OAuth + Anthropic key pending)."

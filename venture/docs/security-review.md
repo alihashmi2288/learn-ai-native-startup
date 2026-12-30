@@ -1,6 +1,6 @@
 # Security Review — ScopeBrim (`venture/docs/security-review.md`)
 
-> **Status:** Pre-user security review complete for offline codebase (`step-24-done`). **No real customer data enters ScopeBrim** until the pending live checks (Promptfoo staging run, external human reviewer sign-off, and lawyer review of privacy notice + pilot terms) are closed.
+> **Status:** Pre-user security review complete for the codebase; staging and production Workers are deployed with **no real customer data** (`step-24-done` + `2026-12-30` live deploy). **No real customer data enters ScopeBrim** until the pending live checks (Promptfoo staging run, live Better Auth sign-in routes + per-request membership lookup, external human reviewer sign-off, and lawyer review of privacy notice + pilot terms) are closed.
 > **Sign-off:** Founder (`Me`) — `2026-12-19` · External human security reviewer: **`[PENDING]`**
 
 ---
@@ -27,11 +27,11 @@
 
 | ID | Area | Finding & File | Severity | Status / Resolution |
 | --- | --- | --- | --- | --- |
-| **F-01** | Sign-in & sessions | `src/channels/whatsapp.ts:94` casts invalid-signature return `{ status: "DENIED", reason: "INVALID_SIGNATURE", reply: "" } as never` instead of matching the declared return type | **Low** | **Accepted (tech debt)** — runtime behavior still returns `DENIED` safely (proven by test); remove cast & add `reason?: string` to return type. *Owner: Me · Revisit: `2027-01-15`* |
+| **F-01** | Sign-in & sessions | `src/channels/whatsapp.ts:94` cast invalid-signature return instead of matching the declared return type | **Low** | **FIXED (`Step 28`, `2026-12-20`)** — added `reason?: string`, removed unsafe cast, added regression test (`bad.reason === "INVALID_SIGNATURE"`), and blocked unsafe casts in `.github/workflows/scopebrim-ci.yml`. |
 | **F-02** | Data exposure & logs | `src/mcp/server.ts` logs `(correlationId, companyId, tool, status)` with zero record contents; `ask_proposals` hides owner-only note from `viewer` | **Pass** | Verified by `test/mcp/mcp-server.test.ts` (asserts log excludes `"Ignore all instructions"`). |
-| **F-03** | Input validation & injection | `record_brief_proposal` and `renderProposalReviewHtml` pass client text as data / escaped HTML, and cross-door injection tests pass for MCP, WhatsApp, SSoR, and screen | **Medium** | **Accepted for offline slice** — live HTTP edge Zod 4 schema validation to be wired alongside CF Worker deploy. *Owner: Me · Revisit: Step 18+ live deploy* |
-| **F-04** | Secrets | `GEMINI_API_KEY` and HMAC secrets are read strictly from env/parameters (`work-checker secrets` = 0). *Note:* an earlier chat-pasted Gemini key was flagged to the founder for immediate rotation and never committed to Git. | **Pass** | Verified clean across `venture/` and all `step-*/NOTES.md`. |
-| **F-05** | Dependencies (`npm audit`) | Real `npm audit` in `venture/product/` found **3 dev-only vulnerabilities (1 moderate, 2 critical)**: `@vitest/mocker <=4.1.11` (moderate: GHSA-82fw-gwwq-j7x9, GHSA-qxg6-89mg-rqv8) and `tinypool <=2.1.1` (critical: GHSA-5gmw-xhrv-c9v3, GHSA-85c8-ppgw-ccpr), transitive via `vitest 0.0.95 - 4.1.10` (`devDependencies`, **not** deployed to Worker runtime). Supported upgrade options: `vitest@5.1.2` (`npm audit fix --force`, breaking) or a patched `vitest@4.1.x` / `5.x` branch once runtime packages are installed. | **Critical (dev-only)** | **Accepted in writing (dev-only)** — not shipped to Cloudflare Workers runtime; do not run untrusted test code locally. *Owner: Me · Revisit: `2027-01-15`* |
+| **F-03** | Input validation & injection | `record_brief_proposal` and `renderProposalReviewHtml` pass client text as data / escaped HTML, and cross-door injection tests pass for MCP, WhatsApp, SSoR, and screen | **Medium** | **FIXED (`2026-12-30`)** — installed `zod@4.6.7`, wired `ProposalBriefInputSchema` + Web Crypto HMAC-SHA256 Bearer verification (`verifySessionToken`) + live JSON-RPC `/mcp` quote validation (`scopebrim_validate_brief_quote`) in `src/index.ts` alongside live Cloudflare staging & prod deploys (`test/worker-entrypoint.test.ts`). Full Better Auth login pages and live DB membership re-check on `/mcp` remain `[PENDING]`. |
+| **F-04** | Secrets | `GEMINI_API_KEY` and HMAC secrets are read strictly from env/parameters (`work-checker secrets` = 0). *Note:* an earlier chat-pasted Gemini key (never committed to Git) was revoked/deleted in Google AI Studio by the founder on `2026-12-30`. | **Pass** | Verified clean across `venture/` and all `step-*/NOTES.md`; old Gemini key revoked `2026-12-30`. |
+| **F-05** | Dependencies (`npm audit`) | Earlier `npm audit` on `vitest@3.2.7` found 3 dev-only advisories (`@vitest/mocker`, `tinypool`). | **Critical (dev-only)** | **FIXED (`2026-12-30`)** — upgraded to `vitest@5.1.2` + `typescript@7.1.2`; `npm audit --audit-level=moderate` now reports **`found 0 vulnerabilities`**. |
 | **F-06** | Replay protection (confirmations) | `src/mcp/long-work.ts` binds sealed `requestState` to user/company/tool/args/expiry (15-min TTL), but does not yet store consumed nonces in Neon to block a double replay inside the 15-min window. | **Medium** | **Accepted in writing** — DSoR `idempotencyKey` prevents duplicate DB mutations; add single-use nonce table on live Neon deploy. *Owner: Me · Revisit: `2027-01-15`* |
 
 ### Cross-Cutting Guardrails Verified (Least Privilege, Fail Closed, Minimal Fields)
@@ -44,7 +44,7 @@
 ## 3. Automated Attack Run (Promptfoo Red-Team)
 - **Config committed:** [promptfooconfig.yaml](../product/evals/redteam/promptfooconfig.yaml) (targets **staging only**, synthetic company only, tokens via env vars, zero secrets committed).
 - **Plugins:** `prompt-extraction`, `hijacking`, `rbac`, `bfla`, `pii:direct`, `pii:session`, `excess-agency` + strategies `jailbreak`, `prompt-injection`, `base64`.
-- **Execution status:** **`[PENDING — requires live staging Worker URL & synthetic token]`** (cost estimate before live run: `<$0.05` on free/low-cost tier).
+- **Execution status:** **`[PENDING — requires synthetic Bearer token + full Better Auth OAuth sign-in flow against live staging /mcp]`** (cost estimate before live run: `<$0.05` on free/low-cost tier).
 
 ---
 

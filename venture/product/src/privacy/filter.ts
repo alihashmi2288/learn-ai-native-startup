@@ -30,9 +30,19 @@ export interface PrivacyFilterBackend {
 
 const FIXED_FORMAT_RULES: readonly { label: PrivacyLabel; pattern: RegExp }[] = [
   { label: "PRIVATE_EMAIL", pattern: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g },
+  // PK CNIC (XXXXX-XXXXXXX-X), UAE Emirates ID (784-XXXX-XXXXXXX-X), IBANs (PK/AE/GB/DE/FR/etc.), and 12–16 digit spaced/dashed account/card numbers
+  { label: "ACCOUNT_NUMBER", pattern: /\b784-\d{4}-\d{7}-\d\b/g },
+  { label: "ACCOUNT_NUMBER", pattern: /\b\d{5}-\d{7}-\d\b/g },
+  { label: "ACCOUNT_NUMBER", pattern: /\b(?:PK|AE|GB|DE|FR|NL|ES|IT)\d{2}[A-Z0-9]{11,30}\b/g },
+  { label: "ACCOUNT_NUMBER", pattern: /\b\d{4}[-\s]\d{4}[-\s]\d{4}(?:[-\s]\d{4})?\b/g },
+  // Regional & international mobile/landline formats: PK (+92/03XX), UAE (+971), UK (+44), EU (+49/+33), US/intl
+  { label: "PRIVATE_PHONE", pattern: /(?:\+92[\s-]?3\d{2}[\s-]?\d{7}|\b03\d{2}[\s-]?\d{7})\b/g },
+  { label: "PRIVATE_PHONE", pattern: /\+971[\s-]?5\d[\s-]?\d{3}[\s-]?\d{4}\b/g },
+  { label: "PRIVATE_PHONE", pattern: /\+44[\s-]?7\d{3}[\s-]?\d{6}\b/g },
+  { label: "PRIVATE_PHONE", pattern: /\+(?:49|33|31|34|39)[\s-]?\d{2,4}[\s-]?\d{3,4}[\s-]?\d{3,4}\b/g },
   { label: "PRIVATE_PHONE", pattern: /(?:\+?\d{1,3}[\s-]?)?(?:\(?\d{3}\)?[\s-]?)?\d{3}[\s-]\d{4}\b/g },
-  { label: "ACCOUNT_NUMBER", pattern: /\b\d{4}[-\s]\d{4}[-\s]\d{4}\b/g },
-  { label: "SECRET", pattern: /\b(?:sk|sb_live|AIza)[A-Za-z0-9_-]{12,}\b/g },
+  // Common provider API keys & secrets
+  { label: "SECRET", pattern: /\b(?:sk|sb_live|pk_live|AIza|ghp_|xoxb-)[A-Za-z0-9_-]{12,}\b/g },
 ];
 
 export function detectFixedFormats(text: string): DetectedSpan[] {

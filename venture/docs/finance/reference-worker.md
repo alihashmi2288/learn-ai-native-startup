@@ -21,7 +21,7 @@
 - Fall back cleanly to complete plain-text answers on text-only AI hosts.
 
 ## What It CANNOT Do Yet (Honest Limits)
-- **No live real-customer production run yet** (`0` paying agencies, `0` live staging deployments).
+- **No live real-customer production run yet** (`0` paying agencies; staging & production Cloudflare Workers + live Neon PG17 forced RLS are deployed as of `2026-12-30`, while interactive Better Auth sign-in, live DO/Workflows, and real customer briefs remain pending).
 - **No external expert sign-off on all 20 KSoR rules yet** (all 20 remain `status: draft` pending senior agency estimator review).
 - **No live OpenAI Privacy Filter Container benchmark yet** (`>=100` regional texts `[PENDING Workers Paid plan]`).
 - **No automated e-signatures, CRM sync, or follow-up sequences** (deferred under Step 17 evidence rule).

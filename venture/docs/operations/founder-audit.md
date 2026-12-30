@@ -6,8 +6,8 @@
 | Recurring Task | Bucket | How It Runs Without the Founder / Why Founder Keeps It |
 | --- | --- | --- |
 | Routine setup / file-upload questions | **Automate** | Support worker answering from approved help docs, escalating unknowns |
-| Weekly metrics, C1/C2 & funnel summary | **Automate** | `weekly-brief.ts` triggered by Cloudflare Cron (Mon `08:00 UTC`) |
-| Small credit/refund requests under `$10` w/ clear spec error | **Automate (with cap)** | Coded rule inside `BillingLedger` + append-only audit; escalate unusual / `>$10` requests to founder |
+| Weekly metrics, C1/C2 & funnel summary | **Automate** | `weekly-brief.ts` triggered by Cloudflare Cron (Mon `08:00 UTC` — **`[PENDING live Cron deploy]`**) |
+| Small credit/refund requests up to and including `$10` w/ clear spec error | **Automate (with cap)** | Coded rule inside `BillingLedger` + append-only audit; escalate unusual / `>$10` requests to founder |
 | Incoming bug severity sorting | **Automate / Rule** | `bug-triage.md` decision tree (`SEV-0` cross-tenant leak always first) |
 | Connector regression & KSoR draft checks | **Automate** | `.github/workflows/scopebrim-ci.yml` + weekly Monday eval |
 | Outreach batch drafting (max 2 follow-ups) | **Automate draft / Founder approve** | `outreach-schedule.ts` drafts weekly; founder approves before sending |

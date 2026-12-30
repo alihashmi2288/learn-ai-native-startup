@@ -1,6 +1,7 @@
 Done when: ScopeBrim runs a 10× pilot-volume load test with zero cross-tenant leaks and zero PII in OpenTelemetry correlation-ID traces, defines customer-symptom SLOs and alerts, documents a Neon PITR restore drill, a 5-incident runbook (with coordinator stop switch), an incident drill worksheet, and a status page linked from `security-page.md` — keeping offline vs. live/Defence 5 status completely honest.
 
-**Defence 5 video link:** `[PENDING — record up to 5 min once live staging deploy is ready]`
+**Defence 5 video link (Milestone 5):** https://youtu.be/zflk8h-iTZA *(`4:53`, public / verified playable without sign-in)*
+**Staging URL:** https://scopebrim-staging.hashmi-ali2288.workers.dev · **Production URL:** https://scopebrim-prod.hashmi-ali2288.workers.dev
 **Second-AI independent review:** `[PENDING — run before claiming Milestone 5 live release readiness]`
 
 # Step 35 — Production Ready (Milestone 5 — Defence 5)

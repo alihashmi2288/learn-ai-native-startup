@@ -1,6 +1,6 @@
 Done when: `venture/docs/idea-gate.md` scores all 4 gates honestly with linked evidence (zero fabricated signals), answers the playbook's exit questions, records my `HOLD` decision and exact reversal criteria, logs the decision in `venture/docs/decision-log.md`, lists Defence 2 as pending real fieldwork, records my practice score and reflection, and `step-15-done` is tagged and pushed.
 
-Defence video: [PENDING — recording next after real Step 12 interviews & Step 14 prototype sessions land; add real unlisted URL under `step-15-done-v2` — no URL invented.]
+Defence video: https://youtu.be/q8FwgjikBA8 *(Milestone 2 — Step 15 Idea Gate Defence, `4:09`, public / verified playable without sign-in)*
 Route: On my own
 Hours: in class 0 · at home ___ · with real people 0 *(pending interviews/sessions)* · total ___
 

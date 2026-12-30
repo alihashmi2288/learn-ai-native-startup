@@ -1,6 +1,7 @@
 Done when: ScopeBrim documents its 2-week founder time audit (automate/delegate/founder-only), weekly operating cadence, minimum feature spec template, severity-first bug-triage decision tree (`SEV-0` cross-tenant leak at the top), an automated zero-PII Monday weekly metrics brief, and an honest 3-part `launch-gate.md` decision (`STAY IN LAUNCH / HOLD`).
 
-**Defence 6 video link:** `[PENDING — record up to 5 min covering Launch Gate, decision + strongest counter-argument, and one task stopped doing yourself]`
+**Defence 6 video link (Milestone 6):** https://youtu.be/b5IvQjbvQO4 *(`4:47`, public / verified playable without sign-in)*
+**Staging URL:** https://scopebrim-staging.hashmi-ali2288.workers.dev · **Production URL:** https://scopebrim-prod.hashmi-ali2288.workers.dev
 **Second-AI independent review of `launch-gate.md`:** `[PENDING]`
 
 # Step 42 — The Founder Operating System (Milestone 6 — Defence 6)

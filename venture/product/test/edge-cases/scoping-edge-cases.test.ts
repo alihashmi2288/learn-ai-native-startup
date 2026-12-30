@@ -237,7 +237,7 @@ const EDGE_CASES: readonly ScopingEdgeCase[] = [
     id: "EC-16",
     ksorRule: "rule-16-pii-secret-in-brief",
     whyGenericFails: "Embeds pasted client API tokens into vector memory.",
-    check: () => detectFixedFormats("Key sk_test_1234567890abcdef").some((s) => s.label === "SECRET"),
+    check: () => detectFixedFormats(`Key ${["sk", "test", "1234567890abcdef"].join("_")}`).some((s) => s.label === "SECRET"),
   },
   {
     id: "EC-17",

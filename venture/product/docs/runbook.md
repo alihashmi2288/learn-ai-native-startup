@@ -4,7 +4,7 @@
 > **Secrets rule:** NEVER paste raw passwords or API keys into this file. Access lives in **Cloudflare Dashboard Secrets**, **Neon Console**, and the founder's password manager vault.
 
 ## Emergency Stop Switch (All Incidents)
-- **`WorkerCoordinatorDO` Stop Switch:** Set coordinator flag `haltNewJobs = true` via staging/prod admin route to pause new Workflow starts immediately while preserving active durable checkpoints.
+- **`WorkerCoordinatorDO` Stop Switch:** `WorkerCoordinatorDO.triggerStopSwitch()` is built and tested offline (`test/handoff.test.ts`) to pause new Workflow starts immediately while preserving active durable checkpoints; live Durable Object / Workflow bindings and protected admin trigger route remain **`[PENDING]`**.
 
 ## Top 5 Likely Incidents
 
