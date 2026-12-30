@@ -91,3 +91,9 @@ All reads/writes of customer proposal records go through one interface in `src/d
 - **Rule outside KSoR?** No — prompts reference `venture/ksor/` IDs; exact math lives in deterministic TypeScript.
 - **Memory deciding anything?** No — memory stores style/preferences only, never price, exclusions, or approvals.
 - **Customer record only inside a chat?** No — every proposal lives in Neon SSoR/DSoR under forced RLS.
+
+## 5. Mirror Rule for External DSoR Adapters (Step 45)
+- **Source of truth:** When a company connects an external system (`src/dsor/external-adapter.ts`), **the vendor's live records are the truth** and are always **re-read live before any write**.
+- **What Neon mirrors:** Only what ScopeBrim needs to work and prove itself — the append-only audit log of every action, masked `pgvector` search embeddings (carrying `sourceId` and `lastSyncedAt`), and golden-set fixtures.
+- **Refresh & staleness:** Webhooks/change feeds plus a nightly check refresh the mirror; any mirrored entry older than **24 hours** is marked **`STALE`** rather than answered silently.
+- **Production review:** Going live against Intuit/Xero/vendor APIs requires vendor production app review (`[PENDING — start once live sandbox credentials exist]`).
