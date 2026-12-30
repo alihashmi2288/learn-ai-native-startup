@@ -2,7 +2,7 @@ Done when: ScopeBrim runs a 10× pilot-volume load test with zero cross-tenant l
 
 **Defence 5 video link (Milestone 5):** https://youtu.be/zflk8h-iTZA *(`4:53`, public / verified playable without sign-in)*
 **Staging URL:** https://scopebrim-staging.hashmi-ali2288.workers.dev · **Production URL:** https://scopebrim-prod.hashmi-ali2288.workers.dev
-**Second-AI independent review:** `[PENDING — run before claiming Milestone 5 live release readiness]`
+**Second-AI independent review:** **COMPLETED (`2026-12-31`, ChatGPT)** — see [second-ai-review.md](../venture/docs/second-ai-review.md) §4 *(live PITR restore drill **PASSED `2026-12-31`** in `restore-drill.md`; flags `28s` p95 & `6-hour` retention as pre-customer upgrade gates)*.
 
 # Step 35 — Production Ready (Milestone 5 — Defence 5)
 

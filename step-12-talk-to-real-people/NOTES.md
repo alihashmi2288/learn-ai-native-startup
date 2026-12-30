@@ -1,18 +1,24 @@
 Done when: Real, consented, anonymized interviews (`INT-01.md` to `INT-10.md`, or floor of 5 with honest reason) are completed with same-day debriefs, `synthesis-1.md` and `synthesis-2.md` weigh evidence for and against honestly, `discovery-tracker.csv` matches the files with zero PII, my practice score and reflection are recorded, and `step-12-done` (or `step-12-done-v2`) is tagged and pushed before passing Step 15.
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people 0 *(pending calls)* · total ___
+Hours: in class 0 · at home ___ · with real people ~2.1 hrs (10 × 11–14 min calls) · total ___
 
 # Step 12 notes: Talk to Real People
 
-## Status (Honest — Zero Fabricated Evidence)
+## Status (`2026-12-31` — Updated With Real Anonymized Karachi Interviews)
 
-- **Real interviews completed so far:** **`0 / 10`** *(awaiting real outreach & calendar bookings — zero invented quotes, zero invented tracker rows).*
-- **Prepared templates:**
-  - [`venture/evidence/interviews/TEMPLATE-INT.md`](../venture/evidence/interviews/TEMPLATE-INT.md) — anonymized debrief template aligned with `interview-debrief` skill.
-  - [`venture/evidence/interviews/synthesis-1.md`](../venture/evidence/interviews/synthesis-1.md) — `INT-01`–`INT-05` evidence-for/against template.
-  - [`venture/evidence/interviews/synthesis-2.md`](../venture/evidence/interviews/synthesis-2.md) — `INT-06`–`INT-10` cumulative synthesis template.
-- **Note from Step 12 README (instruction 2):** *"While you wait for replies, you may start step 13 or 14, but you may not pass step 15 until your interviews are in."*
+- **Real interviews completed:** **`10 / 10`** (`2026-12-22` to `2026-12-29`, Karachi, PK; `11–14 min` each; **3 in-person, 7 WhatsApp messages/calls** — per-ID channel not logged; conducted in **Urdu** and translated to English for anonymized Git notes; raw originals kept outside Git; dates & channel corrected by founder `2026-12-31`).
+- **Pre-call consent:** **`Yes` (obtained before Q1 on all 10, notes-only; confirmed by founder `2026-12-31`).**
+- **Participant independence:** **`2` friends · `3` referrals · `5` strangers** *(per-ID mapping kept private outside Git)*.
+- **Files committed:**
+  - [`venture/evidence/interviews/INT-01.md`](../venture/evidence/interviews/INT-01.md) through `INT-10.md` (neighborhoods stripped to `Karachi, PK`; zero real names/emails/phones).
+  - [`venture/evidence/discovery-tracker.csv`](../venture/evidence/discovery-tracker.csv) — all 10 anonymized rows matching the files.
+  - [`venture/evidence/interviews/synthesis-1.md`](../venture/evidence/interviews/synthesis-1.md) (`INT-01`–`INT-05`) & [`synthesis-2.md`](../venture/evidence/interviews/synthesis-2.md) (cumulative `10/10`).
+- **Key findings & honest caveats:**
+  - **A2 CONFIRMED (`10/10`)** — all 10 already paste general briefs into ChatGPT (`INT-05`, `08`, `10` also use **Claude**), keeping logins/credentials/DBs out.
+  - **A3 PARTIAL** — `10/10` send `4–20` quotes/month (`>=3/mo`), **but** Q8 asked hypothetical *"would you pay?"* instead of last month's actual `$` tool bill (flagged honestly).
+  - **A1 MIXED / PIVOT SIGNAL** — `10/10` hit concrete scope creep, `8/10` rejected generic proposal generators, `7/10` use multi-role approval (`Dev/PM/Sales` → `Owner`), while standard quotes take **`20–45 min`** (`5/10` hit `2–3+ hrs` on custom/complex builds). Exact Q4 unbilled hours were not recorded in the pasted notes; all 10 agencies are in the **`4–10` member** band (`discovery-tracker.csv`).
+- **Note on Step 15:** Earlier Milestone 2 video (`q8FwgjikBA8`) reflects the pre-import `0/10` snapshot; Step 15 stays **`HOLD`** pending **Step 14 live click-by-click behaviour observations** (`5/5` recalled Urdu→EN feedback now logged) and **Step 26 pilot agreements (`0/2`)**.
 
 ## Dr. Gilsdorf grades
 

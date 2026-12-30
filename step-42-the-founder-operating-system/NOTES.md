@@ -2,7 +2,7 @@ Done when: ScopeBrim documents its 2-week founder time audit (automate/delegate/
 
 **Defence 6 video link (Milestone 6):** https://youtu.be/b5IvQjbvQO4 *(`4:47`, public / verified playable without sign-in)*
 **Staging URL:** https://scopebrim-staging.hashmi-ali2288.workers.dev · **Production URL:** https://scopebrim-prod.hashmi-ali2288.workers.dev
-**Second-AI independent review of `launch-gate.md`:** `[PENDING]`
+**Second-AI independent review of `launch-gate.md`:** **COMPLETED (`2026-12-31`, ChatGPT)** — see [second-ai-review.md](../venture/docs/second-ai-review.md) §5.
 
 # Step 42 — The Founder Operating System (Milestone 6 — Defence 6)
 

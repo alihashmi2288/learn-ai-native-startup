@@ -6,11 +6,11 @@
 - **ID:** `INT-08`
 - **Role:** Co-Founder
 - **Segment:** Digital Marketing & SEO Agency *(adjacent segment — contrast sample)*
-- **Company size band:** `not recorded in pasted notes` *(founder to confirm)*
+- **Company size band:** `4–5 members (2–5 band; confirmed by founder 2026-12-31)`
 - **Region / overlap:** `PK` (Karachi)
-- **Channel:** `in-person / direct` *(channel & stranger/warm not recorded)*
+- **Channel:** `mixed cohort: 3 in-person, 7 WhatsApp messages/calls across INT-01–INT-10 (per-ID channel not logged; confirmed by founder 2026-12-31)`
 - **Date:** `2026-12-29` (`14:45–14:58 PKT`, 13 min)
-- **Consent obtained:** `[not recorded in pasted transcript — founder to confirm]`
+- **Consent obtained:** `Yes — obtained before Q1 (confirmed by founder 2026-12-31; notes-only)`
 
 ## Key Past-Behavior Facts (Q1–Q10)
 - **Quotes sent in last 30 days (Q1):** `15–20` / month (SEO retainers, paid ads, social media).

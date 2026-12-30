@@ -1,7 +1,8 @@
 # Synthesis 1 (Interviews `INT-01` to `INT-05`)
 
-> **Date imported:** `2026-12-30` (interviews conducted `2026-12-27` to `2026-12-28`, Karachi, PK; 11–14 min each).
-> **Honesty / method caveats flagged openly:** (1) Interviews were conducted in **Urdu** and translated into English for these anonymized repository notes (raw original notes kept outside Git); (2) `consent`, `stranger vs. warm`, and exact employee headcount were not recorded in the pasted notes; (3) Q4 captured concrete creep stories without exact unbilled-hour counts; (4) Q8 used hypothetical wording (*"Would you pay..."*) instead of Step 11's audited past-behavior Q8 (*"Which tools did you pay for last month?"*). No missing field was invented.
+> **Date imported:** `2026-12-30` (interviews conducted `2026-12-22` to `2026-12-27`, Karachi, PK; 11–14 min each; dates corrected by founder `2026-12-31`).
+> **Confirmed by founder (`2026-12-31`):** Pre-call **consent obtained** for all 10 interviews. Across the full 10-interview cohort: **`2` friends, `3` referrals, `5` strangers** *(per-ID mapping kept private outside Git)*; channel split: **`3` in-person, `7` WhatsApp messages/calls** *(per-ID mapping not logged)*. All 10 agencies sit inside the **`4–10` member** target band (exact bands recorded in `discovery-tracker.csv`).
+> **Honesty / method caveats flagged openly:** (1) Interviews were conducted in **Urdu** and translated into English for these anonymized repository notes (raw original notes kept outside Git); (2) Q4 captured concrete creep stories without exact unbilled-hour counts; (3) Q8 used hypothetical wording (*"Would you pay..."*) instead of Step 11's audited past-behavior Q8 (*"Which tools did you pay for last month?"*). No missing field was invented.
 
 | Riskiest Assumption (`problem.md`) | Evidence FOR (Link to `INT-XX`) | Evidence AGAINST (Link to `INT-XX`) |
 | --- | --- | --- |

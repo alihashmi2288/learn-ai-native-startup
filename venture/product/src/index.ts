@@ -35,8 +35,18 @@ export interface TenantProposalRow {
   readonly status: string;
 }
 
+export interface LiveMembershipRecord {
+  readonly role: "owner" | "reviewer" | "viewer";
+  readonly active: boolean;
+}
+
 export interface WorkerRuntimeDeps {
   readonly checkDatabase?: (dbUrl: string) => Promise<{ readonly ok: boolean; readonly latencyMs: number }>;
+  readonly checkLiveMembership?: (
+    dbUrl: string,
+    companyId: string,
+    userId: string
+  ) => Promise<LiveMembershipRecord | null>;
   readonly listTenantProposals?: (dbUrl: string, companyId: string) => Promise<readonly TenantProposalRow[]>;
 }
 
@@ -184,6 +194,34 @@ export async function queryNeonHealth(dbUrl: string): Promise<{ readonly ok: boo
   } catch {
     return { ok: false, latencyMs: Math.max(0, Date.now() - start) };
   }
+}
+
+/** Verifies live org_members row under `SET LOCAL ROLE scopebrim_app` so removed members fail closed immediately. */
+export async function queryNeonLiveMembership(
+  dbUrl: string,
+  companyId: string,
+  userId: string
+): Promise<LiveMembershipRecord | null> {
+  const host = new URL(dbUrl).hostname;
+  const res = await fetch(`https://${host}/sql`, {
+    method: "POST",
+    headers: {
+      "Neon-Connection-String": dbUrl,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      queries: [
+        { query: "SET LOCAL ROLE scopebrim_app" },
+        { query: "SELECT set_config('app.company_id', $1, true)", params: [companyId] },
+        { query: "SELECT role, active FROM org_members WHERE user_id = $1 LIMIT 1", params: [userId] },
+      ],
+    }),
+  });
+  if (!res.ok) return null;
+  const data = (await res.json()) as { results?: Array<{ rows?: Array<{ role?: string; active?: boolean }> }> };
+  const row = data.results?.[2]?.rows?.[0];
+  if (!row || (row.role !== "owner" && row.role !== "reviewer" && row.role !== "viewer")) return null;
+  return { role: row.role, active: Boolean(row.active) };
 }
 
 /** Reads tenant proposals inside an atomic Neon HTTP transaction under `scopebrim_app` (`NOBYPASSRLS`). */
@@ -334,6 +372,7 @@ export async function handleWorkerRequest(
   const path = url.pathname;
   const environment = env.ENVIRONMENT ?? "staging";
   const checkDb = deps.checkDatabase ?? queryNeonHealth;
+  const checkMembership = deps.checkLiveMembership ?? queryNeonLiveMembership;
   const listProposals = deps.listTenantProposals ?? queryNeonTenantProposals;
 
   if (request.method === "GET" && path === "/healthz") {
@@ -425,6 +464,28 @@ export async function handleWorkerRequest(
         correlationId
       );
     }
+
+    // Re-check live DB membership on every request (immediate revocation — fail closed)
+    if (!env.DATABASE_URL) {
+      return jsonResponse(
+        { error: "SERVICE_UNAVAILABLE", reason: "DATABASE_NOT_CONFIGURED" },
+        503,
+        correlationId
+      );
+    }
+    const liveMember = await checkMembership(env.DATABASE_URL, verified.session.orgId, verified.session.sub);
+    if (!liveMember || !liveMember.active) {
+      return jsonResponse(
+        {
+          error: "FORBIDDEN",
+          reason: "MEMBERSHIP_REVOKED_OR_MISSING",
+          message: "Active organization membership could not be confirmed in Neon.",
+        },
+        403,
+        correlationId
+      );
+    }
+    const effectiveRole = liveMember.role;
 
     if (path === "/mcp" || path.startsWith("/mcp/")) {
       if (request.method !== "POST") {
@@ -557,7 +618,7 @@ export async function handleWorkerRequest(
                     text: JSON.stringify({
                       ok: true,
                       companyId: verified.session.orgId,
-                      role: verified.session.role,
+                      role: effectiveRole,
                       proposals: rows,
                     }),
                   },
@@ -615,7 +676,7 @@ export async function handleWorkerRequest(
         ok: true,
         companyId: verified.session.orgId,
         actorId: verified.session.sub,
-        role: verified.session.role,
+        role: effectiveRole,
         tenantEnforcedBy: "SET LOCAL ROLE scopebrim_app + FORCE ROW LEVEL SECURITY",
         proposals,
       },

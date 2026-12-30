@@ -1,7 +1,7 @@
 # PMF Verdict — ScopeBrim (`venture/docs/pmf-verdict.md`)
 
 > **Date:** `2026-12-20` · **Compared against:** [metrics.md](./metrics.md) (written `2026-12-20`, targets **unchanged — zero goalpost moving**).
-> **Second AI review:** `[PENDING — paste ungraded verdict into second AI before finalizing step-27-done-v2]`
+> **Second AI review:** **COMPLETED (`2026-12-31`, ChatGPT independent session)** — see [second-ai-review.md](./second-ai-review.md) §3 *(flags `0/0` as missing evidence, not failed metric; endorses `HOLD`)*.
 > **Defence 4:** https://youtu.be/PvJWClHiTRI *(`3:32`, public / verified without sign-in — also linked at top of `step-27-the-pmf-verdict/NOTES.md`)*
 
 ---

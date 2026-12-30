@@ -14,6 +14,8 @@ const FAKE_DB_URL = "postgresql://user:pass@ep-test.example.neon.tech/neondb";
 
 const mockDeps = {
   checkDatabase: async () => ({ ok: true, latencyMs: 12 }),
+  checkLiveMembership: async (_dbUrl: string, _companyId: string, userId: string) =>
+    userId === "user-revoked" ? { role: "reviewer" as const, active: false } : { role: "reviewer" as const, active: true },
   listTenantProposals: async (_dbUrl: string, companyId: string) => [
     {
       proposal_id: `prop-${companyId}-1`,
@@ -226,5 +228,25 @@ describe("Worker Entrypoint (cloudflare.config.ts main: src/index.ts)", () => {
       mockDeps
     );
     expect(overrideHeader.status).toBe(403);
+
+    // 5. Revoked member with an otherwise valid unexpired token MUST fail closed with 403 immediately
+    const revokedTok = await signSessionToken(
+      {
+        sub: "user-revoked",
+        orgId: "org-alpha",
+        role: "reviewer",
+        scopes: ["proposal:read"],
+        exp: Date.now() + 60_000,
+      },
+      TEST_SECRET
+    );
+    const revokedRes = await handleWorkerRequest(
+      new Request("https://scopebrim.example/api/v1/proposals", {
+        headers: { authorization: `Bearer ${revokedTok}` },
+      }),
+      env,
+      mockDeps
+    );
+    expect(revokedRes.status).toBe(403);
   });
 });

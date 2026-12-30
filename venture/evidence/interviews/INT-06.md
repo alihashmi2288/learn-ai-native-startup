@@ -6,11 +6,11 @@
 - **ID:** `INT-06`
 - **Role:** Product Manager
 - **Segment:** Small Web Development Setup (Persona B candidate)
-- **Company size band:** `small web dev setup (exact headcount not recorded; founder to confirm)`
+- **Company size band:** `10 members (6–10 band; confirmed by founder 2026-12-31)`
 - **Region / overlap:** `PK` (Karachi)
-- **Channel:** `in-person / direct` *(channel & stranger/warm not recorded)*
+- **Channel:** `mixed cohort: 3 in-person, 7 WhatsApp messages/calls across INT-01–INT-10 (per-ID channel not logged; confirmed by founder 2026-12-31)`
 - **Date:** `2026-12-28` (`13:25–13:36 PKT`, 11 min)
-- **Consent obtained:** `[not recorded in pasted transcript — founder to confirm]`
+- **Consent obtained:** `Yes — obtained before Q1 (confirmed by founder 2026-12-31; notes-only)`
 
 ## Key Past-Behavior Facts (Q1–Q10)
 - **Quotes sent in last 30 days (Q1):** `4–6` most months (up to `8`; irregular).

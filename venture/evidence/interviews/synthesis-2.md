@@ -1,7 +1,8 @@
 # Synthesis 2 (Interviews `INT-06` to `INT-10` — Cumulative `10/10`)
 
-> **Date imported:** `2026-12-30` (interviews conducted `2026-12-27` to `2026-12-29`, Karachi, PK; `11–14 min` each).
-> **Honesty / method caveats flagged openly:** Same caveats apply across `INT-01`–`INT-10`: (1) interviews were conducted in **Urdu** and translated into English for these anonymized repository notes (raw original notes kept outside Git); (2) explicit pre-call consent, `stranger vs. warm`, and exact headcount not recorded in pasted notes (founder to verify from private records); (3) exact unbilled-hour counts not recorded on Q4; (4) Q8 asked hypothetical willingness-to-pay instead of actual last-month paid tool spend.
+> **Date imported:** `2026-12-30` (interviews conducted `2026-12-22` to `2026-12-29`, Karachi, PK; `11–14 min` each; dates corrected by founder `2026-12-31`).
+> **Confirmed by founder (`2026-12-31`):** Pre-call **consent obtained** for all 10 interviews. Cohort independence: **`2` friends · `3` referrals · `5` strangers** *(exact per-ID mapping kept private outside Git)*; channel split: **`3` in-person · `7` WhatsApp messages/calls** *(per-ID mapping not logged)*. All 10 agencies sit inside the **`4–10` member** target band (`discovery-tracker.csv`).
+> **Honesty / method caveats flagged openly:** (1) Interviews were conducted in **Urdu** and translated into English for these anonymized repository notes (raw original notes kept outside Git); (2) exact unbilled-hour counts not recorded on Q4; (3) Q8 asked hypothetical willingness-to-pay instead of actual last-month paid tool spend.
 
 | Riskiest Assumption (`problem.md`) | Cumulative FOR (All `10`) | Cumulative AGAINST / Gaps | Threshold Met? |
 | --- | --- | --- | --- |

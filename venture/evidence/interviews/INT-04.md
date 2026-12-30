@@ -6,11 +6,11 @@
 - **ID:** `INT-04`
 - **Role:** Co-Founder
 - **Segment:** Creative Design & Branding Studio *(outside core web/software beachhead — good contrast sample)*
-- **Company size band:** `not recorded in pasted notes` *(founder to confirm)*
+- **Company size band:** `4–5 members (2–5 band; confirmed by founder 2026-12-31)`
 - **Region / overlap:** `PK` (Karachi)
-- **Channel:** `in-person / direct` *(channel & stranger/warm not recorded)*
-- **Date:** `2026-12-28` (`16:20–16:31 PKT`, 11 min)
-- **Consent obtained:** `[not recorded in pasted transcript — founder to confirm]`
+- **Channel:** `mixed cohort: 3 in-person, 7 WhatsApp messages/calls across INT-01–INT-10 (per-ID channel not logged; confirmed by founder 2026-12-31)`
+- **Date:** `2026-12-24` (`16:20–16:31 PKT`, 11 min; date corrected by founder `2026-12-31`)
+- **Consent obtained:** `Yes — obtained before Q1 (confirmed by founder 2026-12-31; notes-only)`
 
 ## Key Past-Behavior Facts (Q1–Q10)
 - **Quotes sent in last 30 days (Q1):** `12–18` / month (branding, web design, social packages).

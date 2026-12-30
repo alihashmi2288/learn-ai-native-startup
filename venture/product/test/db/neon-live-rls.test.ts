@@ -29,14 +29,14 @@ describe("Live Neon PostgreSQL 17 — Forced RLS & NOBYPASSRLS Proof", () => {
         );
         expect(roleRes.rows).toEqual([{ rolname: "scopebrim_app", rolbypassrls: false }]);
 
-        // 2. Verify FORCE ROW LEVEL SECURITY on all 5 core tables
+        // 2. Verify FORCE ROW LEVEL SECURITY on all 6 core tables (incl. org_members)
         const rlsRes = await client.query<{ relname: string; relrowsecurity: boolean; relforcerowsecurity: boolean }>(
           `SELECT relname, relrowsecurity, relforcerowsecurity
            FROM pg_class
-           WHERE relname IN ('proposals', 'dsor_audit', 'case_records', 'usage_events', 'passages')
+           WHERE relname IN ('proposals', 'dsor_audit', 'case_records', 'usage_events', 'passages', 'org_members')
            ORDER BY relname`
         );
-        expect(rlsRes.rows).toHaveLength(5);
+        expect(rlsRes.rows).toHaveLength(6);
         for (const row of rlsRes.rows) {
           expect(row.relrowsecurity).toBe(true);
           expect(row.relforcerowsecurity).toBe(true);

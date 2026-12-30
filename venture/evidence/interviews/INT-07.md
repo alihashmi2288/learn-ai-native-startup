@@ -6,11 +6,11 @@
 - **ID:** `INT-07`
 - **Role:** Founder
 - **Segment:** Shopify & E-commerce Development Agency (Persona A candidate)
-- **Company size band:** `not recorded in pasted notes` *(founder to confirm)*
+- **Company size band:** `5–6 members (confirmed by founder 2026-12-31)`
 - **Region / overlap:** `PK` (Karachi)
-- **Channel:** `in-person / direct` *(channel & stranger/warm not recorded)*
-- **Date:** `2026-12-29` (`17:10–17:23 PKT`, 13 min)
-- **Consent obtained:** `[not recorded in pasted transcript — founder to confirm]`
+- **Channel:** `mixed cohort: 3 in-person, 7 WhatsApp messages/calls across INT-01–INT-10 (per-ID channel not logged; confirmed by founder 2026-12-31)`
+- **Date:** `2026-12-28` (`17:10–17:23 PKT`, 13 min; date corrected by founder `2026-12-31`)
+- **Consent obtained:** `Yes — obtained before Q1 (confirmed by founder 2026-12-31; notes-only)`
 
 ## Key Past-Behavior Facts (Q1–Q10)
 - **Quotes sent in last 30 days (Q1):** `10–12` / month (Shopify stores, redesigns, custom app integrations).

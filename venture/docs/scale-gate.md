@@ -19,4 +19,4 @@ ScopeBrim has a **well-tested engineering core deployed live to Cloudflare stagi
 2. **External agency estimator sign-off** on our 20 draft `KSoR` rules + ≥20 real agency edge cases benchmarked across two live models.
 3. **Real 5-working-day unreachable week away** completed, logged honestly in [week-away.md](operations/week-away.md), with every stall fixed.
 
-- **Second-AI review of `scale-gate.md` & `evidence-trail.md`:** **`[PENDING]`** *(must run independently before live Defence 7 grading)*.
+- **Second-AI review of `scale-gate.md` & `evidence-trail.md`:** **COMPLETED (`2026-12-31`, ChatGPT independent session)** — see [second-ai-review.md](./second-ai-review.md) §7 *(Board verdict: **`NOT APPROVED FOR SCALE`** — freeze non-essential tech expansion until real agencies run paid pilots)*.

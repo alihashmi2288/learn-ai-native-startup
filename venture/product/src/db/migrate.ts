@@ -26,13 +26,15 @@ export function resolveDatabaseUrl(productDir: string): string | null {
 }
 
 export async function runMigrations(databaseUrl: string, productDir: string): Promise<{ readonly applied: readonly string[] }> {
-  const migrationPath = resolve(productDir, "migrations", "001_scopebrim_rls.sql");
-  const sql = readFileSync(migrationPath, "utf8");
+  const migrationFiles = ["001_scopebrim_rls.sql", "002_org_members_rls.sql"];
   const client = new Client({ connectionString: databaseUrl });
   await client.connect();
   try {
-    await client.query(sql);
-    return { applied: ["001_scopebrim_rls.sql"] };
+    for (const file of migrationFiles) {
+      const sql = readFileSync(resolve(productDir, "migrations", file), "utf8");
+      await client.query(sql);
+    }
+    return { applied: migrationFiles };
   } finally {
     await client.end();
   }

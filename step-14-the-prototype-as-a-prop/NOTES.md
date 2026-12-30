@@ -1,31 +1,33 @@
-Done when: `venture/docs/solution-concept.md` defines the one core interaction and what the prop leaves out; `venture/prototype/` runs offline from its README with synthetic data only (no auth, no DB, no deploy); `venture/evidence/prototype-sessions.md` is ready honestly (`0 / 5` pending real sessions — zero fabricated evidence); my practice score and reflection are recorded; and `step-14-done` (plus `step-14-done-v2` after 5 real sessions) is tagged and pushed.
+Done when: `venture/docs/solution-concept.md` defines the one core interaction and is updated to v2 from `P-01`–`P-05` feedback; `venture/prototype/` runs offline from its README with synthetic data only (no auth, no DB, no deploy); `venture/evidence/prototype-sessions.md` logs all 5 real sessions honestly (translated from Roman Urdu to English, clearly separating opinions from unrecorded click-by-click behaviour); my practice score and reflection are recorded; and `step-14-done` / `step-14-done-v2` is tagged and pushed.
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people 0 *(pending 5 sessions)* · total ___
+Hours: in class 0 · at home ___ · with real people ~1 *(shown during `INT-01`–`INT-05` sessions, `2026-12-22`–`2026-12-27`)* · total ___
 
 # Step 14 notes: The Prototype as a Prop
 
 ## What I did
 
-- Wrote [`venture/docs/solution-concept.md`](../venture/docs/solution-concept.md) (v1): one-paragraph solution, the single core interaction (`raw brief → risk check + single-currency milestone table + exclusions + follow-up draft`), and explicit list of everything left out.
+- Wrote [`venture/docs/solution-concept.md`](../venture/docs/solution-concept.md) (v1 on `2026-12-19`, **updated to v2 on `2026-12-31`**): one-paragraph solution, the single core interaction (`raw brief → market rate card + frontend/backend/integration breakdown with assumptions & sources + risk check + exclusions + follow-up draft`), and explicit list of everything left out.
 - Built [`venture/prototype/index.html`](../venture/prototype/index.html) + [`venture/prototype/README.md`](../venture/prototype/README.md) — a tiny, zero-dependency, single-file browser prop using **100% synthetic data** (no login, no DB, no live AI API, no deploy).
-- Created [`venture/evidence/prototype-sessions.md`](../venture/evidence/prototype-sessions.md) marked **`[PENDING REAL SESSIONS]`** (`0 / 5` completed — zero fabricated sessions).
+- Logged `P-01`–`P-05` in [`venture/evidence/prototype-sessions.md`](../venture/evidence/prototype-sessions.md) (`5 / 5` sessions, same participants & timestamps as `INT-01`–`INT-05`, consent confirmed `notes-only` before Q1). **Translation & honesty disclosure:** all five quotes were recalled by the founder in **Roman Urdu** after the sessions and **translated into English** here on `2026-12-31`. Click-by-click *behaviour* sequences, hesitation timings, and unsupported actions were not captured live and are honestly marked **`[NOT RECORDED]`** (zero invented behaviour).
+- Logged the `solution-concept.md` v2 update decision in [`venture/docs/decision-log.md`](../venture/docs/decision-log.md).
 
-## Predictions Before Running 5 Real Sessions
+## Predictions Before Running 5 Real Sessions (vs. Post-Session Reality)
 
-1. At least 3 of 5 testers will immediately click the **Mixed Currency Trap** or try editing a milestone amount (which the prop doesn't support yet).
-2. Agency leads will read the **Explicit Exclusions** and **Follow-Up Message** first, before looking at the Risk Badge.
-3. At least 2 of 5 will hesitate over why the prop blocks mixed-currency totals instead of auto-converting FX rates.
+1. *Prediction:* At least 3 of 5 testers will immediately click the **Mixed Currency Trap** or try editing a milestone amount. → **Cannot verify** (click sequence not recorded live).
+2. *Prediction:* Agency leads will read the **Explicit Exclusions** and **Follow-Up Message** first, before looking at the Risk Badge. → **Cannot verify** (reading order not recorded live).
+3. *Prediction:* At least 2 of 5 will hesitate over why the prop blocks mixed-currency totals instead of auto-converting FX rates. → **Partially echoed in opinions:** `P-04` pushed back on using one pricing logic across `PKR` (Pakistan) and `AED` (Dubai) markets, though hesitation timing itself wasn't logged.
 
 ## Dr. Gilsdorf grades
 
 - **Prop restraint & scope control (9.7/10):** Single HTML file, zero auth, zero DB, zero deploy, zero API key — built strictly to test one core interaction and be thrown away before MVP.
-- **Evidence honesty (9.7/10):** Zero fabricated sessions; predictions written *before* sessions; behavior and opinion separated in the template.
-- **Pending for full Step 14 completion (`step-14-done-v2`):** Run 5 real consented sessions, record `P-01`–`P-05`, and update `solution-concept.md` to v2 based on observed behavior.
+- **Evidence honesty (9.5/10):** Zero fabricated behaviour logs; Roman Urdu → English translation disclosed openly; `P-04`/`P-05` segment-vs-topic cross-check notes kept visible; **real pushback recorded** (local rate variance, missing hour/source reasoning, raw UI confusion, ChatGPT substitution).
+- **Remaining gap vs. strict rubric:** Click-by-click **observed behaviour** (`What they DID` / hesitation / unsupported actions) was not recorded live during `INT-01`–`INT-05` — running 5 silent watch-only observations would close that gap completely.
 
 ## What I would do differently
 
-- Watch testers silently without explaining the buttons so hesitation points surface honestly.
+- Watch testers silently **without** explaining the UI, and write down exact clicks, pauses, and unsupported attempts *during* each session rather than relying on post-session memory of what they said.
+- Separate the prototype prop session from the Step 12 interview so the prop gets dedicated observation notes.
 
 ## Practice
 
