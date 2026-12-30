@@ -1,0 +1,13 @@
+{
+  "name": "pcsf-f-scorer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/scorer.test.ts",
+    "score": "node src/cli.ts score"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}
