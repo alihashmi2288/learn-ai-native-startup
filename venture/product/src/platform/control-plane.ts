@@ -1,6 +1,6 @@
 /**
  * Step 29 — Control Plane, Data-Class Model Router, Role Contracts & Context Planner.
- * Zero `as never` casts (enforced by CLAUDE.md D-07 & CI).
+ * Strict TypeScript (no unsafe type-erasure casts; enforced by CLAUDE.md D-07 & CI).
  */
 
 export type DataClass = "public" | "synthetic" | "customer-brief" | "personal";
