@@ -1,6 +1,14 @@
-# Idea Gate — ScopeBrim (Step 15, Honest Draft Pending Real Discovery Evidence)
+# Idea Gate — ScopeBrim (Step 15, Honest `HOLD` Gate)
 
 > **Integrity rule:** Zero fabricated interviews, prototype sessions, pilots, or letters of intent. Passing an honest gate requires marking what is **not passed yet** plainly — never pretending unrun discovery passed.
+>
+> **Dated Update (`2026-12-31`, preserving original `2026-12-19` Defence 2 snapshot below):**
+> - **Gate 1 (`Problem`):** **`10 / 10` real anonymized Karachi interviews** are now completed (`2026-12-22` to `2026-12-29`; `2` friends, `3` referrals, `5` strangers; pre-Q1 consent; Urdu→EN disclosed — see [`synthesis-2.md`](../evidence/interviews/synthesis-2.md)). Result: **PARTLY PASSED / MIXED** — A2 confirmed `10/10`, A3 volume confirmed `10/10` (Q8 actual `$` spend still unmeasured), A1 mixed (`10/10` concrete scope creep & `8/10` reject generic generators, but simple sites take `20–45 min`, only `5/10` hit `>=2 hrs`, Q4 unbilled hours uncounted).
+> - **Gate 2 (`Solution fit`):** **`5 / 5` recalled Roman Urdu → English prototype opinions** logged (`P-01`–`P-05` during `INT-01`–`INT-05`) and [`solution-concept.md`](solution-concept.md) updated to **v2** (editable market rate cards, transparent frontend/backend/integration hours & sources, ChatGPT differentiation, cleaner UI). Live click-by-click behaviour observations remain `[NOT RECORDED]` → **PARTLY PASSED**.
+> - **Gate 3 (`Enough signal to build`):** Still **NOT PASSED (`0` signed pilot agreements / LOIs / paid pilots)**.
+> - **Overall Decision remains unchanged:** **`HOLD`** *(do not flip to `PROCEED` until ≥2 agencies sign a 1-page pilot agreement / LOI and live click-by-click behaviour sessions confirm the core flow)*.
+>
+> *(The table and exit Qs below preserve the original `2026-12-19` pre-import Idea Gate snapshot recorded in Defence 2 `https://youtu.be/q8FwgjikBA8`.)*
 
 ---
 

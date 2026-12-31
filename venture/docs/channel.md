@@ -1,7 +1,7 @@
 # Acquisition Channel Choice — ScopeBrim (`venture/docs/channel.md`)
 
 > **Rule:** **One channel, measured properly, before adding a second.**
-> **Evidence note (`2026-12-29`):** Step 12 interviews are still `0/10` real calls — treat Channel #1 strictly as a **pre-interview hypothesis** until real Step 12/14 interviews confirm where target agency buyers hang out.
+> **Evidence note (`2026-12-31`):** `10/10` real Karachi agency interviews (`INT-01`–`INT-10`, `3` in-person / `7` WhatsApp) confirmed target agency founders actively work and receive briefs via direct 1:1 WhatsApp/outbound channels. However, **`0` Experiment 01 outbound messages have been sent yet**, so conversion rate and CAC remain unmeasured (`INSUFFICIENT_DATA`).
 
 ## Chosen Channel #1 (Pre-Interview Hypothesis)
 - **Targeted Direct Outbound (1:1 to 2–10 person digital & web agencies, max 2 follow-ups)** across PKT/UAE/UK/EU hours, paired with an anonymized synthetic teardown CTA.

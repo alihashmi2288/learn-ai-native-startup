@@ -1,7 +1,7 @@
 # Market Segments — ScopeBrim (`venture/docs/gtm/segments.md`)
 
 > **Rule:** Expand **one proven segment at a time**. Add a new segment only with its own proof, message, and numbers beating the Step 41 baseline (`venture/docs/funnel.md`).
-> **Honest status (`2026-12-30`):** `0` paying customers, `0` live pilot months, `0/10` Step 12 interviews. Modeled figures below come strictly from `venture/docs/unit-economics.md` and `venture/docs/pricing.md`; zero fabricated customer results.
+> **Honest status (`2026-12-31`):** `0` paying customers, `0` live pilot months; **`10/10` Step 12 interviews completed** (`INT-01`–`INT-10`, confirming `agency_2_10` technical scoping/multi-role fit in `7/10` while excluding pure branding studios `INT-04`). Modeled figures below come strictly from `venture/docs/unit-economics.md` and `venture/docs/pricing.md`; zero fabricated customer results.
 
 | Segment ID | Segment & Size | Buyer Role | Target Plan & Modeled Contribution I (`0m` vendor QA) | Proof (Anonymized Case Results) | Active Status |
 | --- | --- | --- | --- | --- | --- |

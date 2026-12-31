@@ -1,5 +1,5 @@
 -- Migration 001: ScopeBrim Core Multi-Tenant Tables, Forced RLS, and NOBYPASSRLS App Role
--- Target: Neon PostgreSQL 17 (with pgvector)
+-- Target: Neon PostgreSQL 18 (with pgvector)
 -- Safe to re-run (idempotent).
 
 CREATE EXTENSION IF NOT EXISTS vector;

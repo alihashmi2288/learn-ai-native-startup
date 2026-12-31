@@ -17,7 +17,7 @@ Done when: ScopeBrim completes its honest capstone package — `scale-gate.md` (
 
 ## Scale Exit Test Summary
 - **Runs without founder?** **NO** (`week-away.md` not yet taken; backup approver `[PENDING assignment]`).
-- **Moat holds?** **NO** (`Data` moat `0/3`; `20` synthetic cases, `0` live expert cases, `0` live 2nd-model runs).
+- **Moat holds?** **NO** (`Data` moat `0/3`; `20` synthetic cases, `0` live expert cases; live 2-model Workers AI switch drill passed `20/20` on `2026-12-31` → `Choice of Model 2/3`).
 - **Earns > costs & keeps improving?** **NO** (`0` paying customers, `0` live autonomy trend, `0` billed provider months).
 
 ## Required Reading — *Sell the Work, Not the Software*
@@ -31,17 +31,17 @@ Since Step 7, my framing sharpened from selling a generic "AI proposal writer" i
 5. **8:00–10:00** (`3`) — [next-90-days.md](../../venture/docs/next-90-days.md) (3 priorities w/ target dates) + honest close *(one-person unicorn framed strictly as a **direction**, never a valuation claim or milestone)*
 
 ## Verification & Pending Live Items
-- **Verified (`2026-12-30`–`31`, `$0` spend):** `npm run typecheck` (`0` TS 7.1.2 errors), `npm test` (**`130/130` locally across `35` files** incl. live Neon PG17 forced RLS & 100-text regional privacy eval; GitHub CI skips live Neon without `DATABASE_URL` → `129` passed, `1` skipped), `npm audit` (`0` vulns), live Cloudflare staging & production Workers (`/healthz` live Neon `SELECT 1`, JSON-RPC `/mcp`, `401`/`403` auth walls, `x-correlation-id`), 200-tx live Neon load run, live signed HTTPS webhook proof, live 2-model Workers AI switch drill (`qwen2.5-coder-32b` `20/20` vs. `llama-3.1-8b` `19/20`), all **7 public Defence videos linked**, and `work-checker` `secrets`/`people` (**`0` exceptions**).
-- **Pending live/human work:** Independent second-AI gate audits, live interactive Better Auth sign-in routes & DO/Workflow/Cron deploy, live Claude/ChatGPT UI captures, real agency prototype sessions (Step 14) & signed pilots (Step 26), and real 5-day week away (`Waiting on time:`).
+- **Verified (`2026-12-30`–`31`, `$0` spend):** `npm run typecheck` (`0` TS 7.1.2 errors), `npm test` (**`131/131` locally across `35` files** incl. live Neon PostgreSQL 18 forced RLS, OAuth 2.1 PKCE + DCR, & 100-text regional privacy eval; GitHub CI skips live Neon without `DATABASE_URL` → `130` passed, `1` skipped), `npm audit` (`0` vulns), isolated live Cloudflare staging & production Workers on dedicated Neon PostgreSQL 18 **`staging` & `production` branches** (`/healthz` live Neon `SELECT 1`, RFC 8414/9728/7591 OAuth 2.1 PKCE + dynamic CSP fix, JSON-RPC `/mcp` `4` tools + `2` resources, `401`/`403` auth & revocation walls, `x-correlation-id`), **live Claude Web & ChatGPT OAuth 2.1 connections and tool execution (`claude.png` & `chatgpt.png`)**, live Neon PITR restore drill, 200-tx live Neon load run, live signed HTTPS webhook proof, live 2-model Workers AI switch drill (`qwen2.5-coder-32b` `20/20` vs. `llama-3.1-8b` `19/20`), `10/10` real anonymized Karachi interviews + `5/5` recalled Urdu→EN prototype feedback (`solution-concept.md` v2), independent ChatGPT second-AI gate audit (`second-ai-review.md`), all **7 public Defence videos linked**, and `work-checker` `secrets`/`people` (**`0` exceptions**).
+- **Pending live/human work:** Live DO/Workflow/Cron bindings, live Promptfoo red-team & Cloudflare Privacy Container NER, 5 live watch-only prototype behaviour logs (Step 14), Experiment 01 50-firm sends (Step 41), 2 signed agency pilots (Step 26), external human security/legal/estimator reviews, and real 5-day week away (`Waiting on time:`).
 
 ## Gilsdorf Grades (Self-Assessment)
 
 | Criterion | Grade | Evidence |
 | --- | --- | --- |
 | Scale gate, trail & honesty | A | Honest `NOT YET PASSED / HOLD`; every gate linked from Step 9 to Step 51 |
-| 5 tests, 3 questions & traction | A (offline honest) | Separates offline passes from live gaps; `0` rounded-up claims |
+| 5 tests, 3 questions & traction | A | Separates live passes (`ChatGPT`, 2-model drill, Neon PG18 RLS/PITR) from open gaps; `0` rounded-up claims |
 | Next 90 days | A | 3 measurable priorities, zero premature expansion |
-| Defence 7 video & 2nd-AI audit | Incomplete (honest) | Both clearly marked `[PENDING]` |
+| Defence 7 video & 2nd-AI audit | Complete | Defence 7 live on YouTube (`https://youtu.be/3f48rZZ9PVc`, public without sign-in) + independent ChatGPT audit logged verbatim in `venture/docs/second-ai-review.md` |
 
 ## What I would do differently
 

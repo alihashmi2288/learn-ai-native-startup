@@ -33,7 +33,7 @@
 - **Honest answer:** **I agree.** Engineering quality is not product-market fit. The architecture is ready to test cheaply (`$0–$20/mo`), so the rational move is **not** to launch broadly — it is to stay disciplined, run real discovery interviews (Step 12) and ≥2 signed pilots (Step 26), and return to this verdict with real numbers.
 
 ## 6. Three Diagnostic Questions (Because Targets Are Not Yet Met)
-1. **Is one segment responding differently?** Unknown yet — `0 / 10` real interviews completed. Hypothesis to test first: 2–10 person digital agencies (Team Tier `$79–$99/mo`) vs. solo web developers (`$20/mo`).
+1. **Is one segment responding differently?** *Updated `2026-12-31` from `INT-01`–`INT-10` (initially `0/10` at `2026-12-20` Defence 4 snapshot):* Yes — **custom web, e-commerce, mobile, and AI automation agencies (`7/10`)** show clear multi-role sign-off (`7/10`) and generic-generator rejection (`8/10`), whereas pure branding studios (`INT-04`) and pure SEO retainers (`INT-08`) show weak fit. Pilot traction remains **`0 of 0`**.
 2. **Positioning problem or product problem?** Evidence gap, not yet a proven product failure — zero real users have touched the core slice in production.
 3. **What would have to be true for the next cycles to reach targets, and is it plausible?** Plausible inside 4–8 weeks at 15–20 hrs/wk **if**: (a) 5–10 real anonymized interviews confirm unbilled scoping pain (`2+/mo`, `2–6 hrs`), (b) 2 non-friend agencies sign the 1-page Contract of Success, and (c) real human QA minutes stay ≤5 min/job so unit economics remain positive.
 

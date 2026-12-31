@@ -1,6 +1,6 @@
 # Raw Live Staging Security & Immediate-Revocation Probe — ScopeBrim (`2026-12-31`)
 
-> **Target:** Live `https://scopebrim-staging.hashmi-ali2288.workers.dev` backed by live Neon PostgreSQL 17 (`001_scopebrim_rls.sql` + `002_org_members_rls.sql`, `SET LOCAL ROLE scopebrim_app` `NOBYPASSRLS`, `FORCE ROW LEVEL SECURITY` on 6 tables). Synthetic temporary `org_members` row seeded and deleted in `finally`.
+> **Target:** Live `https://scopebrim-staging.hashmi-ali2288.workers.dev` backed by live Neon PostgreSQL 18 (`001_scopebrim_rls.sql` + `002_org_members_rls.sql`, `SET LOCAL ROLE scopebrim_app` `NOBYPASSRLS`, `FORCE ROW LEVEL SECURITY` on 6 tables). Synthetic temporary `org_members` row seeded and deleted in `finally`.
 
 ## Result: **`10 / 10` PASSED (`0` leaks, `0` bypasses)**
 

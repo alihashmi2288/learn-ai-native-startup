@@ -7,7 +7,7 @@ import { resolveDatabaseUrl, runMigrations } from "../../src/db/migrate.js";
 const productDir = resolve(import.meta.dirname, "../..");
 const liveDbUrl = resolveDatabaseUrl(productDir);
 
-describe("Live Neon PostgreSQL 17 — Forced RLS & NOBYPASSRLS Proof", () => {
+describe("Live Neon PostgreSQL 18 — Forced RLS & NOBYPASSRLS Proof", () => {
   it.skipIf(!liveDbUrl)(
     "enforces NOBYPASSRLS on scopebrim_app, isolates Company A vs Company B, and blocks audit mutations",
     async () => {

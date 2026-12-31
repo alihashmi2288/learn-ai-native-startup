@@ -22,7 +22,8 @@ Hours: in class 0 · at home ___ · with real people ~2.1 hrs (10 × 11–14 min
 
 ## Dr. Gilsdorf grades
 
-*(Pending completion of real interviews and syntheses — grading only templates would be incomplete.)*
+- **Real discovery & synthesis honesty (`8.8/10`):** `10 / 10` real anonymized Karachi agency interviews (`2` friends, `3` referrals, `5` strangers; `3` in-person, `7` WhatsApp messages/calls; pre-Q1 `notes-only` consent; exact `4–10` member team sizes; Urdu → English translations openly disclosed) with balanced for/against synthesis in `synthesis-1.md` and `synthesis-2.md` that honestly refutes the original `2–6 hr` simple-quote assumption.
+- **Open method gaps flagged honestly (`-1.2`):** Q8 used hypothetical *"would you pay?"* wording instead of last-month actual `$` tool spend, Q4 did not quantify exact unbilled hours, per-ID channel mapping was not recorded during calls, and dates were corrected after import (`2026-12-31`).
 
 ## What I would do differently
 

@@ -1,12 +1,12 @@
 {
   "name": "scopebrim",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Free door to ScopeBrim's AI Proposal & Scope Builder. All paid work, deterministic quoting, tenant isolation, and billing checks stay strictly on ScopeBrim's server.",
   "author": "ScopeBrim",
-  "documentationUrl": "https://app.scopebrim.example/docs",
-  "supportUrl": "https://app.scopebrim.example/support",
-  "privacyPolicyUrl": "https://app.scopebrim.example/privacy",
-  "termsOfServiceUrl": "https://app.scopebrim.example/terms",
+  "documentationUrl": "https://github.com/alihashmi2288/learn-ai-native-startup/tree/main/venture/docs/product",
+  "supportUrl": "https://github.com/alihashmi2288/learn-ai-native-startup/blob/main/venture/docs/enterprise/support-playbook.md",
+  "privacyPolicyUrl": "https://github.com/alihashmi2288/learn-ai-native-startup/blob/main/venture/docs/privacy-notice.md",
+  "termsOfServiceUrl": "https://github.com/alihashmi2288/learn-ai-native-startup/blob/main/venture/docs/terms.md",
   "skills": [
     "../../../skills/scope-risk-triage"
   ],
@@ -18,7 +18,7 @@
   "mcpServers": {
     "scopebrim": {
       "type": "url",
-      "url": "https://api.scopebrim.example/mcp"
+      "url": "https://scopebrim-staging.hashmi-ali2288.workers.dev/mcp"
     }
   }
 }
