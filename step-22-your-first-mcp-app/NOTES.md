@@ -19,14 +19,14 @@ Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 - **`venture/product/src/mcp/apps-bridge.ts` & `src/index.ts` (`v0.2.1`, `2026-12-31`):** Registered `show_review_screen` and `ui://scopebrim/proposal-review.html` via `@modelcontextprotocol/ext-apps@^2.2.0` (`registerAppTool` + `registerAppResource`, MIME `text/html;profile=mcp-app`), implementing standard `window.parent.postMessage` (`ui/initialize`, `ui/notifications/tool-result`, `tools/call` → hidden `submit_proposal_review`) with DOM `textContent`-only rendering (zero `innerHTML`, `< 12 KB`).
 
-> **Live verification status (`2026-12-31`):**
-> - Live `v0.2.0` staging review screen verified in Claude Web (`docs/verification/browser/claude.png`).
-> - Fresh `v0.2.1` interactive MCP App screenshots (`claude.png` light/dark, `chatgpt.png`, `text.png`): **`[PENDING v0.2.1 staging deploy]`**.
+> **Live verification status (`2026-12-31`, `v0.2.1` LIVE):**
+> - Live `v0.2.1` interactive MCP App review screen (`ui://scopebrim/proposal-review.html` via `@modelcontextprotocol/ext-apps@^2.2.0`, showing `Approve Proposal` / `Request Changes`) verified inside **Claude Web** (`step-22-your-first-mcp-app/claude.png`), **ChatGPT** (`step-22-your-first-mcp-app/chatgpt.png`), and a **Text-Only MCP client** (`step-22-your-first-mcp-app/text.png`).
+> - `claude-desktop.png` & dedicated light/dark toggle capture: **`[PENDING]`**.
 
 ## Dr. Gilsdorf grades (honest draft)
 - **Portability & text parity (9.6/10):** Standard MCP Apps API only, zero vendor-specific globals, complete text answer parity behind the screen.
 - **Security & payload discipline (9.6/10):** XSS escaping tested, 32 KB budget enforced, hidden tool server-checked (`403` for viewer), strict `org:user` draft isolation.
-- **Honesty (9.6/10):** Live `claude.png`, `chatgpt.png`, `text.png` screenshots clearly marked pending.
+- **Honesty (9.6/10):** Live `v0.2.1` `claude.png`, `chatgpt.png`, and `text.png` verified and committed alongside this step; `claude-desktop.png` remains honestly marked pending.
 
 ## What I would do differently
 - Add automated Playwright keyboard-tab & dark-mode visual snapshot checks when bundling the React `@modelcontextprotocol/ext-apps` screen for staging.

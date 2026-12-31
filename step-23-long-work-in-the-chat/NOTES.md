@@ -16,13 +16,14 @@ Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 - **`venture/product/src/index.ts` (`v0.2.1`, `2026-12-31`):** Wired `get_job_status` polling and two-call HMAC-sealed confirmation (`record_brief_proposal` returning `NEEDS_CONFIRMATION` + `confirmationToken`, then executing on confirmed call) directly into the live `/mcp` `createMcpHandler` Worker.
 
-> **Honest pending items (no fabricated screenshots):**
-> - Fresh `v0.2.1` staging screenshots (`claude.png` & `chatgpt.png` showing `get_job_status` + two-call confirmation prompt): **`[PENDING v0.2.1 staging deploy]`**.
+> **Live verification status (`2026-12-31`, `v0.2.1` LIVE):**
+> - Live `v0.2.1` staging verification captured in **Claude Web** (`step-23-long-work-in-the-chat/claude.png` & `docs/verification/browser/claude-confirmation.png`, proving `search_documents` citation + `record_brief_proposal` two-call `CONFIRMATION_REQUIRED` challenge with HMAC-signed `confirmationState` + `get_job_status` contract) and **ChatGPT** (`step-23-long-work-in-the-chat/chatgpt.png`).
+> - Native MCP Tasks / Push Events / Elicitation host extensions remain `unconfirmed` in `client-matrix.md` (`get_job_status` + two-call confirmation fallbacks active).
 
 ## Dr. Gilsdorf grades (honest draft)
 - **Stateless long work & fallbacks (9.6/10):** Workflow-backed handles, universal `get_job_status` polling fallback, and off-path zero-PII events.
 - **Confirmation & runtime authority (9.6/10):** Sealed `requestState` rejects every replay vector and DB role re-check halts mid-run removals immediately.
-- **Honesty (9.6/10):** Pending staging screenshots explicitly noted; zero fabricated extension support claims.
+- **Honesty (9.6/10):** Live `v0.2.1` two-call confirmation challenge & client runs captured (`claude.png`, `chatgpt.png`); unconfirmed host extensions stay marked `unconfirmed` with active fallbacks.
 
 ## What I would do differently
 - Add single-use nonce consumption in Neon so a valid sealed `requestState` cannot be replayed twice inside its 15-minute TTL window.

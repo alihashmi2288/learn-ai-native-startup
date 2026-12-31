@@ -7,13 +7,13 @@ Done when: ScopeBrim serves a shared KSoR-versioned skill (`scope-risk-triage`) 
 - **`docs/skills-over-mcp.md`** — defines shared (`scope-risk-triage`) vs. per-company (agency scoping defaults) vs. server-only (`calculateDeterministicQuote`, DSoR, billing) split, approval owners, and cache headers.
 - **`src/mcp/skills-server.ts`** — `SkillsOverMcpRegistry`: drafts never served, expert/owner approvals recorded in Step 33's `AdminAuditLog`, **both `listSkills()` and authenticated `readSkill()` always return `Cache-Control: private, no-store`** (no shared-cache leak across allowlist checks), strict `ctx.companyId` isolation, and per-call admin connection allowlist (`CONNECTION_NOT_ALLOWED`).
 - **`test/mcp/skills-over-mcp.test.ts`** — 2 Vitest tests verifying cross-company listing/read isolation, `private, no-store` caching on all authenticated calls, draft blocking, audit logging, KSoR version tracing, admin allowlists, and immediate revocation for a removed Better Auth org member.
-- **`venture/product/docs/client-matrix.md` & `stores.md`** — added Skills over MCP row (`unconfirmed`, Step 40 plugin fallback) and Store #14 (per-company skills & admin connection allowlist, CI map updated).
+- **`venture/product/docs/client-matrix.md` & `stores.md`** — added Skills over MCP row (verified live via `resources/list` + `resources/read` in `skills.png` + 2-org isolation `cross-tenant-isolation.png`, with Step 40 plugin fallback where native host support is rolling out) and Store #14 (per-company skills & admin connection allowlist, CI map updated).
 - **`venture/docs/decision-log.md`** — logged Step 39 skill split decision (`Who decided: Me`).
 
 ## Offline vs. Live Client Support (Honest Boundaries)
 
-- **Verified offline (`0` spend):** `npm run typecheck` (`0` errors), `npm test` (**93/93 passed** across **21 test files**, `8.28s`), and `check.py secrets`/`people` (**`0` exceptions** across all 7 files).
-- **Pending live client pass:** Testing live AI apps supporting the rolling-out Skills over MCP extension (`skills.png` marked `[PENDING]`). Where an app doesn't support it yet, Step 40 plugin packaging serves as the fallback.
+- **Verified (`2026-12-31`, `v0.2.1` LIVE, `0` spend):** `npm run typecheck` (`0` errors), `npm test` (`129/129` passed across `35` files incl. `skills-over-mcp.test.ts`), live `v0.2.1` staging `resources/list` & `resources/read` (`scopebrim://skills/scope-risk-triage`, transparently marked `status: draft`) captured in `step-39-skills-over-mcp/skills.png` + 2-org isolation proof in `docs/verification/browser/cross-tenant-isolation.png`, and `check.py secrets`/`people` (**`0` exceptions**).
+- **Pending live host & governance items:** External practitioner approval to graduate KSoR rules from `draft` to `approved`, and native Skills-over-MCP client UI verification as Claude/ChatGPT roll out the extension (Step 40 `venture/plugin/` `v0.2.1` serves as the live fallback).
 
 ## Gilsdorf Grades (Self-Assessment)
 
@@ -21,7 +21,7 @@ Done when: ScopeBrim serves a shared KSoR-versioned skill (`scope-risk-triage`) 
 | --- | --- | --- |
 | Cross-company isolation & private caching | 9.2/10 (A) | Company B never lists or reads A's skill; caller-specific responses always `private, no-store` |
 | Draft gate, audit log & connection allowlist | 9.2/10 (A) | Drafts blocked; approvals recorded in `AdminAuditLog`; disallowed roles refused per call |
-| Live client test & `skills.png` | Incomplete (honest) | Extension rollout pending live staging check; Step 40 plugin fallback noted |
+| Live protocol capture & native host rollout | Partial live (honest) | Live `v0.2.1` `skills.png` (`resources/list` + `resources/read`) verified; external KSoR rule approval & native client UI rollout `[PENDING]` (Step 40 plugin fallback active) |
 
 ## What I would do differently
 

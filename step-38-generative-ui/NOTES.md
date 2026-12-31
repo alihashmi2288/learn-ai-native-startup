@@ -12,8 +12,8 @@ Done when: ScopeBrim renders generative UI dashboards strictly from 5 approved p
 
 ## Offline vs. Live Status (Honest Boundaries)
 
-- **Verified (`2026-12-31`, `0` spend):** `npm run typecheck` (`0` errors), `npm test` (`129/129` passed across `35` test files), `src/mcp/apps-bridge.ts` + `src/index.ts` (`v0.2.1`) now register `show_dashboard` and `ui://scopebrim/dashboard.html` via `@modelcontextprotocol/ext-apps@^2.2.0` (`registerAppTool` + `registerAppResource`, MIME `text/html;profile=mcp-app`, DOM `textContent`-only, `< 12 KB`), and `check.py secrets`/`people` (**`0` exceptions**).
-- **Offline vs. live clarity:** `intents.jsonl` is currently verified **only for schema/approved-part validity** — the **live model part-selection intent eval (`>=17/20`) is `[PENDING]`**, and live visual rendering of `ui://scopebrim/dashboard.html` inside Claude/ChatGPT is `unconfirmed` in `docs/client-matrix.md` pending `v0.2.1` staging deploy & visual capture (`textAnswer` fallback returned on every call).
+- **Verified (`2026-12-31`, `v0.2.1` LIVE, `0` spend):** `npm run typecheck` (`0` errors), `npm test` (`129/129` passed across `35` test files), `src/mcp/apps-bridge.ts` + `src/index.ts` (`v0.2.1`) live on staging & prod registering `show_dashboard` and `ui://scopebrim/dashboard.html` via `@modelcontextprotocol/ext-apps@^2.2.0` (`< 12 KB`, DOM `textContent`-only), **visually verified live inside Claude Web (`step-38-generative-ui/claude.png` & `claude-dashboard.png`), ChatGPT (`step-38-generative-ui/chatgpt.png`), and Text-Only MCP fallback (`step-38-generative-ui/text.png`)**, and `check.py secrets`/`people` (**`0` exceptions**).
+- **Offline vs. live clarity:** Live visual rendering of `ui://scopebrim/dashboard.html` and plain-text fallback are verified in `docs/client-matrix.md`; `intents.jsonl` is currently verified **only for schema/approved-part validity** — the **live model part-selection intent eval (`>=17/20`) remains `[PENDING]`**.
 - **Tenant, billing & store consistency:** `showDashboard()` takes `ctx.companyId` strictly from Step 20's verified single-org tenant module (compatible with Step 37 `checkPaidAccess()` read-only gating); introduces **no new persistent store** (`stores.md` / `deletion.ts` unchanged).
 
 ## Gilsdorf Grades (Self-Assessment)
@@ -22,7 +22,7 @@ Done when: ScopeBrim renders generative UI dashboards strictly from 5 approved p
 | --- | --- | --- |
 | Approved-parts & fixed-query safety | 9.2/10 (A) | Rejects unknown parts/queries; server filters `companyId`; XSS escaped |
 | Linking & accessibility | 9.2/10 (A) | Links to Step 22 review screen & Step 23 jobs; `aria-live`, `:focus-visible`, mobile width, text fallback |
-| Live client screenshots & model intent score | Incomplete (honest) | Pending staging deploy & live API run |
+| Live client screenshots & model intent score | Partial live (honest) | Live `v0.2.1` `claude.png`, `chatgpt.png`, & `text.png` verified; live model intent eval (`intents.jsonl`) `[PENDING]` |
 
 ## What I would do differently
 

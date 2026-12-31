@@ -16,8 +16,8 @@ Done when: ScopeBrim separates distribution into 4 distinct deliverables (versio
 
 ## Submission & Walkthrough Status (Honest Boundaries)
 
-- **Verified (`2026-12-31`, `0` spend):** `npm run typecheck` (`0` errors), `npm test` (`129/129` passed across `35` files incl. `plugin-gate.test.ts`), live staging `/mcp` URL wired into `plugin.json`, and `check.py secrets`/`people` (**`0` exceptions**).
-- **Directory submissions:** **`[PENDING fresh v0.2.1 screenshots & manual portal submission]`** — re-check official Anthropic/OpenAI guides on submission day. Approval is each directory's decision (direct URL install remains live regardless).
+- **Verified (`2026-12-31`, `v0.2.1` LIVE, `0` spend):** `npm run typecheck` (`0` errors), `npm test` (`129/129` passed across `35` files incl. `plugin-gate.test.ts`), live `v0.2.1` staging `/mcp` URL wired into `plugin.json` and visually verified in `claude.png`, `claude-dashboard.png`, `chatgpt.png`, `text.png`, and `skills.png`, and `check.py secrets`/`people` (**`0` exceptions**).
+- **Directory submissions:** **`[PENDING manual portal submission & real pilot customer walkthrough]`** — re-check official Anthropic/OpenAI guides on submission day. Approval is each directory's decision (direct URL install remains live regardless).
 
 ## Gilsdorf Grades (Self-Assessment)
 
@@ -26,7 +26,7 @@ Done when: ScopeBrim separates distribution into 4 distinct deliverables (versio
 | 4 distinct deliverables & PPP independence | 9.2/10 (A) | `distribution.md` separates plugin, Claude listing, ChatGPT app, and direct URL install |
 | Free door, paid work | 9.2/10 (A) | `plugin-gate.test.ts` proves unpaid commands return `PAYMENT_REQUIRED` + external link |
 | Privacy disclosures & synthetic test account | 9.2/10 (A) | Model providers explicitly named; reviewer demo is `comp-reviewer-demo` only |
-| Live submission & walkthrough | Incomplete (honest) | Pending staging deploy, screenshots, and manual directory submission |
+| Live submission & walkthrough | Partial live (honest) | Live `v0.2.1` endpoint & screenshots ready; manual directory submission & pilot walkthrough `[PENDING]` |
 
 ## What I would do differently
 

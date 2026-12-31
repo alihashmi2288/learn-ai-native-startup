@@ -16,8 +16,8 @@ Done when: ScopeBrim has a 42-case connector eval set covering tools, screens, c
 
 ## Offline vs. Live Status (Honest Boundaries)
 
-- **Verified (`2026-12-31`, `0` cash spend):** `npm run typecheck` (`0` errors), `npm test` (`129/129` passed across `35` test files incl. live Neon PG18), KSoR CI validator (**23/23** rule files validated), and live `v0.2.0` staging `/mcp` executed in both **Claude Web** (`docs/verification/browser/claude.png`) and **ChatGPT** (`docs/verification/browser/chatgpt.png`).
-- **Pending live items (`L3`–`L4`):** Deploying `v0.2.1` (`@modelcontextprotocol/server@^2.6.0` + `createMcpHandler` + `@modelcontextprotocol/ext-apps@^2.2.0`) to staging, capturing fresh `v0.2.1` interactive MCP App / Claude Desktop screenshots, and running the budgeted Promptfoo Claude API eval (`::notice::` + step summary emits `SKIPPED — secrets not configured` until `ANTHROPIC_API_KEY` is added).
+- **Verified (`2026-12-31`, `v0.2.1` LIVE, `0` cash spend):** `npm run typecheck` (`0` errors), `npm test` (`129/129` passed across `35` test files incl. live Neon PG18), KSoR CI validator (**23/23** rule files validated), and live `v0.2.1` staging `/mcp` + interactive MCP Apps verified in **Claude Web** (`claude.png`, `claude-dashboard.png`, `claude-confirmation.png`), **ChatGPT** (`chatgpt.png`), **Text-Only MCP client** (`text.png`), **Skills over MCP** (`skills.png`), and **2-org Forced-RLS isolation** (`cross-tenant-isolation.png`).
+- **Pending live items (`L3`–`L4`):** `claude-desktop.png` local capture and running the budgeted Promptfoo Claude API eval (`::notice::` + step summary emits `SKIPPED — secrets not configured` until `ANTHROPIC_API_KEY` is added).
 
 ## Gilsdorf Grades (Self-Assessment)
 
@@ -26,7 +26,7 @@ Done when: ScopeBrim has a 42-case connector eval set covering tools, screens, c
 | 40+ case connector eval & CI gate | 9.2/10 (A) | 42 cases in `connector.jsonl` + deliberate broken-tool failure test + KSoR rule check in CI |
 | Cross-client matrix & fallbacks | 9.2/10 (A) | `client-matrix.md` marks unconfirmed support honestly and documents text/polling/2-call fallbacks |
 | 4-level verification honesty | 9.2/10 (A) | `oracle.md` (12 primary-source cases) + `VERIFICATION.md` separates offline pass from pending live run |
-| Live screenshots & API run | Incomplete (honest) | Pending staging deploy and live Anthropic API key inside `$0–$20/mo` cap |
+| Live screenshots & API run | Partial live (honest) | Live `v0.2.1` Claude Web, ChatGPT, Text-Only, & Skills screenshots verified; `claude-desktop.png` & Anthropic API Promptfoo run `[PENDING]` |
 
 ## What I would do differently
 

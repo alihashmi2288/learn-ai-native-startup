@@ -15,7 +15,7 @@ Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 - **`venture/product/src/import/proposal-import.ts`** & **`test/import/proposal-import.test.ts`** — Validated DSoR import proving existing history enters strictly through the governed door and malformed rows (bad currency, float amount, bad date) are rejected cleanly.
 
 > **Honest deploy & fieldwork status (`2026-12-31`, zero fabricated pilots or contracts):**
-> - Live `scopebrim-staging` / `scopebrim-prod` deploys: **LIVE (`v0.2.0` on isolated Neon PG18 `staging` & `production` branches; `v0.2.1` unified MCP SDK v2 + per-user OAuth ready for `cf deploy`)**.
+> - Live `scopebrim-staging` / `scopebrim-prod` deploys: **LIVE (`v0.2.1` unified MCP SDK v2 + interactive MCP Apps + per-user PBKDF2-SHA256 OAuth + single-use codes on isolated Neon PG18 `staging` `527a83db` & `production` `76ab5957` branches; `0` rows on prod)**
 > - ≥2 real pilot companies with named sponsors (by role) and signed redacted contracts: **`0 / 2 [PENDING]`**
 > - 3 real `Hear → Change → Measure` iteration cycles: **`0 / 3 [PENDING]`**
 

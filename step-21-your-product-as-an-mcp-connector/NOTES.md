@@ -20,15 +20,14 @@ Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 - **`venture/product/src/index.ts` (`v0.2.1`, `2026-12-31`):** Unified Cloudflare Worker `/mcp` endpoint powered directly by `createMcpHandler` (`agents/mcp/server`) + `McpServer` (`@modelcontextprotocol/server@^2.6.0`), delegating directly to `TOOL_REGISTRY`, `DsorDoor`, and `NativeNeonProposalAdapter` behind per-user PBKDF2-SHA256 OAuth 2.1 PKCE (`S256`) + RFC 7591 DCR + atomic single-use `oauth_auth_codes`.
 
-> **Live verification status (`2026-12-31`):**
-> - Live `v0.2.0` staging `/mcp` connected via OAuth 2.1 PKCE & executed inside **Claude Web** (`docs/verification/browser/claude.png`) and **ChatGPT** (`docs/verification/browser/chatgpt.png`).
-> - Fresh `v0.2.1` per-user login + MCP Inspector / Claude / ChatGPT screenshots: **`[PENDING v0.2.1 staging deploy]`**.
-> - Live LLM tool-selection eval run score on `evals/tool-selection.jsonl`: **`[PENDING — 20 cases created & schema-checked offline; run live with Gemini key after deploy]`**.
+> **Live verification status (`2026-12-31`, `v0.2.1` LIVE):**
+> - Live `v0.2.1` staging `/mcp` connected via per-user PBKDF2-SHA256 OAuth 2.1 PKCE + single-use `oauth_auth_codes` & executed inside **Claude Web** (`step-21-your-product-as-an-mcp-connector/claude.png` & `docs/verification/browser/claude.png`) and **ChatGPT** (`step-21-your-product-as-an-mcp-connector/chatgpt.png` & `docs/verification/browser/chatgpt.png`), plus 2-org Forced-RLS + `400 CODE_ALREADY_USED` replay proof (`docs/verification/browser/cross-tenant-isolation.png`).
+> - Live LLM tool-selection eval run score on `evals/tool-selection.jsonl`: **`[PENDING — 20 cases created & schema-checked offline; live LLM eval run pending]`**.
 
 ## Dr. Gilsdorf grades (honest draft)
 - **Single core / MCP portability (9.6/10):** Zero duplicate tool definitions, standard MCP APIs only, stateless design.
 - **Security & prompt-injection defense (9.6/10):** Fresh tenant resolution on every call, zero `company_id` args, `untrustedData: true` wrapping, zero record contents in logs.
-- **Honesty (9.5/10):** Clearly marks `claude.png`, `chatgpt.png`, and live LLM eval score as pending instead of fabricating screenshots or scores.
+- **Honesty (9.6/10):** Live `v0.2.1` `claude.png` & `chatgpt.png` verified and committed alongside this step; live LLM tool-selection eval score remains honestly marked pending.
 
 ## What I would do differently
 - Run the 20-case `tool-selection.jsonl` through `gemini-3.5-flash-lite` as soon as the staging `/mcp` endpoint is live, and tighten the descriptions of `TS-19` and `TS-20` if ambiguous prompts misfire.
