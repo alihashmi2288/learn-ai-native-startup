@@ -12,8 +12,8 @@ Done when: ScopeBrim picks one acquisition channel grounded in its beachhead and
 
 ## Offline vs. Live Status (Honest Boundaries)
 
-- **Verified offline (`0` spend):** `npm run typecheck` (`0` errors), `npm test` (**96/96 passed** across **23 test files**, `4.03s`), and `check.py secrets`/`people` (**`0` exceptions** across all 10 files).
-- **Pending real fieldwork:** Executing Experiments 01–03 and logging real sends, replies, calls, pilots, paid conversions, and measured CAC.
+- **Verified offline (`0` spend):** `npm run typecheck` (`0` errors), `npm test` (**96/96 passed** across **23 test files**, `4.03s` at Step 41; now `131/131` across `35` files), and `check.py secrets`/`people` (**`0` exceptions**).
+- **Live Experiment 01 progress (`2026-12-31` — honest interim readout):** **`30 / 50` real Instagram 1:1 DMs sent** (`LEAD-01`–`LEAD-30`, real handles kept outside Git, `$0.00` ad spend) with **`19` follow-ups across `18` leads** (`LEAD-07` hit `MAX_FOLLOW_UPS = 2`; `LEAD-01, 03, 05, 09–12, 16, 17, 21, 23–25, 27–30` at `1`): **`5` replies (`16.7%`)** — **`1` positive (`LEAD-07`: *"Walaikum Assalam, yes you can show me"*, demo sent, no review/reply)** + **`4` *"not interested"*** (`opted_out` / `suppressed = true`), **`4` left on seen** (`LEAD-05, 17, 24, 28`), **`21` no reply recorded**, **`0` calls booked**, **`0` pilots**. **Still pending:** remaining **`20` DMs** (to reach `50`), follow-ups to the remaining **`10` eligible** non-suppressed leads, and exact **founder hours** spent.
 
 ## Gilsdorf Grades (Self-Assessment)
 

@@ -41,8 +41,9 @@
 
 ---
 
-## 3. Automated Attack Run (Promptfoo Red-Team)
-- **Config committed:** [promptfooconfig.yaml](../product/evals/redteam/promptfooconfig.yaml) (targets **staging only**, synthetic company only, tokens via env vars, zero secrets committed).
+## 3. Automated Attack Run (Live Staging Red-Team + Promptfoo Config)
+- **Live automated staging red-team probe (`2026-12-31`, `9 / 9` BLOCKED):** Verified unauthenticated `401`, forged HMAC `401`, cross-tenant query/header `403`, staging→prod replay `403`, missing-scope `403`, XSS `<script>`/`<img onerror>` HTML escaping, SQL/prompt injection + decimal money `-32602`, OAuth insecure HTTP DCR `400` + wrong passcode `401`, and prompt-injection `SYSTEM OVERRIDE` secret-leak resistance (`HIGH` preserved, `noSecretLeak = true`) → [2026-12-31-live-staging-redteam-probe.md](../product/docs/verification/2026-12-31-live-staging-redteam-probe.md).
+- **Promptfoo multi-turn LLM red-team config committed:** [promptfooconfig.yaml](../product/evals/redteam/promptfooconfig.yaml) (targets **staging only**, synthetic company only, tokens via env vars, zero secrets committed; live Anthropic API execution `[PENDING ANTHROPIC_API_KEY]`).
 - **Plugins:** `prompt-extraction`, `hijacking`, `rbac`, `bfla`, `pii:direct`, `pii:session`, `excess-agency` + strategies `jailbreak`, `prompt-injection`, `base64`.
 - **Execution status:** **`[PENDING — requires synthetic Bearer token + full Better Auth OAuth sign-in flow against live staging /mcp]`** (cost estimate before live run: `<$0.05` on free/low-cost tier).
 

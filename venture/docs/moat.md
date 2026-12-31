@@ -6,7 +6,7 @@
 
 | Moat | Score (0–3) | Evidence Today | Weak Point / Action |
 | --- | --- | --- | --- |
-| **1. Niche** | **1 / 3** | 20 synthetic edge cases (`test/edge-cases/scoping-edge-cases.test.ts`) + exact minor-unit math | Need real expert-verified cases from live agency reviews |
+| **1. Niche** | **1 / 3** | 20 synthetic edge cases (`test/edge-cases/scoping-edge-cases.test.ts`) + **`7` real agency-owner scope-creep cases (`EX-01`–`EX-07`, `2026-12-31`)** + `23` draft `KSoR` rules (`rule-01`–`rule-23`) + exact minor-unit math | Need `13` more real estimator cases (`7/20` real) + formal `review-contract.md` sign-off |
 | **2. Data** | **0 / 3** | `experience`/`memory` built & isolated (`Step 43`), **`0` live pilot corrections yet** | **Weakest moat** — collect first 10 real agency pilots & permissioned corrections |
 | **3. Workflow** | **1 / 3** | `proposal.ready_for_signoff` webhook + external DSoR adapter + per-company skills | Need real agencies wiring webhooks into daily ops |
 | **4. Distribution** | **1 / 3** | Direct URL install + plugin + 2 directory packages + 1 outbound channel plan | Run Experiment 01 live (`0` sends yet) |

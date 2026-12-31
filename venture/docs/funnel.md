@@ -1,19 +1,19 @@
 # Acquisition Funnel & CAC by Channel — ScopeBrim (`venture/docs/funnel.md`)
 
-> **Honest status (`2026-12-29`):** Experiments 01–03 have not run yet (`0` real sends, `0` paying customers). All counts below stay honestly at `0` / `[PENDING]` — zero fabricated conversion rates!
+> **Honest status (`2026-12-31`):** Experiment 01 is **in progress (`30 / 50` real Instagram DMs sent; `20` remaining + Day-2 follow-up pending)**. Exact interim results are logged below honestly — zero fabricated positive replies or conversions!
 
 ## Channel #1 Funnel (Targeted Direct Outbound — 2–10 Person Agencies)
 
 | Stage | Count | Stage Conversion | Source |
 | --- | --- | --- | --- |
-| First contact | `0` (`[PENDING]`) | — | `venture/evidence/channel/outreach-tracker.csv` |
-| Reply | `0` (`[PENDING]`) | `[PENDING]` | Anonymized tracker |
-| Call booked | `0` (`[PENDING]`) | `[PENDING]` | Step 12 `discovery-tracker.csv` |
-| Pilot started | `0` (`[PENDING]`) | `[PENDING]` | Step 26 signed contracts |
-| Paying customer | `0` (`[PENDING]`) | `[PENDING]` | Step 37 `venture/evidence/payments/` |
+| First contact | **`30`** *(target `50`)* | — | `venture/evidence/channel/outreach-tracker.csv` |
+| Reply | **`5`** *(`1` positive `LEAD-07` demo sent/unreviewed, `4` `"not interested"` suppressed)* | **`16.7%` total / `3.3%` positive** | Anonymized tracker (`LEAD-01`–`04`, `LEAD-07`) |
+| Call booked | **`0`** | `0.0%` | Step 12 `discovery-tracker.csv` |
+| Pilot started | **`0`** | `0.0%` | Step 26 signed contracts |
+| Paying customer | **`0`** | `0.0%` | Step 37 `venture/evidence/payments/` |
 
 ## CAC by Channel Calculation (Including Founder Time!)
 - **Formula:** `CAC = (cashSpendUsd + founderHours * founderHourlyRateUsd) / customersWon`
 - **Founder time rate (editable placeholder):** **`$15/hr`** placeholder (distinct from Step 36's **`$24/hr`** reviewer QA assumption — reconcile/update both to your actual opportunity-cost rate before measuring live CAC)
-- **Current actuals:** `cashSpend = $0.00`, `founderHours = 0`, `customersWon = 0` ⇒ **`CAC = [PENDING — INSUFFICIENT_DATA]`**
+- **Current actuals:** `cashSpend = $0.00`, `founderHours = [PENDING founder input]`, `customersWon = 0` ⇒ **`CAC = INSUFFICIENT_DATA (0 customers won)`**
 - **LTV sanity check:** Compare measured `CAC` directly against Step 36's **contribution-based `LTV`** (`monthlyContribution × expectedMonthsRetained`). If `CAC >= LTV`, **change the channel, message, or buyer** — do NOT spend more on a losing channel!
