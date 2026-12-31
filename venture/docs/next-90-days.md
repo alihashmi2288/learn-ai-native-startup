@@ -6,7 +6,7 @@
 - **Why:** Fixes the single biggest evidence gap (`0` signed pilots, `Data` moat `0/3`, `HOLD` gates; `10/10` real Karachi interviews & `5/5` recalled prototype feedback completed `2026-12-31`).
 - **Exact actions:**
   - *(Completed `2026-12-31`)* Held **10 real anonymized Karachi agency interviews** (`INT-01`–`INT-10`, incl. `5` strangers, pre-Q1 consent, Urdu→EN disclosed) + logged `P-01`–`P-05` prototype feedback (`solution-concept.md` v2). Follow up with 5 silent watch-only behaviour sessions & actual Q8 `$` tool spend.
-  - Complete **Experiment 01 properly** (`30/50` compliant Instagram DMs + `19` follow-ups already sent `2026-12-31`; finish remaining **20/50** firms — **zero** DE/IT/ES/UAE cold lists, follow-up **2 working days later**, log founder hours + tool spend in `experiment-01.md`).
+  - Complete **Experiment 01 properly** (`30/50` compliant Instagram DMs + `19` follow-ups + `~6.5–7.5` founder hrs already logged `2026-12-31`; finish remaining **20/50** firms — **zero** DE/IT/ES/UAE cold lists, follow-up **2 working days later**, add final founder hours + tool spend in `experiment-01.md`).
   - Sign **2 one-page Contracts of Success** run inside the live deployed product (Paid AI tier + DPA) — top candidates from Step 12: `INT-03`, `05`, `07`, `09`, `10`.
 - **Measure of success (Target date: `2027-02-13`):** `>= 2` signed real-agency pilots completing real proposals through deployed ScopeBrim + real `usage_events`, real QA minutes, and real CAC recorded.
 

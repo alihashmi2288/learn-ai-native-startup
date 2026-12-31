@@ -11,7 +11,7 @@ Independent web developers and 1–10 person digital agencies quote custom build
 - **Active signed pilots (free):** **`0`** ([contract-of-success.md](../contract-of-success.md))
 - **Paid pilots:** **`0`** ([unit-economics.md](../unit-economics.md))
 - **Signed letters of intent (LOIs):** **`0`** ([idea-gate.md](../idea-gate.md))
-- **Outreach sends (`Experiment 01`):** **`30 / 50` real Instagram 1:1 DMs sent** (`5` replies = `1` positive `LEAD-07` demo unreviewed + `4` opted-out; `0` calls/pilots; `20` DMs + founder hours pending — [experiment-01.md](../../evidence/channel/experiment-01.md), [funnel.md](../funnel.md))
+- **Outreach sends (`Experiment 01`):** **`30 / 50` real Instagram 1:1 DMs sent** (`5` replies = `1` positive `LEAD-07` demo unreviewed + `4` opted-out; `0` calls/pilots; `~6.5–7.5` founder hrs logged = `~$105` @ `$15/hr`, `$0.00` cash; `20` DMs remaining — [experiment-01.md](../../evidence/channel/experiment-01.md), [funnel.md](../funnel.md))
 - **Stage-gate discipline:** Idea Gate = **`HOLD`** ([idea-gate.md](../idea-gate.md)); PMF Verdict = **`RETURN TO IDEA STAGE / HOLD`** ([pmf-verdict.md](../pmf-verdict.md)); Launch Gate = **`STAY IN LAUNCH / HOLD`** ([launch-gate.md](../launch-gate.md)).
 
 ## 3. The Product (Built & Verified Offline)

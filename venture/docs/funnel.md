@@ -15,5 +15,5 @@
 ## CAC by Channel Calculation (Including Founder Time!)
 - **Formula:** `CAC = (cashSpendUsd + founderHours * founderHourlyRateUsd) / customersWon`
 - **Founder time rate (editable placeholder):** **`$15/hr`** placeholder (distinct from Step 36's **`$24/hr`** reviewer QA assumption — reconcile/update both to your actual opportunity-cost rate before measuring live CAC)
-- **Current actuals:** `cashSpend = $0.00`, `founderHours = [PENDING founder input]`, `customersWon = 0` ⇒ **`CAC = INSUFFICIENT_DATA (0 customers won)`**
+- **Current actuals (`30/50` interim batch):** `cashSpend = $0.00`, `founderHours = ~6.5–7.5 hrs` total (`7.0 hrs` midpoint: `4–5 hrs` DM/follow-up sends + `~2–3 hrs` profile sourcing/vetting) ⇒ **`~$97.50–$112.50` (`$105.00` midpoint)** implied acquisition spend so far, `customersWon = 0` ⇒ **`CAC = INSUFFICIENT_DATA (0 customers won; $105.00 unrecovered founder time so far)`**
 - **LTV sanity check:** Compare measured `CAC` directly against Step 36's **contribution-based `LTV`** (`monthlyContribution × expectedMonthsRetained`). If `CAC >= LTV`, **change the channel, message, or buyer** — do NOT spend more on a losing channel!

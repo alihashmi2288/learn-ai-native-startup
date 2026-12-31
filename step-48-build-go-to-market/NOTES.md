@@ -14,7 +14,7 @@ Done when: ScopeBrim defines three staged segments (`agency_2_10` active first),
 ## Offline vs. Live Status (Honest Boundaries)
 
 - **Verified (`2026-12-31`, `0` spend):** `npm run typecheck` (`0` errors), `npm test` (`129/129` passed across `35` files), `scopebrim-ci.yml` `as never` guard (`0` matches in `src/` and `reports/`), `ScopePilot` check (`0` stray matches), `BLOCKED_BELOW_BASELINE` check (`0` stale matches), and `work-checker` `secrets`/`people` (**`0` exceptions**).
-- **Live fieldwork & pending work:** `10/10` anonymized Karachi interviews logged in Step 12 (explicit written buyer quote approval for public marketing still `[PENDING]`), Experiment 01 at **`30 / 50`** real Instagram DMs (`5` replies, `1` positive demo sent, `4` opt-outs, `0` calls/pilots; remaining `20` DMs + founder hours `[PENDING]`), `0` paying firms, and live Cron trigger wired to `pipeline-report.ts` pending `v0.2.1` deploy.
+- **Live fieldwork & pending work:** `10/10` anonymized Karachi interviews logged in Step 12 (explicit written buyer quote approval for public marketing still `[PENDING]`), Experiment 01 at **`30 / 50`** real Instagram DMs (`5` replies, `1` positive demo sent, `4` opt-outs, `0` calls/pilots; `~6.5–7.5` founder hrs = `~$105` @ `$15/hr` logged; remaining `20` DMs `[PENDING]`), `0` paying firms, and Monday `08:00 UTC` Cron trigger live on `v0.2.1` (`0` real pilot pipeline rows yet).
 
 ## Gilsdorf Grades (Self-Assessment)
 
