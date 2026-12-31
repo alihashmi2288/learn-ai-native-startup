@@ -1,7 +1,7 @@
 Done when: `venture/product/` implements the control plane (`WorkerControlPlane`), data-class-aware model router (fail-closed fallbacks), role contracts in code, context planner, Public API (`/api/v1/` with SHA-256 hashed revocable keys, rate limits, signed webhooks, OpenAPI 3.1 generated from `TOOL_REGISTRY`), `platform-policy.md`, `model-trial.md`, and passing tests with zero secrets or PII.
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people 0 · total ___
+Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 # Step 29 notes: The Worker Platform
 

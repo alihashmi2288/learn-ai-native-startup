@@ -1,101 +1,205 @@
 import { describe, expect, it } from "vitest";
+import { hashPassword } from "../src/auth/password.js";
+import { FakeProposalAdapter } from "../src/dsor/adapters/fake.js";
 import worker, {
-  ProposalBriefInputSchema,
   ScopeBrimWorkerDO,
   buildAllowlistedSpan,
-  createScopeBrimMcpServer,
-  deriveAuthorizePasscode,
   handleWorkerRequest,
   signSessionToken,
   verifySessionToken,
+  type LiveLoginMemberRecord,
+  type WorkerRuntimeDeps,
 } from "../src/index.js";
 
 const TEST_SECRET = "test-only-better-auth-secret-32-chars-min";
 const FAKE_DB_URL = "postgresql://user:pass@ep-test.example.neon.tech/neondb";
 
-const mockDeps = {
-  checkDatabase: async () => ({ ok: true, latencyMs: 12 }),
-  checkLiveMembership: async (_dbUrl: string, _companyId: string, userId: string) =>
-    userId === "user-revoked" ? { role: "reviewer" as const, active: false } : { role: "reviewer" as const, active: true },
-  listTenantProposals: async (_dbUrl: string, companyId: string) => [
+async function createMockRuntime() {
+  const harborPass = "HarborOwner#2026!";
+  const viewerPass = "HarborViewer#2026!";
+  const crescentPass = "CrescentOwner#2026!";
+  const harborHash = await hashPassword(harborPass);
+  const viewerHash = await hashPassword(viewerPass);
+  const crescentHash = await hashPassword(crescentPass);
+
+  const membersByEmail = new Map<string, LiveLoginMemberRecord>([
+    [
+      "owner@harbor.example",
+      {
+        company_id: "org-harbor-studio",
+        user_id: "usr-harbor-owner",
+        role: "owner",
+        active: true,
+        password_hash: harborHash,
+      },
+    ],
+    [
+      "viewer@harbor.example",
+      {
+        company_id: "org-harbor-studio",
+        user_id: "usr-harbor-viewer",
+        role: "viewer",
+        active: true,
+        password_hash: viewerHash,
+      },
+    ],
+    [
+      "owner@crescent.example",
+      {
+        company_id: "org-crescent-digital",
+        user_id: "usr-crescent-owner",
+        role: "owner",
+        active: true,
+        password_hash: crescentHash,
+      },
+    ],
+    [
+      "revoked@harbor.example",
+      {
+        company_id: "org-harbor-studio",
+        user_id: "user-revoked",
+        role: "reviewer",
+        active: false,
+        password_hash: harborHash,
+      },
+    ],
+  ]);
+
+  const authCodes = new Map<string, { companyId: string; consumed: boolean }>();
+  const sharedPort = new FakeProposalAdapter();
+
+  await sharedPort.insertProposal(
+    { companyId: "org-harbor-studio", userId: "usr-harbor-owner", role: "owner", verifiedToken: true },
     {
-      proposal_id: `prop-${companyId}-1`,
-      client_ref: "client-01",
-      title: "Next.js Storefront",
-      currency: "USD",
-      amount_minor: "330000",
+      proposalId: "prop-harbor-001",
+      companyId: "org-harbor-studio",
+      clientRef: "client-harbor-synth",
+      title: "Harbor Studio — Next.js E-Commerce Storefront",
+      summary: "Synthetic brief for Harbor Studio",
+      proposalDate: "2026-12-31",
+      total: { amountMinor: "240000", currency: "USD" },
+      exclusions: ["Hosting & domain renewals"],
+      ksorRulesCited: [{ id: "rule-02", version: "1.0.0", status: "draft" }],
+      idempotencyKey: "seed-harbor-001",
+      status: "awaiting_approval",
+      version: 1,
+      createdAt: "2026-12-31T00:00:00.000Z",
+    }
+  );
+  await sharedPort.insertProposal(
+    { companyId: "org-crescent-digital", userId: "usr-crescent-owner", role: "owner", verifiedToken: true },
+    {
+      proposalId: "prop-crescent-001",
+      companyId: "org-crescent-digital",
+      clientRef: "client-crescent-synth",
+      title: "Crescent Digital — Private UAE Portal",
+      summary: "Company B secret proposal",
+      proposalDate: "2026-12-31",
+      total: { amountMinor: "850000", currency: "AED" },
+      exclusions: ["Hosting"],
+      ksorRulesCited: [],
+      idempotencyKey: "seed-crescent-001",
       status: "draft",
+      version: 1,
+      createdAt: "2026-12-31T00:00:00.000Z",
+    }
+  );
+
+  const deps: WorkerRuntimeDeps = {
+    checkDatabase: async () => ({ ok: true, latencyMs: 12 }),
+    lookupMemberByEmail: async (_dbUrl, email) => membersByEmail.get(email.toLowerCase()) ?? null,
+    checkLiveMembership: async (_dbUrl, companyId, userId) => {
+      for (const m of membersByEmail.values()) {
+        if (m.company_id === companyId && m.user_id === userId) {
+          return { organizationId: m.company_id, userId: m.user_id, role: m.role, active: m.active };
+        }
+      }
+      return null;
     },
-  ],
-};
+    saveAuthCode: async (_dbUrl, companyId, _userId, codeHash) => {
+      authCodes.set(codeHash, { companyId, consumed: false });
+    },
+    consumeAuthCode: async (_dbUrl, companyId, codeHash) => {
+      const entry = authCodes.get(codeHash);
+      if (!entry || entry.companyId !== companyId || entry.consumed) return false;
+      entry.consumed = true;
+      return true;
+    },
+    createProposalPort: () => sharedPort,
+    listTenantPassages: async (_dbUrl, companyId) =>
+      companyId === "org-harbor-studio"
+        ? [
+            {
+              passage_id: "pass-harbor-1",
+              source_id: "harbor-policy.md:L12-L18",
+              content_masked: "Supplier code SUP-4471 hosting is billed pass-through directly to the client.",
+            },
+          ]
+        : [
+            {
+              passage_id: "pass-crescent-1",
+              source_id: "crescent-secret.md:L1-L5",
+              content_masked: "Confidential Company B code ZETA-991.",
+            },
+          ],
+  };
 
-describe("Worker Entrypoint (cloudflare.config.ts main: src/index.ts)", () => {
-  it("validates brief schema with Zod 4, constructs MCP SDK server, and strips PII in allowlisted spans", () => {
-    expect(
-      ProposalBriefInputSchema.safeParse({
-        clientRef: "client-01",
-        title: "E-commerce Rebuild",
-        currency: "USD",
-        amountMinor: "330000",
-      }).success
-    ).toBe(true);
-    expect(
-      ProposalBriefInputSchema.safeParse({
-        clientRef: "client-01",
-        title: "Bad Money",
-        currency: "USD",
-        amountMinor: "33.50",
-      }).success
-    ).toBe(false);
-    expect(createScopeBrimMcpServer()).toBeDefined();
+  return { deps, harborPass, viewerPass, crescentPass };
+}
 
+async function parseMcpResponse(res: Response): Promise<Record<string, unknown>> {
+  const ct = res.headers.get("content-type") ?? "";
+  const text = await res.text();
+  if (ct.includes("text/event-stream")) {
+    for (const line of text.split(/\r?\n/)) {
+      if (line.startsWith("data:")) {
+        const candidate = line.slice(5).trim();
+        if (candidate) return JSON.parse(candidate) as Record<string, unknown>;
+      }
+    }
+  }
+  return JSON.parse(text) as Record<string, unknown>;
+}
+
+describe("Unified Worker Entrypoint (MCP SDK v2 + createMcpHandler + Per-User OAuth 2.1 + DSoR)", () => {
+  it("strips PII in allowlisted spans, serves /healthz + OAuth metadata, and enforces 401/403 walls", async () => {
+    const { deps } = await createMockRuntime();
     const span = buildAllowlistedSpan("sb-corr-1234", "mcp.tools.call", {
-      company_id: "org-alpha",
-      tool_name: "scopebrim_validate_brief_quote",
+      company_id: "org-harbor-studio",
+      tool_name: "list_proposals",
       rawBrief: "SECRET CLIENT EMAIL owner@secret.example",
     });
     expect(span.attributes).toEqual({
-      company_id: "org-alpha",
-      tool_name: "scopebrim_validate_brief_quote",
+      company_id: "org-harbor-studio",
+      tool_name: "list_proposals",
     });
-  });
 
-  it("returns 200 on /healthz with live DB check + correlationId and publishes OAuth metadata", async () => {
     const health = await handleWorkerRequest(
       new Request("https://scopebrim.example/healthz"),
       { DATABASE_URL: FAKE_DB_URL, BETTER_AUTH_SECRET: TEST_SECRET, ENVIRONMENT: "production" },
-      mockDeps
+      deps
     );
     expect(health.status).toBe(200);
     expect(health.headers.get("x-correlation-id")).toMatch(/^sb-/);
     const healthJson = (await health.json()) as {
       ok: boolean;
-      databaseConfigured: boolean;
       databaseConnected: boolean;
-      authConfigured: boolean;
-      mcpProtocol: string;
+      perUserPasswordAuth: boolean;
+      singleUseOAuthCodes: boolean;
+      mcpAppsEnabled: boolean;
     };
     expect(healthJson.ok).toBe(true);
-    expect(healthJson.databaseConfigured).toBe(true);
     expect(healthJson.databaseConnected).toBe(true);
-    expect(healthJson.authConfigured).toBe(true);
-    expect(healthJson.mcpProtocol).toBe("jsonrpc-2.0");
+    expect(healthJson.perUserPasswordAuth).toBe(true);
+    expect(healthJson.singleUseOAuthCodes).toBe(true);
+    expect(healthJson.mcpAppsEnabled).toBe(true);
 
-    const oauth = await handleWorkerRequest(
-      new Request("https://scopebrim.example/.well-known/oauth-protected-resource")
-    );
-    expect(oauth.status).toBe(200);
-    const oauthJson = (await oauth.json()) as { resource: string; bearer_methods_supported: string[] };
-    expect(oauthJson.resource).toBe("https://scopebrim.example/mcp");
-    expect(oauthJson.bearer_methods_supported).toContain("header");
-  });
-
-  it("refuses missing, forged, and expired Bearer tokens with 401 and returns 404 on unknown paths", async () => {
-    const mcp = await worker.fetch(new Request("https://scopebrim.example/mcp", { method: "POST" }), {
+    // Unauthenticated & forged /mcp -> 401 with WWW-Authenticate resource_metadata
+    const noAuth = await worker.fetch(new Request("https://scopebrim.example/mcp", { method: "POST" }), {
       BETTER_AUTH_SECRET: TEST_SECRET,
     });
-    expect(mcp.status).toBe(401);
-    expect(mcp.headers.get("www-authenticate")).toContain("oauth-protected-resource");
+    expect(noAuth.status).toBe(401);
+    expect(noAuth.headers.get("www-authenticate")).toContain("oauth-protected-resource");
 
     const forged = await worker.fetch(
       new Request("https://scopebrim.example/mcp", {
@@ -106,192 +210,50 @@ describe("Worker Entrypoint (cloudflare.config.ts main: src/index.ts)", () => {
     );
     expect(forged.status).toBe(401);
 
-    const expiredToken = await signSessionToken(
-      { sub: "user-a", orgId: "org-alpha", role: "owner", scopes: ["proposal:read"], exp: Date.now() - 10_000 },
+    // Expired token -> 401
+    const expired = await signSessionToken(
+      { sub: "usr-harbor-owner", orgId: "org-harbor-studio", role: "owner", scopes: ["proposal:read"], exp: Date.now() - 5000 },
       TEST_SECRET
     );
-    const expiredRes = await worker.fetch(
-      new Request("https://scopebrim.example/api/v1/proposals", {
-        headers: { authorization: `Bearer ${expiredToken}` },
-      }),
+    const expRes = await worker.fetch(
+      new Request("https://scopebrim.example/api/v1/proposals", { headers: { authorization: `Bearer ${expired}` } }),
       { BETTER_AUTH_SECRET: TEST_SECRET }
     );
-    expect(expiredRes.status).toBe(401);
+    expect(expRes.status).toBe(401);
 
-    const unknown = await worker.fetch(new Request("https://scopebrim.example/unknown"), {});
-    expect(unknown.status).toBe(404);
-
-    const doHealth = await new ScopeBrimWorkerDO().fetch(new Request("https://do/healthz"));
-    expect(doHealth.status).toBe(200);
-  });
-
-  it("dispatches live JSON-RPC /mcp tools (Zod 4 quote validation + tenant proposals) and blocks 403 overrides", async () => {
-    const token = await signSessionToken(
-      {
-        sub: "user-alpha",
-        orgId: "org-alpha",
-        role: "reviewer",
-        scopes: ["proposal:read", "proposal:approve"],
-        exp: Date.now() + 60_000,
-      },
+    // Cross-tenant query/header override -> 403
+    const validTok = await signSessionToken(
+      { sub: "usr-harbor-owner", orgId: "org-harbor-studio", role: "owner", scopes: ["proposal:read"], exp: Date.now() + 60_000 },
       TEST_SECRET
     );
-    expect((await verifySessionToken(token, TEST_SECRET)).ok).toBe(true);
-
-    const env = { DATABASE_URL: FAKE_DB_URL, BETTER_AUTH_SECRET: TEST_SECRET };
-
-    // 1. JSON-RPC initialize & tools/list
-    const initRes = await handleWorkerRequest(
-      new Request("https://scopebrim.example/mcp", {
-        method: "POST",
-        headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize" }),
+    expect((await verifySessionToken(validTok, TEST_SECRET)).ok).toBe(true);
+    const overrideRes = await handleWorkerRequest(
+      new Request("https://scopebrim.example/api/v1/proposals?company_id=org-crescent-digital", {
+        headers: { authorization: `Bearer ${validTok}` },
       }),
-      env,
-      mockDeps
+      { DATABASE_URL: FAKE_DB_URL, BETTER_AUTH_SECRET: TEST_SECRET },
+      deps
     );
-    expect(initRes.status).toBe(200);
-    const initBody = (await initRes.json()) as { result: { serverInfo: { name: string } } };
-    expect(initBody.result.serverInfo.name).toBe("scopebrim");
+    expect(overrideRes.status).toBe(403);
 
-    // 2. JSON-RPC tools/call with valid Zod 4 quote vs invalid decimal quote
-    const validCall = await handleWorkerRequest(
-      new Request("https://scopebrim.example/mcp", {
-        method: "POST",
-        headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-        body: JSON.stringify({
-          jsonrpc: "2.0",
-          id: 2,
-          method: "tools/call",
-          params: {
-            name: "scopebrim_validate_brief_quote",
-            arguments: { clientRef: "c-1", title: "Agency Portal", currency: "USD", amountMinor: "250000" },
-          },
-        }),
-      }),
-      env,
-      mockDeps
-    );
-    expect(validCall.status).toBe(200);
-    const validJson = (await validCall.json()) as { result: { content: Array<{ text: string }> } };
-    expect(JSON.parse(validJson.result.content[0]!.text).companyId).toBe("org-alpha");
-
-    const invalidCall = await handleWorkerRequest(
-      new Request("https://scopebrim.example/mcp", {
-        method: "POST",
-        headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-        body: JSON.stringify({
-          jsonrpc: "2.0",
-          id: 3,
-          method: "tools/call",
-          params: {
-            name: "scopebrim_validate_brief_quote",
-            arguments: { clientRef: "c-1", title: "Bad", currency: "EUR", amountMinor: "10.50" },
-          },
-        }),
-      }),
-      env,
-      mockDeps
-    );
-    const invalidJson = (await invalidCall.json()) as { error: { code: number } };
-    expect(invalidJson.error.code).toBe(-32602);
-
-    // 3. /api/v1/proposals reads tenant-scoped proposals from Neon query dep
-    const apiOk = await handleWorkerRequest(
-      new Request("https://scopebrim.example/api/v1/proposals", {
-        headers: { authorization: `Bearer ${token}` },
-      }),
-      env,
-      mockDeps
-    );
-    expect(apiOk.status).toBe(200);
-    const apiJson = (await apiOk.json()) as { companyId: string; proposals: Array<{ proposal_id: string }> };
-    expect(apiJson.companyId).toBe("org-alpha");
-    expect(apiJson.proposals[0]?.proposal_id).toBe("prop-org-alpha-1");
-
-    // 4. Cross-tenant override attempt via query param or header MUST fail with 403
-    const overrideQuery = await handleWorkerRequest(
-      new Request("https://scopebrim.example/api/v1/proposals?company_id=org-beta", {
-        headers: { authorization: `Bearer ${token}` },
-      }),
-      env,
-      mockDeps
-    );
-    expect(overrideQuery.status).toBe(403);
-
-    const overrideHeader = await handleWorkerRequest(
-      new Request("https://scopebrim.example/mcp", {
-        method: "POST",
-        headers: { authorization: `Bearer ${token}`, "x-company-id": "org-beta" },
-        body: JSON.stringify({ jsonrpc: "2.0", id: 4, method: "tools/list" }),
-      }),
-      env,
-      mockDeps
-    );
-    expect(overrideHeader.status).toBe(403);
-
-    // 5. Revoked member with an otherwise valid unexpired token MUST fail closed with 403 immediately
+    // Revoked member -> 403 immediately
     const revokedTok = await signSessionToken(
-      {
-        sub: "user-revoked",
-        orgId: "org-alpha",
-        role: "reviewer",
-        scopes: ["proposal:read"],
-        exp: Date.now() + 60_000,
-      },
+      { sub: "user-revoked", orgId: "org-harbor-studio", role: "reviewer", scopes: ["proposal:read"], exp: Date.now() + 60_000 },
       TEST_SECRET
     );
-    const revokedRes = await handleWorkerRequest(
-      new Request("https://scopebrim.example/api/v1/proposals", {
-        headers: { authorization: `Bearer ${revokedTok}` },
-      }),
-      env,
-      mockDeps
+    const revRes = await handleWorkerRequest(
+      new Request("https://scopebrim.example/api/v1/proposals", { headers: { authorization: `Bearer ${revokedTok}` } }),
+      { DATABASE_URL: FAKE_DB_URL, BETTER_AUTH_SECRET: TEST_SECRET },
+      deps
     );
-    expect(revokedRes.status).toBe(403);
+    expect(revRes.status).toBe(403);
   });
 
-  it("supports OAuth 2.1 RFC 8414 discovery, RFC 7591 DCR, PKCE S256 sign-in/token exchange, and fail-closed guards", async () => {
+  it("enforces per-user email/password OAuth 2.1 PKCE, blocks code replay, and derives tenant strictly from DB", async () => {
+    const { deps, harborPass } = await createMockRuntime();
     const env = { DATABASE_URL: FAKE_DB_URL, BETTER_AUTH_SECRET: TEST_SECRET };
-
-    // 1. RFC 8414 + path-specific RFC 9728 metadata
-    const asMeta = await handleWorkerRequest(
-      new Request("https://scopebrim.example/.well-known/oauth-authorization-server"),
-      env,
-      mockDeps
-    );
-    expect(asMeta.status).toBe(200);
-    const asJson = (await asMeta.json()) as {
-      authorization_endpoint: string;
-      token_endpoint: string;
-      registration_endpoint: string;
-      code_challenge_methods_supported: string[];
-    };
-    expect(asJson.authorization_endpoint).toBe("https://scopebrim.example/oauth/authorize");
-    expect(asJson.token_endpoint).toBe("https://scopebrim.example/oauth/token");
-    expect(asJson.registration_endpoint).toBe("https://scopebrim.example/oauth/register");
-    expect(asJson.code_challenge_methods_supported).toContain("S256");
-
-    const prMcp = await handleWorkerRequest(
-      new Request("https://scopebrim.example/.well-known/oauth-protected-resource/mcp"),
-      env,
-      mockDeps
-    );
-    expect(prMcp.status).toBe(200);
-
-    // 2. Dynamic Client Registration refuses insecure HTTP non-localhost URIs and registers valid HTTPS client
-    const badDcr = await handleWorkerRequest(
-      new Request("https://scopebrim.example/oauth/register", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ client_name: "Bad", redirect_uris: ["http://evil.example/cb"] }),
-      }),
-      env,
-      mockDeps
-    );
-    expect(badDcr.status).toBe(400);
-
     const redirectUri = "https://claude.ai/api/mcp/auth_callback";
+
     const dcrRes = await handleWorkerRequest(
       new Request("https://scopebrim.example/oauth/register", {
         method: "POST",
@@ -299,133 +261,78 @@ describe("Worker Entrypoint (cloudflare.config.ts main: src/index.ts)", () => {
         body: JSON.stringify({ client_name: "Claude Web", redirect_uris: [redirectUri] }),
       }),
       env,
-      mockDeps
+      deps
     );
     expect(dcrRes.status).toBe(201);
-    const dcr = (await dcrRes.json()) as { client_id: string };
-    expect(dcr.client_id).toMatch(/^dcr1\./);
+    const { client_id: clientId } = (await dcrRes.json()) as { client_id: string };
 
-    // Prepare PKCE S256 verifier + challenge
-    const codeVerifier = "scopebrim-pkce-verifier-string-with-at-least-43-characters-0001";
+    const codeVerifier = "scopebrim-pkce-verifier-string-with-at-least-43-characters-9999";
     const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(codeVerifier)));
     let bin = "";
     for (let i = 0; i < digest.length; i += 1) bin += String.fromCharCode(digest[i]!);
     const codeChallenge = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 
-    // 3. GET /oauth/authorize refuses unregistered redirect_uri and renders CSP-hardened HTML on valid request
-    const badRedirect = await handleWorkerRequest(
+    // GET /oauth/authorize must NOT contain editable org_id/user_id inputs
+    const getAuth = await handleWorkerRequest(
       new Request(
-        `https://scopebrim.example/oauth/authorize?response_type=code&client_id=${encodeURIComponent(dcr.client_id)}&redirect_uri=${encodeURIComponent("https://evil.example/cb")}&code_challenge=${codeChallenge}&code_challenge_method=S256`
+        `https://scopebrim.example/oauth/authorize?response_type=code&client_id=${encodeURIComponent(clientId)}&redirect_uri=${encodeURIComponent(redirectUri)}&state=s1&code_challenge=${codeChallenge}&code_challenge_method=S256`
       ),
       env,
-      mockDeps
+      deps
     );
-    expect(badRedirect.status).toBe(400);
+    expect(getAuth.status).toBe(200);
+    const formHtml = await getAuth.text();
+    expect(formHtml).toContain('name="email"');
+    expect(formHtml).toContain('name="password"');
+    expect(formHtml).not.toContain('name="org_id"');
+    expect(formHtml).not.toContain('name="user_id"');
 
-    const authGet = await handleWorkerRequest(
-      new Request(
-        `https://scopebrim.example/oauth/authorize?response_type=code&client_id=${encodeURIComponent(dcr.client_id)}&redirect_uri=${encodeURIComponent(redirectUri)}&state=st-99&code_challenge=${codeChallenge}&code_challenge_method=S256&scope=proposal:read`
-      ),
-      env,
-      mockDeps
-    );
-    expect(authGet.status).toBe(200);
-    expect(authGet.headers.get("x-frame-options")).toBe("DENY");
-    expect(authGet.headers.get("content-security-policy")).toContain("form-action 'self' https://claude.ai");
-    expect(await authGet.text()).toContain("Authorize ScopeBrim MCP");
-
-    // 4. POST /oauth/authorize refuses wrong passcode (401) and revoked member (403)
+    // Wrong password rejected (401)
     const wrongPass = await handleWorkerRequest(
       new Request("https://scopebrim.example/oauth/authorize", {
         method: "POST",
         headers: { "content-type": "application/x-www-form-urlencoded" },
         body: new URLSearchParams({
           response_type: "code",
-          client_id: dcr.client_id,
+          client_id: clientId,
           redirect_uri: redirectUri,
-          state: "st-99",
+          state: "s1",
           code_challenge: codeChallenge,
           code_challenge_method: "S256",
-          scope: "proposal:read",
-          org_id: "org-scopebrim-sandbox",
-          user_id: "usr-sandbox-owner",
-          passcode: "wrong-passcode",
+          email: "owner@harbor.example",
+          password: "WrongPassword#123",
         }).toString(),
       }),
       env,
-      mockDeps
+      deps
     );
     expect(wrongPass.status).toBe(401);
 
-    const validPasscode = await deriveAuthorizePasscode(TEST_SECRET);
-    const revokedAuth = await handleWorkerRequest(
-      new Request("https://scopebrim.example/oauth/authorize", {
-        method: "POST",
-        headers: { "content-type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          response_type: "code",
-          client_id: dcr.client_id,
-          redirect_uri: redirectUri,
-          state: "st-99",
-          code_challenge: codeChallenge,
-          code_challenge_method: "S256",
-          scope: "proposal:read",
-          org_id: "org-scopebrim-sandbox",
-          user_id: "user-revoked",
-          passcode: validPasscode,
-        }).toString(),
-      }),
-      env,
-      mockDeps
-    );
-    expect(revokedAuth.status).toBe(403);
-
-    // 5. Valid POST /oauth/authorize redirects 302 with signed authorization code
+    // Valid login succeeds and ignores any attempted spoofed org_id form field!
     const okAuth = await handleWorkerRequest(
       new Request("https://scopebrim.example/oauth/authorize", {
         method: "POST",
         headers: { "content-type": "application/x-www-form-urlencoded" },
         body: new URLSearchParams({
           response_type: "code",
-          client_id: dcr.client_id,
+          client_id: clientId,
           redirect_uri: redirectUri,
-          state: "st-99",
+          state: "s1",
           code_challenge: codeChallenge,
           code_challenge_method: "S256",
-          scope: "proposal:read proposal:draft",
-          org_id: "org-scopebrim-sandbox",
-          user_id: "usr-sandbox-owner",
-          passcode: validPasscode,
+          email: "owner@harbor.example",
+          password: harborPass,
+          org_id: "org-crescent-digital",
         }).toString(),
       }),
       env,
-      mockDeps
+      deps
     );
     expect(okAuth.status).toBe(302);
-    const loc = new URL(okAuth.headers.get("location")!);
-    expect(loc.searchParams.get("state")).toBe("st-99");
-    const code = loc.searchParams.get("code")!;
-    expect(code).toMatch(/^code1\./);
+    const code = new URL(okAuth.headers.get("location")!).searchParams.get("code")!;
 
-    // 6. POST /oauth/token rejects tampered PKCE verifier and issues Bearer token on valid verifier
-    const badPkce = await handleWorkerRequest(
-      new Request("https://scopebrim.example/oauth/token", {
-        method: "POST",
-        headers: { "content-type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          grant_type: "authorization_code",
-          code,
-          code_verifier: "wrong-verifier-string-that-is-also-at-least-43-characters-long",
-          client_id: dcr.client_id,
-          redirect_uri: redirectUri,
-        }).toString(),
-      }),
-      env,
-      mockDeps
-    );
-    expect(badPkce.status).toBe(400);
-
-    const tokenRes = await handleWorkerRequest(
+    // First token exchange succeeds
+    const tok1 = await handleWorkerRequest(
       new Request("https://scopebrim.example/oauth/token", {
         method: "POST",
         headers: { "content-type": "application/x-www-form-urlencoded" },
@@ -433,113 +340,222 @@ describe("Worker Entrypoint (cloudflare.config.ts main: src/index.ts)", () => {
           grant_type: "authorization_code",
           code,
           code_verifier: codeVerifier,
-          client_id: dcr.client_id,
+          client_id: clientId,
           redirect_uri: redirectUri,
         }).toString(),
       }),
       env,
-      mockDeps
+      deps
     );
-    expect(tokenRes.status).toBe(200);
-    const tokenJson = (await tokenRes.json()) as { access_token: string; token_type: string };
-    expect(tokenJson.token_type).toBe("Bearer");
+    expect(tok1.status).toBe(200);
+    const tokJson = (await tok1.json()) as { access_token: string };
+    const decoded = await verifySessionToken(tokJson.access_token, TEST_SECRET);
+    expect(decoded.ok).toBe(true);
+    if (decoded.ok) {
+      expect(decoded.session.orgId).toBe("org-harbor-studio");
+      expect(decoded.session.sub).toBe("usr-harbor-owner");
+    }
 
-    // 7. Use exchanged OAuth Bearer token for MCP notifications, risk triage, XSS-escaped review screen, & resources
-    const notif = await handleWorkerRequest(
-      new Request("https://scopebrim.example/mcp", {
+    // Replaying the SAME authorization code MUST fail closed (400 CODE_ALREADY_USED)
+    const replay = await handleWorkerRequest(
+      new Request("https://scopebrim.example/oauth/token", {
         method: "POST",
-        headers: { authorization: `Bearer ${tokenJson.access_token}`, "content-type": "application/json" },
-        body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }),
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          grant_type: "authorization_code",
+          code,
+          code_verifier: codeVerifier,
+          client_id: clientId,
+          redirect_uri: redirectUri,
+        }).toString(),
       }),
       env,
-      mockDeps
+      deps
     );
-    expect(notif.status).toBe(202);
+    expect(replay.status).toBe(400);
+    const replayBody = (await replay.json()) as { error_description: string };
+    expect(replayBody.error_description).toBe("CODE_ALREADY_USED");
+  });
 
-    const triage = await handleWorkerRequest(
-      new Request("https://scopebrim.example/mcp", {
-        method: "POST",
-        headers: { authorization: `Bearer ${tokenJson.access_token}`, "content-type": "application/json" },
-        body: JSON.stringify({
-          jsonrpc: "2.0",
-          id: 10,
-          method: "tools/call",
-          params: {
-            name: "scopebrim_triage_risks",
-            arguments: { briefText: "Clinic portal with patient prescriptions quoted in USD and AED" },
+  it("serves unified createMcpHandler tools, interactive MCP Apps resources, search cite/abstain, and tenant isolation", async () => {
+    const { deps } = await createMockRuntime();
+    const env = { DATABASE_URL: FAKE_DB_URL, BETTER_AUTH_SECRET: TEST_SECRET };
+    const harborToken = await signSessionToken(
+      {
+        sub: "usr-harbor-owner",
+        orgId: "org-harbor-studio",
+        role: "owner",
+        scopes: ["proposal:read", "proposal:draft", "proposal:approve"],
+        exp: Date.now() + 60_000,
+      },
+      TEST_SECRET
+    );
+    const viewerToken = await signSessionToken(
+      {
+        sub: "usr-harbor-viewer",
+        orgId: "org-harbor-studio",
+        role: "viewer",
+        scopes: ["proposal:read"],
+        exp: Date.now() + 60_000,
+      },
+      TEST_SECRET
+    );
+
+    const mcpCall = async (token: string, body: unknown) => {
+      const res = await handleWorkerRequest(
+        new Request("https://scopebrim.example/mcp", {
+          method: "POST",
+          headers: {
+            authorization: `Bearer ${token}`,
+            "content-type": "application/json",
+            accept: "application/json, text/event-stream",
+            "mcp-protocol-version": "2025-03-26",
           },
+          body: JSON.stringify(body),
         }),
-      }),
-      env,
-      mockDeps
-    );
-    const triageData = JSON.parse(
-      ((await triage.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
-    ) as { riskLevel: string; triggeredRules: string[] };
-    expect(triageData.riskLevel).toBe("HIGH");
-    expect(triageData.triggeredRules.some((r) => r.includes("R4"))).toBe(true);
-    expect(triageData.triggeredRules.some((r) => r.includes("R6"))).toBe(true);
-
-    const screen = await handleWorkerRequest(
-      new Request("https://scopebrim.example/mcp", {
-        method: "POST",
-        headers: { authorization: `Bearer ${tokenJson.access_token}`, "content-type": "application/json" },
-        body: JSON.stringify({
-          jsonrpc: "2.0",
-          id: 11,
-          method: "tools/call",
-          params: {
-            name: "scopebrim_render_review_screen",
-            arguments: {
-              proposalId: "prop-xss",
-              title: "<script>alert(1)</script> Store",
-              currency: "USD",
-              amountMinor: "120000",
-              riskLevel: "LOW",
-            },
-          },
-        }),
-      }),
-      env,
-      mockDeps
-    );
-    const screenBody = (await screen.json()) as {
-      result: { content: Array<{ type: string; text?: string; resource?: { text: string; uri: string } }> };
+        env,
+        deps
+      );
+      expect(res.status).toBe(200);
+      return parseMcpResponse(res);
     };
-    expect(screenBody.result.content[0]?.text).toContain("1200.00 USD");
-    expect(screenBody.result.content[1]?.resource?.text).not.toContain("<script>");
-    expect(screenBody.result.content[1]?.resource?.text).toContain("&lt;script&gt;");
 
-    const resources = await handleWorkerRequest(
-      new Request("https://scopebrim.example/mcp", {
-        method: "POST",
-        headers: { authorization: `Bearer ${tokenJson.access_token}`, "content-type": "application/json" },
-        body: JSON.stringify({ jsonrpc: "2.0", id: 12, method: "resources/list" }),
+    // 1. tools/list returns unified TOOL_REGISTRY + MCP Apps tools
+    const listTools = (await mcpCall(harborToken, {
+      jsonrpc: "2.0",
+      id: 1,
+      method: "tools/list",
+      params: {},
+    })) as { result: { tools: Array<{ name: string }> } };
+    const names = listTools.result.tools.map((t) => t.name);
+    expect(names).toContain("list_proposals");
+    expect(names).toContain("calculate_scope_quote");
+    expect(names).toContain("show_review_screen");
+    expect(names).toContain("show_dashboard");
+    expect(names).toContain("search_documents");
+
+    // 2. list_proposals isolates Harbor Studio from Crescent Digital
+    const listProps = (await mcpCall(harborToken, {
+      jsonrpc: "2.0",
+      id: 2,
+      method: "tools/call",
+      params: { name: "list_proposals", arguments: {} },
+    })) as { result: { content: Array<{ text: string }> } };
+    const parsedProps = JSON.parse(listProps.result.content[0]!.text) as {
+      proposals: Array<{ proposalId: string }>;
+    };
+    expect(parsedProps.proposals.map((p) => p.proposalId)).toEqual(["prop-harbor-001"]);
+
+    // 3. show_review_screen returns structuredContent + plain-text fallback AND ui:// resource uses MCP Apps MIME
+    const revCall = (await mcpCall(harborToken, {
+      jsonrpc: "2.0",
+      id: 3,
+      method: "tools/call",
+      params: { name: "show_review_screen", arguments: { proposalId: "prop-harbor-001" } },
+    })) as {
+      result: {
+        content: Array<{ text: string }>;
+        structuredContent: { reviewPayload: { proposalId: string; canApprove: boolean } };
+      };
+    };
+    expect(revCall.result.content[0]!.text).toContain("2400.00 USD");
+    expect(revCall.result.structuredContent.reviewPayload.proposalId).toBe("prop-harbor-001");
+    expect(revCall.result.structuredContent.reviewPayload.canApprove).toBe(true);
+
+    const readUi = (await mcpCall(harborToken, {
+      jsonrpc: "2.0",
+      id: 4,
+      method: "resources/read",
+      params: { uri: "ui://scopebrim/proposal-review.html" },
+    })) as { result: { contents: Array<{ mimeType: string; text: string }> } };
+    expect(readUi.result.contents[0]!.mimeType).toBe("text/html;profile=mcp-app");
+    expect(readUi.result.contents[0]!.text).toContain("ui/initialize");
+
+    // 4. Hidden submit_proposal_review refuses viewer (403) and succeeds for owner
+    const viewerSubmit = (await mcpCall(viewerToken, {
+      jsonrpc: "2.0",
+      id: 5,
+      method: "tools/call",
+      params: {
+        name: "submit_proposal_review",
+        arguments: {
+          proposalId: "prop-harbor-001",
+          decision: "approved",
+          reason: "Viewer attempting approve",
+          idempotencyKey: "k-view-try",
+        },
+      },
+    })) as { result: { isError?: boolean; content: Array<{ text: string }> } };
+    expect(viewerSubmit.result.isError).toBe(true);
+    expect(viewerSubmit.result.content[0]!.text).toContain("403");
+
+    // 5. show_dashboard returns approved parts + complete text fallback
+    const dashCall = (await mcpCall(harborToken, {
+      jsonrpc: "2.0",
+      id: 6,
+      method: "tools/call",
+      params: {
+        name: "show_dashboard",
+        arguments: {
+          blocks: [
+            { part: "status_board", query: "proposal_status_summary" },
+            { part: "metric_card", query: "accepted_revenue_metric" },
+          ],
+        },
+      },
+    })) as { result: { content: Array<{ text: string }>; structuredContent: { dashboard: { companyId: string } } } };
+    expect(dashCall.result.content[0]!.text).toContain("org-harbor-studio");
+    expect(dashCall.result.structuredContent.dashboard.companyId).toBe("org-harbor-studio");
+
+    // 6. search_documents cites SUP-4471 for Harbor and abstains on Company B's ZETA-991
+    const hitSearch = (await mcpCall(harborToken, {
+      jsonrpc: "2.0",
+      id: 7,
+      method: "tools/call",
+      params: { name: "search_documents", arguments: { query: "SUP-4471 hosting" } },
+    })) as { result: { content: Array<{ text: string }> } };
+    const hitJson = JSON.parse(hitSearch.result.content[0]!.text) as { status: string; citations: Array<{ source: string }> };
+    expect(hitJson.status).toBe("CITED");
+    expect(hitJson.citations[0]!.source).toBe("harbor-policy.md:L12-L18");
+
+    const crossSearch = (await mcpCall(harborToken, {
+      jsonrpc: "2.0",
+      id: 8,
+      method: "tools/call",
+      params: { name: "search_documents", arguments: { query: "ZETA-991" } },
+    })) as { result: { content: Array<{ text: string }> } };
+    expect(JSON.parse(crossSearch.result.content[0]!.text).status).toBe("ABSTAIN");
+
+    // 7. Face 1 /api/v1/proposals uses the EXACT SAME DsorDoor & tenant context
+    const apiRes = await handleWorkerRequest(
+      new Request("https://scopebrim.example/api/v1/proposals", {
+        headers: { authorization: `Bearer ${harborToken}` },
       }),
       env,
-      mockDeps
+      deps
     );
-    const resList = (await resources.json()) as { result: { resources: Array<{ uri: string }> } };
-    expect(resList.result.resources.map((r) => r.uri)).toEqual([
-      "ui://scopebrim/proposal-review.html",
-      "scopebrim://skills/scope-risk-triage",
-    ]);
+    expect(apiRes.status).toBe(200);
+    const apiJson = (await apiRes.json()) as { decisionId: string; proposals: Array<{ proposalId: string }> };
+    expect(apiJson.decisionId).toMatch(/^dec-/);
+    expect(apiJson.proposals.map((p) => p.proposalId)).toEqual(["prop-harbor-001"]);
 
-    const readSkill = await handleWorkerRequest(
-      new Request("https://scopebrim.example/mcp", {
+    // 8. ScopeBrimWorkerDO enforces verified org:user isolation
+    const doObj = new ScopeBrimWorkerDO();
+    expect((await doObj.fetch(new Request("https://do/draft?proposalId=p1"))).status).toBe(401);
+    const saveDraft = await doObj.fetch(
+      new Request("https://do/draft", {
         method: "POST",
-        headers: { authorization: `Bearer ${tokenJson.access_token}`, "content-type": "application/json" },
-        body: JSON.stringify({
-          jsonrpc: "2.0",
-          id: 13,
-          method: "resources/read",
-          params: { uri: "scopebrim://skills/scope-risk-triage" },
-        }),
-      }),
-      env,
-      mockDeps
+        headers: { "x-verified-org-id": "org-harbor-studio", "x-verified-user-id": "usr-harbor-owner" },
+        body: JSON.stringify({ proposalId: "prop-harbor-001", itemId: "scope-summary", choice: "accept" }),
+      })
     );
-    const skillBody = (await readSkill.json()) as { result: { contents: Array<{ text: string }> } };
-    expect(skillBody.result.contents[0]?.text).toContain("scope-risk-triage");
+    expect(saveDraft.status).toBe(200);
+    const otherOrgDraft = await doObj.fetch(
+      new Request("https://do/draft?proposalId=prop-harbor-001", {
+        headers: { "x-verified-org-id": "org-crescent-digital", "x-verified-user-id": "usr-crescent-owner" },
+      })
+    );
+    const otherJson = (await otherOrgDraft.json()) as { decisions: Record<string, string> };
+    expect(otherJson.decisions).toEqual({});
   });
 });

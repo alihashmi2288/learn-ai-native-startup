@@ -194,7 +194,7 @@ export function showDashboard(
 </body>
 </html>`;
 
-  const payloadBytes = Buffer.byteLength(html, "utf8");
+  const payloadBytes = new TextEncoder().encode(html).byteLength;
   if (payloadBytes > MAX_DASHBOARD_BYTES) {
     return {
       ok: false,

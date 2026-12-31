@@ -1,7 +1,7 @@
 Done when: `venture/product/docs/stores.md` maps all 10 stores and their tenant keys, `docs/deletion.md` states honest deletion limits and retention periods, `src/privacy/deletion.ts` implements per-company connectors/R2/cache and lineage-backed deletion with appended erasure records, and `test/cross-tenant/all-stores.test.ts` passes in CI with zero secrets or PII.
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people 0 · total ___
+Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 # Step 30 notes: Tenant Walls and Deletion
 

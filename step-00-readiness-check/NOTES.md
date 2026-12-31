@@ -1,7 +1,7 @@
 Done when: My fork is set up with safe agent permissions, all four founder checks are answered honestly, and I know whether I start at step 1 or step 7.
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people ___ · total ___
+Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 # Step 00 notes: Are You Ready? Readiness Check
 

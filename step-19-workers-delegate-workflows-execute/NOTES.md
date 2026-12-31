@@ -1,7 +1,7 @@
 Done when: `venture/product/` implements `ProposalLifecycle` with stable IDs, the append-only SSoR case file (`src/ssor/case-file.ts` with server-assigned `origin` and two timestamps), signed accept-once web events, Cron fan-out, transactional outbox, `WorkerCoordinatorDO` (budget/locks/stop switch), and passing offline handoff tests.
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people 0 · total ___
+Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 # Step 19 notes: Workers Delegate, Workflows Execute
 

@@ -1,7 +1,7 @@
 Done when: `venture/product/` is initialized with pinned `CLAUDE.md`/`AGENTS.md`, `cloudflare.config.ts`, `spec.md`, both worker comparison modules (`pi-worker.ts`, `sdk-worker.ts`), passing kill-mid-run tests (4/4), `venture/docs/foundation-memo.md` priced with Step 13 numbers, decision logged, my practice score and reflection recorded, and `step-16-done` tagged and pushed.
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people 0 · total ___
+Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 # Step 16 notes: Choose the Foundation
 

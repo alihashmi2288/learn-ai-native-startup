@@ -2,14 +2,25 @@ import { resolve } from "node:path";
 import { randomUUID } from "node:crypto";
 import { Client } from "pg";
 import { describe, expect, it } from "vitest";
+import { hashPassword, verifyPassword } from "../../src/auth/password.js";
 import { resolveDatabaseUrl, runMigrations } from "../../src/db/migrate.js";
+import {
+  NativeNeonProposalAdapter,
+  createNeonHttpExecutor,
+} from "../../src/dsor/adapters/native-neon.js";
+import { DsorDoor } from "../../src/dsor/door.js";
+import {
+  consumeNeonAuthCode,
+  insertNeonAuthCode,
+  queryNeonMemberByEmail,
+} from "../../src/index.js";
 
 const productDir = resolve(import.meta.dirname, "../..");
 const liveDbUrl = resolveDatabaseUrl(productDir);
 
-describe("Live Neon PostgreSQL 18 — Forced RLS & NOBYPASSRLS Proof", () => {
+describe("Live Neon PostgreSQL 18 — Forced RLS, NOBYPASSRLS, NativeNeonAdapter & Single-Use OAuth Proof", () => {
   it.skipIf(!liveDbUrl)(
-    "enforces NOBYPASSRLS on scopebrim_app, isolates Company A vs Company B, and blocks audit mutations",
+    "enforces NOBYPASSRLS on scopebrim_app across all 9 tables, runs live NativeNeonProposalAdapter DSoR round-trip, and blocks OAuth code replay",
     async () => {
       expect(liveDbUrl).toBeTruthy();
       await runMigrations(liveDbUrl!, productDir);
@@ -17,10 +28,10 @@ describe("Live Neon PostgreSQL 18 — Forced RLS & NOBYPASSRLS Proof", () => {
       const client = new Client({ connectionString: liveDbUrl! });
       await client.connect();
       const suffix = randomUUID().slice(0, 8);
-      const propId = `live-prop-${suffix}`;
-      const auditId = `live-aud-${suffix}`;
       const orgA = `org-live-alpha-${suffix}`;
       const orgB = `org-live-beta-${suffix}`;
+      const emailA = `owner-${suffix}@alpha.example`;
+      const codeHash = `hash-${suffix}`;
 
       try {
         // 1. Verify scopebrim_app role exists with rolbypassrls = false
@@ -29,58 +40,76 @@ describe("Live Neon PostgreSQL 18 — Forced RLS & NOBYPASSRLS Proof", () => {
         );
         expect(roleRes.rows).toEqual([{ rolname: "scopebrim_app", rolbypassrls: false }]);
 
-        // 2. Verify FORCE ROW LEVEL SECURITY on all 6 core tables (incl. org_members)
+        // 2. Verify FORCE ROW LEVEL SECURITY on all 9 core tables (incl. dsor_decisions, dsor_intents, oauth_auth_codes)
         const rlsRes = await client.query<{ relname: string; relrowsecurity: boolean; relforcerowsecurity: boolean }>(
           `SELECT relname, relrowsecurity, relforcerowsecurity
            FROM pg_class
-           WHERE relname IN ('proposals', 'dsor_audit', 'case_records', 'usage_events', 'passages', 'org_members')
+           WHERE relname IN (
+             'proposals', 'dsor_audit', 'dsor_decisions', 'dsor_intents',
+             'case_records', 'usage_events', 'passages', 'org_members', 'oauth_auth_codes'
+           )
            ORDER BY relname`
         );
-        expect(rlsRes.rows).toHaveLength(6);
+        expect(rlsRes.rows).toHaveLength(9);
         for (const row of rlsRes.rows) {
           expect(row.relrowsecurity).toBe(true);
           expect(row.relforcerowsecurity).toBe(true);
         }
 
-        // 3. Insert as Company A under scopebrim_app (NOBYPASSRLS)
-        await client.query("BEGIN");
-        await client.query("SET LOCAL ROLE scopebrim_app");
-        await client.query("SELECT set_config('app.company_id', $1, true)", [orgA]);
+        // 3. Live NativeNeonProposalAdapter + DsorDoor round-trip over Neon Serverless HTTP SQL!
+        const livePort = new NativeNeonProposalAdapter(createNeonHttpExecutor(liveDbUrl!));
+        const liveDoor = new DsorDoor(livePort, { allowDraftKsorInSandbox: true });
+        const ctxA = { companyId: orgA, userId: "user-a", role: "owner" as const, verifiedToken: true as const };
+        const ctxB = { companyId: orgB, userId: "user-b", role: "owner" as const, verifiedToken: true as const };
+
+        const created = await liveDoor.createProposalDraft(ctxA, {
+          clientRef: "client-live-neon",
+          title: "Live NativeNeonAdapter Proposal",
+          summary: "Real PostgreSQL 18 parameterized DSoR insert",
+          proposalDate: "2026-12-31",
+          total: { amountMinor: "330000", currency: "USD" },
+          exclusions: ["Hosting"],
+          ksorRulesCited: [{ id: "rule-02", version: "1.0.0", status: "draft" }],
+          idempotencyKey: `idem-live-${suffix}`,
+        });
+        expect(created.status).toBe("APPLIED");
+        expect(created.data?.proposalId).toBeTruthy();
+
+        // Company A sees its proposal, decisions, intents, & audit; Company B sees ZERO rows belonging to Company A!
+        expect((await liveDoor.listProposals(ctxA)).data?.length).toBe(1);
+        expect((await liveDoor.listProposals(ctxB)).data?.length).toBe(0);
+        const decA = await livePort.listDecisions(ctxA);
+        const decB = await livePort.listDecisions(ctxB);
+        expect(decA.length).toBeGreaterThanOrEqual(1);
+        expect(decB.every((d) => d.companyId === orgB)).toBe(true);
+        expect(decB.some((d) => d.decisionId === created.decisionId)).toBe(false);
+        expect((await livePort.listIntents(ctxA)).length).toBe(1);
+        expect((await livePort.listIntents(ctxB)).length).toBe(0);
+        const audB = await livePort.listAudit(ctxB);
+        expect(audB.every((a) => a.companyId === orgB)).toBe(true);
+        expect(audB.some((a) => a.eventId === created.auditEventId)).toBe(false);
+
+        // Append-only guard on live dsor_audit
+        await expect(livePort.attemptMutateAudit(ctxA, created.auditEventId)).rejects.toThrow(/permission denied|NEON_SQL_ERROR/i);
+
+        // 4. Live per-user password lookup + single-use OAuth 2.1 code consumption
+        const passHash = await hashPassword("LiveTestPass#2026!");
         await client.query(
-          `INSERT INTO proposals (proposal_id, company_id, client_ref, title, summary, currency, amount_minor, status, idempotency_key)
-           VALUES ($1, $2, 'client-synth', 'Live RLS Test Proposal', 'Synthetic brief', 'USD', 330000, 'draft', $3)`,
-          [propId, orgA, `idem-${suffix}`]
+          `INSERT INTO org_members (company_id, user_id, role, active, email, password_hash)
+           VALUES ($1, 'user-a', 'owner', true, $2, $3)`,
+          [orgA, emailA, passHash]
         );
-        await client.query(
-          `INSERT INTO dsor_audit (event_id, company_id, actor_id, operation, outcome, detail)
-           VALUES ($1, $2, 'user-a', 'create_draft', 'APPLIED', 'Live RLS proof')`,
-          [auditId, orgA]
-        );
-        const ownRead = await client.query("SELECT proposal_id FROM proposals WHERE proposal_id = $1", [propId]);
-        expect(ownRead.rows).toHaveLength(1);
-        await client.query("COMMIT");
+        const found = await queryNeonMemberByEmail(liveDbUrl!, emailA);
+        expect(found?.company_id).toBe(orgA);
+        expect(await verifyPassword("LiveTestPass#2026!", found?.password_hash)).toBe(true);
+        expect(await verifyPassword("WrongPass", found?.password_hash)).toBe(false);
 
-        // 4. Company B under scopebrim_app sees ZERO rows from Company A
-        await client.query("BEGIN");
-        await client.query("SET LOCAL ROLE scopebrim_app");
-        await client.query("SELECT set_config('app.company_id', $1, true)", [orgB]);
-        const crossRead = await client.query("SELECT proposal_id FROM proposals WHERE proposal_id = $1", [propId]);
-        expect(crossRead.rows).toHaveLength(0);
-        const crossAudit = await client.query("SELECT event_id FROM dsor_audit WHERE event_id = $1", [auditId]);
-        expect(crossAudit.rows).toHaveLength(0);
-        await client.query("COMMIT");
+        await insertNeonAuthCode(liveDbUrl!, orgA, "user-a", codeHash, new Date(Date.now() + 60_000).toISOString());
+        expect(await consumeNeonAuthCode(liveDbUrl!, orgB, codeHash)).toBe(false); // Wrong tenant blocked by RLS!
+        expect(await consumeNeonAuthCode(liveDbUrl!, orgA, codeHash)).toBe(true);  // First redemption succeeds
+        expect(await consumeNeonAuthCode(liveDbUrl!, orgA, codeHash)).toBe(false); // Replay rejected!
 
-        // 5. Append-only guard: scopebrim_app CANNOT update or delete dsor_audit
-        await client.query("BEGIN");
-        await client.query("SET LOCAL ROLE scopebrim_app");
-        await client.query("SELECT set_config('app.company_id', $1, true)", [orgA]);
-        await expect(
-          client.query("DELETE FROM dsor_audit WHERE event_id = $1", [auditId])
-        ).rejects.toThrow(/permission denied/i);
-        await client.query("ROLLBACK");
-
-        // 6. Live pgvector (1024-dim) forced-RLS proof: Company B has identical [1,0,...] vector,
-        //    Company A queries with [1,0,...] and receives ZERO rows from Company B!
+        // 5. Live pgvector (1024-dim) forced-RLS proof: Company A sees ZERO rows from Company B
         const vec = `[1,${Array(1023).fill(0).join(",")}]`;
         const passBId = `live-pass-b-${suffix}`;
         await client.query("BEGIN");
@@ -103,14 +132,17 @@ describe("Live Neon PostgreSQL 18 — Forced RLS & NOBYPASSRLS Proof", () => {
         expect(vecSearch.rows.filter((r) => r.passage_id === passBId)).toHaveLength(0);
         await client.query("COMMIT");
       } finally {
-        // Ensure any aborted transaction is rolled back before cleanup as migration owner
         await client.query("ROLLBACK").catch(() => {});
+        await client.query("DELETE FROM oauth_auth_codes WHERE company_id IN ($1, $2)", [orgA, orgB]);
+        await client.query("DELETE FROM org_members WHERE company_id IN ($1, $2)", [orgA, orgB]);
         await client.query("DELETE FROM passages WHERE company_id IN ($1, $2)", [orgA, orgB]);
-        await client.query("DELETE FROM proposals WHERE proposal_id = $1", [propId]);
-        await client.query("DELETE FROM dsor_audit WHERE event_id = $1", [auditId]);
+        await client.query("DELETE FROM proposals WHERE company_id IN ($1, $2)", [orgA, orgB]);
+        await client.query("DELETE FROM dsor_decisions WHERE company_id IN ($1, $2)", [orgA, orgB]);
+        await client.query("DELETE FROM dsor_intents WHERE company_id IN ($1, $2)", [orgA, orgB]);
+        await client.query("DELETE FROM dsor_audit WHERE company_id IN ($1, $2)", [orgA, orgB]);
         await client.end();
       }
     },
-    30_000
+    45_000
   );
 });

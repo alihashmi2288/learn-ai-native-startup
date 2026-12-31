@@ -22,9 +22,9 @@ Done when: ScopeBrim maps every founder bottleneck ranked by 1-week stall cost, 
 
 | Criterion | Grade | Evidence |
 | --- | --- | --- |
-| Bottleneck map & ranking | A | 9 ranked founder dependencies tied to `founder-audit.md`, `cadence.md`, and `bug-triage.md` |
-| Two internal workers & role contracts | A (offline) | Both registered in `WorkerControlPlane` with code-enforced contracts, SLA escalations, and `AdminAuditLog` |
-| Tenant isolation | A (offline) | `org-scopebrim-internal` blocked from customer briefs (`CROSS_TENANT_BLOCKED`), metadata-only contract view |
+| Bottleneck map & ranking | 9.2/10 (A) | 9 ranked founder dependencies tied to `founder-audit.md`, `cadence.md`, and `bug-triage.md` |
+| Two internal workers & role contracts | 8.8/10 (offline) | Both registered in `WorkerControlPlane` with code-enforced contracts, SLA escalations, and `AdminAuditLog` |
+| Tenant isolation | 8.8/10 (offline) | `org-scopebrim-internal` blocked from customer briefs (`CROSS_TENANT_BLOCKED`), metadata-only contract view |
 | Real 5-working-day week away | Incomplete (honest) | `[PENDING REAL 5-WORKING-DAY WEEK AWAY]` — no fabricated logs |
 
 ## What I would do differently
@@ -33,8 +33,8 @@ Done when: ScopeBrim maps every founder bottleneck ranked by 1-week stall cost, 
 
 ## Practice Questions
 
-- Practice: 10/10 (Domain 8 — 8.1 The Founder Bottleneck and Operations on Workers; Q10 order: `2` map what waits → `3` hand at least two operations to workers with contracts and escalation → `1` take the week away and log what stalls → `4` fix what stalled)
-- Missed: none
+Practice: 10 of 10 (Domain 8 — 8.1 The Founder Bottleneck and Operations on Workers; Q10 order: `2` map what waits → `3` hand at least two operations to workers with contracts and escalation → `1` take the week away and log what stalls → `4` fix what stalled)
+Missed: none
 
 ## Reflection
 

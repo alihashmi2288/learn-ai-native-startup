@@ -1,7 +1,7 @@
 Done when: `venture/product/` implements the single tenant module (`src/auth/tenant.ts` with Better Auth org roles `owner`, `reviewer`, `viewer` and fresh DB membership checks), WhatsApp Cloud API webhook (`src/channels/whatsapp.ts` with HMAC signature check, one-time phone linking, duplicate ignore, and signed-link-only approvals), and all cross-tenant tests pass with zero secrets or PII.
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people 0 · total ___
+Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 # Step 20 notes: The Customer Door
 

@@ -1,7 +1,7 @@
 Done when: `venture/product/docs/debt-audit.md` and `debt-plan.md` triage all 7 real findings, Sprint 1 (`D-01` unsafe cast fix + regression test, `D-06` GitHub Actions CI, `D-07` `CLAUDE.md` rule) is done and verified, `typecheck` and all 55 tests pass, and `work-checker` reports 0 exceptions.
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people 0 · total ___
+Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 # Step 28 notes: Pay Down the Debt
 

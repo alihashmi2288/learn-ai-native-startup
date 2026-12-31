@@ -1,7 +1,7 @@
 Done when: `venture/skills/` holds both `interview-debrief` (founder skill) and `scope-risk-triage` (expert skill with rules, 5 worked examples, and honest verification marks), each has a `TESTS.md` with 3 anonymized positive inputs, 1 negative look-alike, and a description-tuning record, both are copied into `.claude/skills/` and `.agents/skills/`, my practice score and reflection are recorded, and `step-04-done` is tagged and pushed.
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people 0 · total ___
+Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 # Step 04 notes: Agent Skills
 

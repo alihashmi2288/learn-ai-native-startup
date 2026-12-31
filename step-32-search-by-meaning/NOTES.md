@@ -28,9 +28,9 @@ Done when: ScopeBrim searches company policy documents and approved KSoR rules b
 
 | Criterion | Grade | Evidence |
 | --- | --- | --- |
-| Tenant isolation in search | A | Cross-tenant test verifies Company A abstains even when Company B's passage is closest |
-| Cite-or-abstain & hybrid search | A | `SUP-4471` exact match + paraphrased queries cite doc/line; 5 unanswerable Qs abstain |
-| Privacy & draft gating | A | Step 31 canary masked before embedding; filter failure blocks ingest; draft KSoR never indexed |
+| Tenant isolation in search | 9.2/10 (A) | Cross-tenant test verifies Company A abstains even when Company B's passage is closest |
+| Cite-or-abstain & hybrid search | 9.2/10 (A) | `SUP-4471` exact match + paraphrased queries cite doc/line; 5 unanswerable Qs abstain |
+| Privacy & draft gating | 9.2/10 (A) | Step 31 canary masked before embedding; filter failure blocks ingest; draft KSoR never indexed |
 | Live connector evidence | Incomplete (honest) | `claude.png` / `chatgpt.png` pending live staging deploy |
 
 ## What I would do differently
@@ -39,8 +39,8 @@ Done when: ScopeBrim searches company policy documents and approved KSoR rules b
 
 ## Practice Questions
 
-- Practice: 10/11 (Q8 check: 82/12/6 → 88/4/8 out of 100 = +6 right, −8 abstained, +2 wrong)
-- Missed: Q11 — Domain 4, Building Universal AI Applications (4.11 Search with pgvector, Skills over MCP and Distribution). Correct answer: **C** (ingest runs in the background through a retry-safe Workflow, not inside the model context).
+Practice: 10 of 11 (Q8 check: 82/12/6 → 88/4/8 out of 100 = +6 right, −8 abstained, +2 wrong)
+Missed: Q11 — Domain 4, Building Universal AI Applications (4.11 Search with pgvector, Skills over MCP and Distribution). Correct answer: **C** (ingest runs in the background through a retry-safe Workflow, not inside the model context).
 
 ## Reflection
 

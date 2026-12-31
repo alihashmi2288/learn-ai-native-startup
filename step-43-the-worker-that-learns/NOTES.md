@@ -18,9 +18,9 @@ Done when: ScopeBrim records privacy-masked experience per assignment, stores pr
 
 | Criterion | Grade | Evidence |
 | --- | --- | --- |
-| Learning rules & provenance | A | Locked before dreaming; provenance IDs, version, scope & `draft`-only KSoR path |
-| Tenant isolation & dream safety | A | Company filter before similarity; memory byte-for-byte unchanged after dream |
-| Evaluation gate independence | A | Held-out only, code checks first, `judgeModel !== proposerModel`, `>=80%` / `0` regressions |
+| Learning rules & provenance | 9.2/10 (A) | Locked before dreaming; provenance IDs, version, scope & `draft`-only KSoR path |
+| Tenant isolation & dream safety | 9.2/10 (A) | Company filter before similarity; memory byte-for-byte unchanged after dream |
+| Evaluation gate independence | 9.2/10 (A) | Held-out only, code checks first, `judgeModel !== proposerModel`, `>=80%` / `0` regressions |
 | Live dreaming & judge benchmark | Incomplete (honest) | `[PENDING]` live pilot experience & Promptfoo run |
 
 ## What I would do differently
@@ -29,8 +29,8 @@ Done when: ScopeBrim records privacy-masked experience per assignment, stores pr
 
 ## Practice Questions
 
-- Practice: 10/10 (Domain 4 — 4.7 Multi-Tenant Data on Neon and Better Auth, 4.13 Improving the Worker Safely; Q10 order: `2` experience records written → `1` dreaming proposes candidates → `3` eval gate tests on held-out cases → `4` passing candidate goes on to release)
-- Missed: none
+Practice: 10 of 10 (Domain 4 — 4.7 Multi-Tenant Data on Neon and Better Auth, 4.13 Improving the Worker Safely; Q10 order: `2` experience records written → `1` dreaming proposes candidates → `3` eval gate tests on held-out cases → `4` passing candidate goes on to release)
+Missed: none
 
 ## Reflection
 

@@ -1,7 +1,7 @@
 Done when: My `venture/` skeleton (`CLAUDE.md`, `AGENTS.md`, `decision-log.md`, `evidence/`, and Dr. Gilsdorf-graded `founder-bio.md`) is built, least-access permissions prevent AI commits/pushes, my practice questions score is recorded, and I commit and tag `step-01-done` myself.
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people 0 · total ___
+Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 # Step 01 notes: Your Founder Workspace
 

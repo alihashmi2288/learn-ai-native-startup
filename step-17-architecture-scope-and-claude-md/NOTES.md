@@ -1,7 +1,7 @@
 Done when: `venture/product/CLAUDE.md` (<120 lines), `docs/architecture.md` (4 layers + 6 book layers + KSoR/SSoR/DSoR), `spec.md` (≥8 failure cases), `docs/sessions/`, `venture/docs/scope.md` (with evidence rule + 1 refused feature logged), and `venture/docs/data-permission.md` are complete and checked with zero secrets or PII.
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people 0 · total ___
+Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 # Step 17 notes: Architecture, Scope and CLAUDE.md
 

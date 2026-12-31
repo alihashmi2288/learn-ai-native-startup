@@ -1,25 +1,49 @@
 import { describe, expect, it } from "vitest";
 import { FakeProposalAdapter } from "../../src/dsor/adapters/fake.js";
-import { NativeNeonProposalAdapter, type NeonSqlExecutor } from "../../src/dsor/adapters/native-neon.js";
+import {
+  NativeNeonProposalAdapter,
+  type DbProposalRow,
+  type NeonSqlExecutor,
+} from "../../src/dsor/adapters/native-neon.js";
 import { DsorDoor } from "../../src/dsor/door.js";
-import type {
-  AuditEvent,
-  DecisionRecord,
-  IntentRecord,
-  ProposalPort,
-  ProposalRecord,
-  TenantContext,
-} from "../../src/dsor/types.js";
+import type { Currency, ProposalPort, ProposalStatus, TenantContext } from "../../src/dsor/types.js";
 
 /**
- * Offline RLS-enforcing SQL simulator backing NativeNeonProposalAdapter so the
- * exact same contract test suite verifies both adapters with zero live DB spend.
+ * Offline RLS-enforcing PostgreSQL SQL simulator backing NativeNeonProposalAdapter
+ * using the EXACT same table names (`proposals`, `dsor_decisions`, `dsor_intents`,
+ * `dsor_audit`) and parameterized column bindings as live Neon PostgreSQL 18.
  */
 function createOfflineNeonRlsSimulator(): NeonSqlExecutor {
-  const proposals = new Map<string, ProposalRecord>();
-  const decisions: DecisionRecord[] = [];
-  const intents: IntentRecord[] = [];
-  const audits: AuditEvent[] = [];
+  const proposals = new Map<string, DbProposalRow>();
+  const decisions: Array<{
+    decision_id: string;
+    company_id: string;
+    actor_id: string;
+    operation: string;
+    allowed: boolean;
+    reason: string;
+    rules_checked: string;
+    occurred_at: string;
+  }> = [];
+  const intents: Array<{
+    intent_id: string;
+    company_id: string;
+    idempotency_key: string;
+    operation: string;
+    target_id: string | null;
+    created_at: string;
+  }> = [];
+  const audits: Array<{
+    event_id: string;
+    company_id: string;
+    actor_id: string;
+    operation: string;
+    outcome: string;
+    idempotency_key: string | null;
+    detail: string;
+    rules_cited: string;
+    occurred_at: string;
+  }> = [];
 
   return {
     async withTenantTx<T>(
@@ -28,84 +52,159 @@ function createOfflineNeonRlsSimulator(): NeonSqlExecutor {
     ): Promise<T> {
       const tx = {
         async query<R>(sql: string, params: readonly unknown[] = []): Promise<readonly R[]> {
-          if (sql.startsWith("SELECT * FROM proposals WHERE company_id = $1 ORDER BY")) {
-            return [...proposals.values()].filter((p) => p.companyId === companyId) as R[];
+          const norm = sql.replace(/\s+/g, " ").trim();
+          if (norm.includes("FROM proposals WHERE company_id = $1 ORDER BY")) {
+            return [...proposals.values()].filter((p) => p.company_id === companyId) as R[];
           }
-          if (sql.startsWith("SELECT * FROM proposals WHERE company_id = $1 AND proposal_id")) {
+          if (norm.includes("FROM proposals WHERE company_id = $1 AND proposal_id = $2")) {
             const p = proposals.get(String(params[1]));
-            return (p && p.companyId === companyId ? [p] : []) as R[];
+            return (p && p.company_id === companyId ? [p] : []) as R[];
           }
-          if (sql.startsWith("SELECT * FROM proposals WHERE company_id = $1 AND idempotency_key")) {
+          if (norm.includes("FROM proposals WHERE company_id = $1 AND idempotency_key = $2")) {
             const found = [...proposals.values()].find(
-              (p) => p.companyId === companyId && p.idempotencyKey === params[1]
+              (p) => p.company_id === companyId && p.idempotency_key === String(params[1])
             );
             return (found ? [found] : []) as R[];
           }
-          if (sql.startsWith("SELECT * FROM proposals WHERE company_id = $1 AND (attachment_hash")) {
+          if (norm.includes("FROM proposals WHERE company_id = $1 AND (($2::text IS NOT NULL AND attachment_hash")) {
             const [, hash, clientRef, date, amountMinor, currency] = params;
             const found = [...proposals.values()].find((p) => {
-              if (p.companyId !== companyId) return false;
-              if (hash && p.attachmentHash === hash) return true;
+              if (p.company_id !== companyId) return false;
+              if (hash && p.attachment_hash === String(hash)) return true;
               return (
-                p.clientRef.toLowerCase() === String(clientRef).toLowerCase() &&
-                p.proposalDate === date &&
-                p.total.amountMinor === amountMinor &&
-                p.total.currency === currency
+                p.client_ref.toLowerCase() === String(clientRef).toLowerCase() &&
+                p.proposal_date === String(date) &&
+                String(p.amount_minor) === String(amountMinor) &&
+                p.currency === String(currency)
               );
             });
             return (found ? [found] : []) as R[];
           }
-          if (sql.startsWith("INSERT INTO proposals")) {
-            const rec = params[0] as ProposalRecord;
-            if (rec.companyId !== companyId) throw new Error("RLS_VIOLATION");
-            proposals.set(rec.proposalId, Object.freeze({ ...rec }));
+          if (norm.startsWith("INSERT INTO proposals (")) {
+            const [
+              proposal_id,
+              row_company_id,
+              client_ref,
+              title,
+              summary,
+              attachment_hash,
+              proposal_date,
+              currency,
+              amount_minor,
+              status,
+              exclusions,
+              ksor_rules_cited,
+              idempotency_key,
+              version,
+              created_at,
+              possible_duplicate_of,
+            ] = params;
+            if (String(row_company_id) !== companyId) throw new Error("RLS_VIOLATION");
+            const row: DbProposalRow = Object.freeze({
+              proposal_id: String(proposal_id),
+              company_id: String(row_company_id),
+              client_ref: String(client_ref),
+              title: String(title),
+              summary: String(summary),
+              attachment_hash: attachment_hash ? String(attachment_hash) : null,
+              proposal_date: String(proposal_date),
+              currency: currency as Currency,
+              amount_minor: String(amount_minor),
+              status: status as ProposalStatus,
+              exclusions: String(exclusions),
+              ksor_rules_cited: String(ksor_rules_cited),
+              idempotency_key: String(idempotency_key),
+              version: Number(version),
+              created_at: String(created_at),
+              approved_by: null,
+              decision_reason: null,
+              possible_duplicate_of: possible_duplicate_of ? String(possible_duplicate_of) : null,
+            });
+            proposals.set(row.proposal_id, row);
             return [] as R[];
           }
-          if (sql.startsWith("UPDATE proposals SET status")) {
+          if (norm.startsWith("UPDATE proposals SET status = $1")) {
             const [status, actorId, reason, , proposalId] = params;
             const existing = proposals.get(String(proposalId));
-            if (!existing || existing.companyId !== companyId) return [] as R[];
-            const updated: ProposalRecord = Object.freeze({
+            if (!existing || existing.company_id !== companyId) return [] as R[];
+            const updated: DbProposalRow = Object.freeze({
               ...existing,
-              status: status as ProposalRecord["status"],
-              version: existing.version + 1,
-              approvedBy: status === "approved" ? String(actorId) : existing.approvedBy,
-              decisionReason: reason ? String(reason) : existing.decisionReason,
+              status: status as ProposalStatus,
+              version: Number(existing.version ?? 1) + 1,
+              approved_by: status === "approved" ? String(actorId) : (existing.approved_by ?? null),
+              decision_reason: reason ? String(reason) : (existing.decision_reason ?? null),
             });
-            proposals.set(updated.proposalId, updated);
+            proposals.set(updated.proposal_id, updated);
             return [updated] as R[];
           }
-          if (sql.startsWith("INSERT INTO dsor_decisions")) {
-            const rec = params[0] as DecisionRecord;
-            if (rec.companyId !== companyId) throw new Error("RLS_VIOLATION");
-            decisions.push(Object.freeze({ ...rec }));
+          if (norm.startsWith("INSERT INTO dsor_decisions (")) {
+            const [decision_id, row_company_id, actor_id, operation, allowed, reason, rules_checked, occurred_at] =
+              params;
+            if (String(row_company_id) !== companyId) throw new Error("RLS_VIOLATION");
+            decisions.push({
+              decision_id: String(decision_id),
+              company_id: String(row_company_id),
+              actor_id: String(actor_id),
+              operation: String(operation),
+              allowed: Boolean(allowed),
+              reason: String(reason),
+              rules_checked: String(rules_checked),
+              occurred_at: String(occurred_at),
+            });
             return [] as R[];
           }
-          if (sql.startsWith("INSERT INTO dsor_intents")) {
-            const rec = params[0] as IntentRecord;
-            if (rec.companyId !== companyId) throw new Error("RLS_VIOLATION");
-            intents.push(Object.freeze({ ...rec }));
+          if (norm.startsWith("INSERT INTO dsor_intents (")) {
+            const [intent_id, row_company_id, idempotency_key, operation, target_id, created_at] = params;
+            if (String(row_company_id) !== companyId) throw new Error("RLS_VIOLATION");
+            intents.push({
+              intent_id: String(intent_id),
+              company_id: String(row_company_id),
+              idempotency_key: String(idempotency_key),
+              operation: String(operation),
+              target_id: target_id ? String(target_id) : null,
+              created_at: String(created_at),
+            });
             return [] as R[];
           }
-          if (sql.startsWith("INSERT INTO dsor_audit_events")) {
-            const ev = params[0] as AuditEvent;
-            if (ev.companyId !== companyId) throw new Error("RLS_VIOLATION");
-            audits.push(Object.freeze({ ...ev }));
+          if (norm.startsWith("INSERT INTO dsor_audit (")) {
+            const [
+              event_id,
+              row_company_id,
+              actor_id,
+              operation,
+              outcome,
+              idempotency_key,
+              detail,
+              rules_cited,
+              occurred_at,
+            ] = params;
+            if (String(row_company_id) !== companyId) throw new Error("RLS_VIOLATION");
+            audits.push({
+              event_id: String(event_id),
+              company_id: String(row_company_id),
+              actor_id: String(actor_id),
+              operation: String(operation),
+              outcome: String(outcome),
+              idempotency_key: idempotency_key ? String(idempotency_key) : null,
+              detail: String(detail),
+              rules_cited: String(rules_cited),
+              occurred_at: String(occurred_at),
+            });
             return [] as R[];
           }
-          if (sql.startsWith("SELECT * FROM dsor_audit_events")) {
-            return audits.filter((e) => e.companyId === companyId) as R[];
+          if (norm.includes("FROM dsor_audit WHERE company_id = $1")) {
+            return audits.filter((e) => e.company_id === companyId) as R[];
           }
-          if (sql.startsWith("SELECT * FROM dsor_decisions")) {
-            return decisions.filter((d) => d.companyId === companyId) as R[];
+          if (norm.includes("FROM dsor_decisions WHERE company_id = $1")) {
+            return decisions.filter((d) => d.company_id === companyId) as R[];
           }
-          if (sql.startsWith("SELECT * FROM dsor_intents")) {
-            return intents.filter((i) => i.companyId === companyId) as R[];
+          if (norm.includes("FROM dsor_intents WHERE company_id = $1")) {
+            return intents.filter((i) => i.company_id === companyId) as R[];
           }
-          if (sql.startsWith("DELETE FROM dsor_audit_events")) {
-            throw new Error("permission denied for table dsor_audit_events (REVOKE UPDATE, DELETE)");
+          if (norm.startsWith("DELETE FROM dsor_audit")) {
+            throw new Error("permission denied for table dsor_audit (REVOKE UPDATE, DELETE)");
           }
-          throw new Error(`UNSUPPORTED_SQL: ${sql}`);
+          throw new Error(`UNSUPPORTED_SQL: ${norm}`);
         },
       };
       return fn(tx);

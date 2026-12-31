@@ -54,8 +54,10 @@ export function formatMinorMoney(amountMinor: string, currency: Currency): strin
   return `${neg ? "-" : ""}${whole}.${frac} ${currency}`;
 }
 
+const utf8Encoder = new TextEncoder();
+
 export function enforcePayloadBudget(payload: ReviewScreenPayload): void {
-  const bytes = Buffer.byteLength(JSON.stringify(payload), "utf8");
+  const bytes = utf8Encoder.encode(JSON.stringify(payload)).byteLength;
   if (bytes > MAX_SCREEN_PAYLOAD_BYTES) {
     throw new Error(
       `PAYLOAD_BUDGET_EXCEEDED: screen payload is ${bytes} bytes (max ${MAX_SCREEN_PAYLOAD_BYTES}). Send summary items only and fetch details on demand.`

@@ -21,9 +21,9 @@ Done when: ScopeBrim computes monthly Contribution I and II per anonymized custo
 
 | Criterion | Grade | Evidence |
 | --- | --- | --- |
-| Tested Contribution I/II & bill reconciliation | A | `contribution.ts` + privacy Container line + `>5%` flag verified in unit tests |
-| Sensitivity & price floors | A | Proves review minutes dominate (`99%`); `$4.00` self-serve vs. `$4.04`/`$6.73` QA floors |
-| Honest pre-launch actuals | A | `0` fake bills, `0` fake customers, `INSUFFICIENT_DATA` disclosed plainly |
+| Tested Contribution I/II & bill reconciliation | 9.2/10 (A) | `contribution.ts` + privacy Container line + `>5%` flag verified in unit tests |
+| Sensitivity & price floors | 9.2/10 (A) | Proves review minutes dominate (`99%`); `$4.00` self-serve vs. `$4.04`/`$6.73` QA floors |
+| Honest pre-launch actuals | 9.2/10 (A) | `0` fake bills, `0` fake customers, `INSUFFICIENT_DATA` disclosed plainly |
 | Live bill reconciliation | Incomplete (honest) | `[PENDING FIRST PAID PILOT MONTH]` |
 
 ## What I would do differently
@@ -32,8 +32,8 @@ Done when: ScopeBrim computes monthly Contribution I and II per anonymized custo
 
 ## Practice Questions
 
-- Practice: 9/10 (Math checks: Q1 C1 = `$480` / C2 = `$400`; Q2 floor = `$4 / 0.40 = $10`; Q3 CAC = `$1,500`, payback = `3 months`)
-- Missed: Q10 (answered B, correct **A**: `2` build statement → `3` reconcile with bills → `4` run sensitivity → `1` set price floor) — **Domain 7, Unit Economics, Pricing and Growth (`7.2 Unit Economics`)**.
+Practice: 9 of 10 (Math checks: Q1 C1 = `$480` / C2 = `$400`; Q2 floor = `$4 / 0.40 = $10`; Q3 CAC = `$1,500`, payback = `3 months`)
+Missed: Q10 (answered B, correct **A**: `2` build statement → `3` reconcile with bills → `4` run sensitivity → `1` set price floor) — **Domain 7, Unit Economics, Pricing and Growth (`7.2 Unit Economics`)**.
 
 ## Reflection
 

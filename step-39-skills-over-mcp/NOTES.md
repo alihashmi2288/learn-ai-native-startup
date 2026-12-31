@@ -19,8 +19,8 @@ Done when: ScopeBrim serves a shared KSoR-versioned skill (`scope-risk-triage`) 
 
 | Criterion | Grade | Evidence |
 | --- | --- | --- |
-| Cross-company isolation & private caching | A | Company B never lists or reads A's skill; caller-specific responses always `private, no-store` |
-| Draft gate, audit log & connection allowlist | A | Drafts blocked; approvals recorded in `AdminAuditLog`; disallowed roles refused per call |
+| Cross-company isolation & private caching | 9.2/10 (A) | Company B never lists or reads A's skill; caller-specific responses always `private, no-store` |
+| Draft gate, audit log & connection allowlist | 9.2/10 (A) | Drafts blocked; approvals recorded in `AdminAuditLog`; disallowed roles refused per call |
 | Live client test & `skills.png` | Incomplete (honest) | Extension rollout pending live staging check; Step 40 plugin fallback noted |
 
 ## What I would do differently
@@ -29,11 +29,11 @@ Done when: ScopeBrim serves a shared KSoR-versioned skill (`scope-risk-triage`) 
 
 ## Practice Questions
 
-- Practice: 10/10 (Domain 4, Building Universal AI Applications — 4.11 Search with pgvector, Skills over MCP and Distribution; Q10 order: `2` expert writes/approves rules → `4` package rules as a skill → `1` a person approves the version → `3` serve only to that company, cached privately)
-- Missed: none
+Practice: 10 of 10 (Domain 4, Building Universal AI Applications — 4.11 Search with pgvector, Skills over MCP and Distribution; Q10 order: `2` expert writes/approves rules → `4` package rules as a skill → `1` a person approves the version → `3` serve only to that company, cached privately)
+Missed: none
 
 ## Reflection
 
 - What I learned: Skills over MCP let a customer's own AI app follow our firm's method through the connector instead of hiding everything in server logic. Per-company skills must be served only to that company and cached privately, every new shared or per-company version requires human approval before serving, customer admins control which employees can connect, skills trace back to approved KSoR document versions, and removing someone from the Better Auth organization ends skill access immediately because access is re-checked on every call.
-- What was hard, and how I got past it: Keeping skill serving honest while all 20 ScopeBrim KSoR rules are still `status: draft` and no live host supports a verified pass yet—I built `SkillsOverMcpRegistry` to block drafts, log approvals to `AdminAuditLog`, enforce company isolation and `CONNECTION_NOT_ALLOWED`, and keep deterministic quoting/DSoR/billing server-only (`93/93` passed across `21` files), while leaving live client testing and `skills.png` honestly marked `[PENDING]`.
+- What was hard, and how I got past it: Keeping skill serving honest while all 23 ScopeBrim KSoR rules are still `status: draft` and no live host supports a verified pass yet—I built `SkillsOverMcpRegistry` to block drafts, log approvals to `AdminAuditLog`, enforce company isolation and `CONNECTION_NOT_ALLOWED`, and keep deterministic quoting/DSoR/billing server-only, while leaving live client testing and `skills.png` honestly marked `[PENDING]`.
 - What I will learn next on my own: Getting real expert approval on the initial ScopeBrim KSoR rules so `scope-risk-triage` can graduate from `draft` to served, exercising Skills over MCP live in Claude/ChatGPT on staging (capturing `skills.png`), and updating the fallback path in Step 40 once plugin packaging is ready.

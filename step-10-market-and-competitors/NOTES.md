@@ -1,7 +1,7 @@
 Done when: `venture/docs/market.md` maps competitors in 4 tiers with strongest cases and public API/marketplace notes, summarizes anonymized review complaints, builds a conservative bottom-up TAM/SAM/SOM (`$36K ARR` headline SOM), names budget holder/influencers/blockers and 3 trends, works back the road-to-scale math honestly with an expansion path and verdict, decisions are logged, my practice score and reflection are recorded, and `step-10-done` is tagged and pushed.
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people 0 · total ___
+Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 # Step 10 notes: Market and Competitors
 

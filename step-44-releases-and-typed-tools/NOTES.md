@@ -19,8 +19,8 @@ Done when: ScopeBrim freezes approved lessons into immutable releases gated by S
 
 | Criterion | Grade | Evidence |
 | --- | --- | --- |
-| Immutable releases, canary & rollback | A | `Object.freeze`, Step 31 canary block, ~10% per-company routing, auto/manual rollback |
-| Zero-model typed tool & learning budget | A | `modelCalls: 0`, exact minor units & UTC dates, `$2.00/mo` cap + 3-empty-dream stop |
+| Immutable releases, canary & rollback | 9.2/10 (A) | `Object.freeze`, Step 31 canary block, ~10% per-company routing, auto/manual rollback |
+| Zero-model typed tool & learning budget | 9.2/10 (A) | `modelCalls: 0`, exact minor units & UTC dates, `$2.00/mo` cap + 3-empty-dream stop |
 | Live before/after learning report | Incomplete (honest) | `[PENDING FIRST FULL PILOT QUARTER]` |
 
 ## What I would do differently
@@ -29,8 +29,8 @@ Done when: ScopeBrim freezes approved lessons into immutable releases gated by S
 
 ## Practice Questions
 
-- Practice: 10/10 (Domain 4 — 4.13 Improving the Worker Safely; Q10 order: `4` pass the evaluation gate → `2` freeze an immutable release → `1` canary on a share of assignments → `3` full rollout, or rollback)
-- Missed: none
+Practice: 10 of 10 (Domain 4 — 4.13 Improving the Worker Safely; Q10 order: `4` pass the evaluation gate → `2` freeze an immutable release → `1` canary on a share of assignments → `3` full rollout, or rollback)
+Missed: none
 
 ## Reflection
 

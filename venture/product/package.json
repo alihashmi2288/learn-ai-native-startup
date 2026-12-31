@@ -1,12 +1,14 @@
 {
   "name": "scopebrim-product",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "dev": "npx cf dev"
+    "dev": "npx cf dev",
+    "deploy": "npx cf deploy",
+    "migrate": "node src/db/migrate.ts"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
@@ -15,8 +17,9 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.3",
-    "@neondatabase/serverless": "^1.2.2",
+    "@modelcontextprotocol/ext-apps": "^2.2.0",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "agents": "^0.39.0",
     "better-auth": "^1.7.32",
     "pg": "^8.23.1",
     "zod": "^4.6.7"

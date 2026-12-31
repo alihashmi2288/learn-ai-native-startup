@@ -1,7 +1,7 @@
 Done when: `venture/docs/discovery/` holds `target-profile.md`, audited `interview-guide.md` (with audit table of rejected biased questions), `outreach.md` (max-2 follow-up cadence), and `consent.md`; `venture/evidence/discovery-tracker.csv` exists with zero PII columns and zero fake rows; decision is logged; my practice score and reflection are recorded; and `step-11-done` is tagged and pushed.
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people 0 · total ___
+Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 # Step 11 notes: Plan Customer Discovery
 

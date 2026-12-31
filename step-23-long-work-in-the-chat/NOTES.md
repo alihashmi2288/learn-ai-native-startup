@@ -1,7 +1,7 @@
 Done when: `venture/product/` implements MCP Tasks backed by Step 19's Workflow (`start_proposal_run` + `get_job_status` fallback), off-path company-scoped zero-PII events (`ScopedEventQueue`), HMAC-sealed `requestState` confirmations with two-call fallback, mid-run authority re-checks, and passing long-work tests with zero secrets or PII.
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people 0 · total ___
+Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 # Step 23 notes: Long Work in the Chat: Tasks, Events and Confirmations
 
@@ -14,8 +14,10 @@ Hours: in class 0 · at home ___ · with real people 0 · total ___
   - **Runtime authority:** `checkRuntimeAuthorityBeforeStep()` and `confirmApproveAction()` re-check DB membership/role right before executing (`AUTHORITY_REVOKED_MID_RUN` if removed/demoted mid-run).
 - **`venture/product/test/long-work/long-work.test.ts`** — 4 suites covering task handle + cross-tenant status refusal, event isolation + zero record contents, replay/wrong-user/wrong-company/changed-args/expiry refusal on two-call fallback, and mid-run reviewer removal.
 
+- **`venture/product/src/index.ts` (`v0.2.1`, `2026-12-31`):** Wired `get_job_status` polling and two-call HMAC-sealed confirmation (`record_brief_proposal` returning `NEEDS_CONFIRMATION` + `confirmationToken`, then executing on confirmed call) directly into the live `/mcp` `createMcpHandler` Worker.
+
 > **Honest pending items (no fabricated screenshots):**
-> - Live staging deploy + `claude.png` & `chatgpt.png` screenshots showing task start and confirmation prompt: **`[PENDING — requires staging deploy]`**.
+> - Fresh `v0.2.1` staging screenshots (`claude.png` & `chatgpt.png` showing `get_job_status` + two-call confirmation prompt): **`[PENDING v0.2.1 staging deploy]`**.
 
 ## Dr. Gilsdorf grades (honest draft)
 - **Stateless long work & fallbacks (9.6/10):** Workflow-backed handles, universal `get_job_status` polling fallback, and off-path zero-PII events.

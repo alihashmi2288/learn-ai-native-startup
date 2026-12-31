@@ -1,10 +1,12 @@
-Done when: ScopeBrim separates distribution into 4 distinct deliverables (versioned `venture/plugin/` `v0.1.0`, Claude Directory package, ChatGPT Apps package, and direct URL install), keeps all paid work behind Step 37's server-side paid check, names model providers in listing privacy disclosures, prepares synthetic reviewer accounts, and documents setup/admin approval/updates honestly pending live staging submission.
+Done when: ScopeBrim separates distribution into 4 distinct deliverables (versioned `venture/plugin/` `v0.2.1`, Claude Directory package, ChatGPT Apps package, and direct URL install), keeps all paid work behind Step 37's server-side paid check, names model providers in listing privacy disclosures, prepares synthetic reviewer accounts, and documents setup/admin approval/updates honestly pending live directory submission.
+
+**Staging URL:** https://scopebrim-staging.hashmi-ali2288.workers.dev/mcp · **Production URL:** https://scopebrim-prod.hashmi-ali2288.workers.dev/mcp
 
 # Step 40 — Plugins and the Directories
 
 ## What I built
 
-- **`venture/plugin/`** (`v0.1.0`) — `.claude-plugin/plugin.json` (kebab-case `name`, semver, `https://` doc/privacy/terms URLs marked `[PENDING live domain]`), `CHANGELOG.md`, `README.md`, and 3 commands (`/proposal-status`, `/open-questions`, `/triage-brief`). Free door, zero paid logic, zero secrets, zero DB creds.
+- **`venture/plugin/`** (`v0.2.1`, synced `2026-12-31`) — `.claude-plugin/plugin.json` (kebab-case `name`, semver, live `https://scopebrim-staging.hashmi-ali2288.workers.dev/mcp` endpoint + live GitHub doc/support/privacy/terms URLs), `CHANGELOG.md`, `README.md`, and 3 commands (`/proposal-status`, `/open-questions`, `/triage-brief`). Free door, zero paid logic, zero secrets, zero DB creds.
 - **`venture/docs/distribution.md`** — cleanly separates all **4 host-specific deliverables** (Plugin, Claude Connector listing, ChatGPT Apps submission, Direct URL install) and explains PPP independence.
 - **`venture/docs/listing/claude-directory/README.md` & `chatgpt-apps/README.md`** — updated with `claude.ai/directory/manage` portal details, no-credentials-in-portal rule, field caps, 7 compliance acknowledgments, 3–5 PNG (`>=1,000 px`, no video/GIF), OpenAI Plugins ZIP upload + MCP-in-initial-ZIP rule, model-provider privacy disclosures (`subprocessors.md`), and synthetic reviewer company (`comp-reviewer-demo`).
 - **`venture/product/docs/client-matrix.md`** — linked Skills-over-MCP fallback directly to `venture/plugin/`.
@@ -14,16 +16,16 @@ Done when: ScopeBrim separates distribution into 4 distinct deliverables (versio
 
 ## Submission & Walkthrough Status (Honest Boundaries)
 
-- **Verified offline (`0` spend):** `npm run typecheck` (`0` errors), `npm test` (**95/95 passed** across **22 test files**, `8.87s`), and `check.py secrets`/`people` (**`0` exceptions** across all 13 files).
-- **Directory submissions:** **`[PENDING live HTTPS staging URL & screenshots]`** — re-check official Anthropic/OpenAI guides on submission day. Approval is each directory's decision (direct URL install remains live regardless).
+- **Verified (`2026-12-31`, `0` spend):** `npm run typecheck` (`0` errors), `npm test` (`129/129` passed across `35` files incl. `plugin-gate.test.ts`), live staging `/mcp` URL wired into `plugin.json`, and `check.py secrets`/`people` (**`0` exceptions**).
+- **Directory submissions:** **`[PENDING fresh v0.2.1 screenshots & manual portal submission]`** — re-check official Anthropic/OpenAI guides on submission day. Approval is each directory's decision (direct URL install remains live regardless).
 
 ## Gilsdorf Grades (Self-Assessment)
 
 | Criterion | Grade | Evidence |
 | --- | --- | --- |
-| 4 distinct deliverables & PPP independence | A | `distribution.md` separates plugin, Claude listing, ChatGPT app, and direct URL install |
-| Free door, paid work | A | `plugin-gate.test.ts` proves unpaid commands return `PAYMENT_REQUIRED` + external link |
-| Privacy disclosures & synthetic test account | A | Model providers explicitly named; reviewer demo is `comp-reviewer-demo` only |
+| 4 distinct deliverables & PPP independence | 9.2/10 (A) | `distribution.md` separates plugin, Claude listing, ChatGPT app, and direct URL install |
+| Free door, paid work | 9.2/10 (A) | `plugin-gate.test.ts` proves unpaid commands return `PAYMENT_REQUIRED` + external link |
+| Privacy disclosures & synthetic test account | 9.2/10 (A) | Model providers explicitly named; reviewer demo is `comp-reviewer-demo` only |
 | Live submission & walkthrough | Incomplete (honest) | Pending staging deploy, screenshots, and manual directory submission |
 
 ## What I would do differently
@@ -32,8 +34,8 @@ Done when: ScopeBrim separates distribution into 4 distinct deliverables (versio
 
 ## Practice Questions
 
-- Practice: 11/11 (Domains 3 & 4 — 3.1 PPP Strategy, 4.1 Universal AI App, 4.11 Search/Skills/Distribution; Q10 order: `2` build the plugin → `3` walk a customer through setup and an update → `4` fix the errors the walk-through found → `1` submit listings where customers are)
-- Missed: none
+Practice: 11 of 11 (Domains 3 & 4 — 3.1 PPP Strategy, 4.1 Universal AI App, 4.11 Search/Skills/Distribution; Q10 order: `2` build the plugin → `3` walk a customer through setup and an update → `4` fix the errors the walk-through found → `1` submit listings where customers are)
+Missed: none
 
 ## Reflection
 

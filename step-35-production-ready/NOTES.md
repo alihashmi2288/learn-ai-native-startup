@@ -11,24 +11,24 @@ Done when: ScopeBrim runs a 10× pilot-volume load test with zero cross-tenant l
 - **`venture/product/src/observability/tracing.ts`** — OpenTelemetry-compatible `CorrelationTracer` linking hops (`worker`, `durable_object`, `workflow`, `mcp_server`, `ai_gateway`) by `correlationId` with strict attribute allowlist stripping raw brief text (`rawBrief` canary test).
 - **`venture/product/test/load/load-10x.test.ts` & `docs/load-report.md`** — executable 10× pilot burst (`20` synthetic companies × `10` jobs = **`200` concurrent jobs**) verifying `0` cross-tenant leaks, exact money math, and `0` PII in emitted spans (`$0.00` offline run).
 - **`venture/product/docs/service-levels.md`** — 3 customer-facing SLOs (`SLO-1`–`SLO-3`) + symptom-only alerts (suppressing noisy internal/CPU alerts).
-- **`venture/product/docs/restore-drill.md`** — exact Neon PITR branch restore procedure & verification SQL (status honestly `[PENDING LIVE NEON PRODUCTION BRANCH]`).
+- **`venture/product/docs/restore-drill.md`** — Neon PITR branch restore procedure & live verification SQL (**PASSED `2026-12-31`**: `3h42m` rollback branch created on Neon PG18, verified, and deleted; `6-hour` free-tier window noted for pre-customer upgrade).
 - **`venture/product/docs/runbook.md` & `docs/incident-drill.md`** — 5-incident runbook (incl. `WorkerCoordinatorDO` stop switch, no raw passwords stored) + partner drill worksheet (`[PENDING PARTNER DRILL ON LIVE STAGING]`).
 - **`venture/docs/security/status-page.md`** — linked from `security-page.md` (`[PENDING hosted URL]`).
 - **`venture/docs/decision-log.md`** — recorded Step 35 decision (`Who decided: Me`).
 
 ## Offline vs. Live Status (Honest Boundaries)
 
-- **Verified offline (`0` spend):** `npm run typecheck` (`0` errors), `npm test` (**80/80 passed** across **17 test files**, `4.52s`), 10× load test **200 concurrent jobs in `203ms`** (`0` cross-tenant leaks, `0` PII in OTel spans), and `check.py secrets`/`people` (**`0` exceptions** across all 11 files).
-- **Pending live/human items:** Live staging 10× burst with Neon `-pooler`/Hyperdrive, Neon PITR restore execution, partner incident drill, hosted status-page URL, independent second-AI review, Defence 5 video.
+- **Verified (`2026-12-31`, `$0` spend):** `npm run typecheck` (`0` errors), `npm test` (`129/129` passed across `35` files incl. 200-job offline burst in `203ms` with `0` cross-tenant leaks and `0` PII in OTel spans), **live Neon PG18 200-tx load run** (`test/load/neon-live-load.ts`, `p95` `28s` flagging `-pooler`/Hyperdrive as pre-customer bottleneck), **live Neon PITR restore drill PASSED** (`docs/restore-drill.md`), **independent ChatGPT second-AI audit** (`venture/docs/second-ai-review.md` §4), **live Defence 5 video** (`https://youtu.be/zflk8h-iTZA`), and `check.py secrets`/`people` (`0` exceptions).
+- **Pending live/human items:** Neon `-pooler`/Hyperdrive upgrade to cut `28s` live p95, partner incident drill (`incident-drill.md`), and hosted status-page URL (`status-page.md`).
 
 ## Gilsdorf Grades (Self-Assessment)
 
 | Criterion | Grade | Evidence |
 | --- | --- | --- |
-| 10× load test & tenant safety | A (offline) | 200 concurrent burst jobs, 0 cross-tenant leaks, Neon pooling flagged as expected live bottleneck |
-| OTel correlation tracing & zero-PII logs | A | Allowlist strips `rawBrief` canary; spans linked across hops by `correlationId` |
-| Service levels, runbook & status page | A | Symptom-only alerts; 5-incident runbook w/ stop switch & no stored secrets |
-| Live drills & Defence 5 video | Incomplete (honest) | Pending live staging Neon branch, partner drill, second-AI review, and video recording |
+| 10× load test & tenant safety | 8.8/10 (offline) | 200 concurrent burst jobs, 0 cross-tenant leaks, Neon pooling flagged as expected live bottleneck |
+| OTel correlation tracing & zero-PII logs | 9.2/10 (A) | Allowlist strips `rawBrief` canary; spans linked across hops by `correlationId` |
+| Service levels, runbook & status page | 9.2/10 (A) | Symptom-only alerts; 5-incident runbook w/ stop switch & no stored secrets |
+| Live drills & Defence 5 video | 8.5/10 (partial live) | Live Neon PITR restore, live 200-tx Neon load, ChatGPT 2nd-AI audit, and Defence 5 video complete; partner drill, hosted status URL, and `-pooler` tuning `[PENDING]` |
 
 ## What I would do differently
 
@@ -36,11 +36,11 @@ Done when: ScopeBrim runs a 10× pilot-volume load test with zero cross-tenant l
 
 ## Practice Questions
 
-- Practice: 10/10 (Domain 4, Building Universal AI Applications — 4.14 Production Readiness and Release Gates; Q10 order: 4 load-test 10× → 2 set service levels → 1 alert on symptoms → 3 run incident drill with the runbook)
-- Missed: none
+Practice: 10 of 10 (Domain 4, Building Universal AI Applications — 4.14 Production Readiness and Release Gates; Q10 order: 4 load-test 10× → 2 set service levels → 1 alert on symptoms → 3 run incident drill with the runbook)
+Missed: none
 
 ## Reflection
 
 - What I learned: Production readiness starts by finding what breaks first at 10× pilot volume, defining customer-facing service levels, and alerting on symptoms customers actually feel (like late jobs) instead of noisy internal logs. Correlation IDs tie traces across Workers, Durable Objects, Workflows, and AI Gateway, while tested restore drills on a database branch, a status page, and a drill-tested runbook referencing where access lives (not storing raw passwords) let someone else run an incident cleanly.
-- What was hard, and how I got past it: Separating honest offline readiness from real production proof before live cloud traffic exists—I built `CorrelationTracer` with an allowlist stripping customer text, ran a 200-job synthetic load test (`203ms` in-memory, `0` cross-tenant leaks, flagging Neon `-pooler`/Hyperdrive as the likely first live bottleneck), wrote 3 SLOs, the 5-incident runbook, restore procedure, and status page, and left the live Neon PITR restore, partner incident drill, hosted status URL, Defence 5 video, and second-AI review clearly marked `[PENDING]`.
+- What was hard, and how I got past it: Separating honest offline readiness from live production proof—I built `CorrelationTracer` with an allowlist stripping customer text, ran the 200-job offline load test (`203ms`, `0` cross-tenant leaks) and then ran a live 200-tx Neon PG18 load test (exposing a `28s` p95 bottleneck that requires `-pooler`/Hyperdrive) plus a live Neon PITR restore drill (`3h42m` rollback), recorded Defence 5 (`https://youtu.be/zflk8h-iTZA`), logged the independent ChatGPT audit (`second-ai-review.md` §4), and kept the partner incident drill and hosted status URL honestly `[PENDING]`.
 - What I will learn next on my own: Running the 10× load test against live staging Cloudflare Workers + Neon Postgres (with `-pooler` / Hyperdrive) to find the real first bottleneck, executing a real Neon PITR branch restore drill, and running the incident runbook with a partner so I can fix every missing step before re-drilling.

@@ -1,7 +1,7 @@
 Done when: `venture/docs/problem.md` shows v1–v4 sharpening into a falsifiable statement, names 3 ranked riskiest assumptions each with a last-time interview question and pre-committed kill criterion, records the devil's-advocate round and what changed, decisions are logged in `venture/docs/decision-log.md`, my practice score and reflection are recorded, and `step-09-done` is tagged and pushed.
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people 0 · total ___
+Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 # Step 09 notes: A Problem You Can Test
 

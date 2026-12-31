@@ -20,9 +20,9 @@ Done when: ScopeBrim ships a tested 12-month financial model (`reports/financial
 
 | Criterion | Grade | Evidence |
 | --- | --- | --- |
-| Labelled 12-month model & dilution math | A (offline) | Every input tagged `MEASURED`/`ASSUMED`; tests verify break-even, runway, build/rent, 3 scenarios, and 3-round dilution |
-| Fleet pricing, build/rent & plan | A | Includes ops hours, founder-salary reality check, 3 earning routes, and PK FX/tax caveat |
-| Raising analysis & Reference Worker limits | A | Honest `NOT` raising triggers, `market.md` §6 check, plain `cannot do yet` list |
+| Labelled 12-month model & dilution math | 8.8/10 (offline) | Every input tagged `MEASURED`/`ASSUMED`; tests verify break-even, runway, build/rent, 3 scenarios, and 3-round dilution |
+| Fleet pricing, build/rent & plan | 9.2/10 (A) | Includes ops hours, founder-salary reality check, 3 earning routes, and PK FX/tax caveat |
+| Raising analysis & Reference Worker limits | 9.2/10 (A) | Honest `NOT` raising triggers, `market.md` §6 check, plain `cannot do yet` list |
 | Real billed actuals & retention data | Incomplete (honest) | `0` paying firms today — zero fabricated numbers |
 
 ## What I would do differently
@@ -31,8 +31,8 @@ Done when: ScopeBrim ships a tested 12-month financial model (`reports/financial
 
 ## Practice Questions
 
-- Practice: 11/12 (Domains 3 & 7 — 3.1 PPP Strategy, 3.2 The Moat, 7.4 The Financial Model and the Company Story; Q1 `1,500`, Q2 `8 mo`, Q10 order `2, 3, 4, 1`, Q11 `60%`)
-- Missed: Q12 (Domain 7 — 7.4 The Financial Model and the Company Story; submitted `A`, official key is `C`: services pay soonest, recurring revenue builds as customers stay, and training follows deployments)
+Practice: 11 of 12 (Domains 3 & 7 — 3.1 PPP Strategy, 3.2 The Moat, 7.4 The Financial Model and the Company Story; Q1 `1,500`, Q2 `8 mo`, Q10 order `2, 3, 4, 1`, Q11 `60%`)
+Missed: Q12 (Domain 7 — 7.4 The Financial Model and the Company Story; submitted `A`, official key is `C`: services pay soonest, recurring revenue builds as customers stay, and training follows deployments)
 
 ## Reflection
 

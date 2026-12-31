@@ -12,7 +12,7 @@
 - **Face 2 — MCP Connector & Apps (Steps 21, 38+):** same Worker exposes MCP tools, resources, and interactive proposal card inside Claude/ChatGPT; calls the exact same core and never duplicates a rule.
 
 ## Three Governed Records
-- **KSoR (`venture/ksor/` — knows):** only source of expert scoping rules (20 rules, currently `status: draft` — **never** treat drafts as approved for customer reliance).
+- **KSoR (`venture/ksor/` — knows):** only source of expert scoping rules (23 rules, currently `status: draft` — **never** treat drafts as approved for customer reliance).
 - **SSoR (Neon — tracks):** one append-only case file per proposal (`proposal_cases` + events with origin/source on every claim and decision recorded before acting).
 - **DSoR (`src/dsor/` — acts):** single governed port for customer proposal/quote/client records. Every call runs: `identity → authority → rules → approval → evidence`. Slice adapter: **Neon Postgres**. Later adapters: PandaDoc, HubSpot, Notion, Linear.
 
@@ -38,10 +38,10 @@
 - Manual copy-paste of approved proposal text (no built-in e-sign/email blast in slice) keeps MVP shippable solo.
 
 ## Pinned Target Versions (Checked Dec 2026 — Do Not Bump Blindly)
-> `package.json` installs `typescript@7.1.2`, `vitest@5.1.2`, `@types/node`, `zod@4.6.7`, `@modelcontextprotocol/sdk`, `better-auth`, `@neondatabase/serverless`, and `pg` (zero `npm audit` vulnerabilities). Offline tests run with zero secrets; live Neon RLS test activates automatically when `DATABASE_URL` is configured.
+> `package.json` installs `typescript@7.1.2`, `vitest@5.1.2`, `@types/node`, `zod@4.6.7`, `@modelcontextprotocol/server@^2.6.0`, `agents@^0.39.0`, `@modelcontextprotocol/ext-apps@^2.2.0`, `better-auth@^1.7.32`, and `pg@^8.23.1` (zero `npm audit` vulnerabilities). Offline tests run with zero secrets; live Neon RLS test activates automatically when `DATABASE_URL` is configured.
 
-- Node.js `24.x` (TS strict mode) · `agents` `0.35.x` · `@earendil-works/pi-durable` `1.8.x` (one-way SQLite DO migration)
-- `@earendil-works/pi-ai` `1.8.x` · `@openai/agents` `0.23.x` (comparison baseline only) · `cf` `1.0.x` (`storage: "sqlite"`)
+- Node.js `24.x` (TS strict mode) · `agents` `0.39.x` · `@modelcontextprotocol/server` `2.6.x` · `@modelcontextprotocol/ext-apps` `2.2.x`
+- `@earendil-works/pi-durable` `1.8.x` (one-way SQLite DO migration) · `@earendil-works/pi-ai` `1.8.x` · `cf` `1.0.x` (`storage: "sqlite"`)
 
 ## Commands
 - `npm run typecheck` — TypeScript check (`tsc --noEmit`)

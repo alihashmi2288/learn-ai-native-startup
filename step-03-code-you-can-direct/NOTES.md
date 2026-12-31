@@ -1,7 +1,7 @@
 Done when: `venture/toolkit/calculate-scope-quote/` has a one-page `SPEC.md` with 8 cases, `quote.test.ts` committed **before** `quote.ts`, all 8 tests passing with zero test edits, an honest `REVIEW.md` naming real gaps caught, my practice score recorded, and `step-03-done` tagged and pushed.
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people 0 · total ___
+Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 # Step 03 notes: Code You Can Direct
 

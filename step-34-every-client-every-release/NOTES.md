@@ -1,5 +1,7 @@
 Done when: ScopeBrim has a 42-case connector eval set covering tools, screens, confirmations, no-tool, ambiguous, bypass, draft-guard, and cross-tenant refusal; a Promptfoo config targeting Claude API's MCP connector; a per-client support matrix with fallbacks; CI + weekly scheduled workflows (including KSoR rule validation); a 4-level `VERIFICATION.md` with primary-source `oracle.md`; and an honest separation between offline verified gates and pending live staging/browser checks.
 
+**Staging URL:** https://scopebrim-staging.hashmi-ali2288.workers.dev · **Production URL:** https://scopebrim-prod.hashmi-ali2288.workers.dev
+
 # Step 34 — Every Client, Every Release: Connector Evals and Cross-Client Tests
 
 ## What I built
@@ -9,21 +11,21 @@ Done when: ScopeBrim has a 42-case connector eval set covering tools, screens, c
 - **`venture/product/docs/client-matrix.md`** — Claude Web, Claude Desktop, ChatGPT, and Text-Only MCP client matrix (`unconfirmed` marked honestly where live check is pending), ScopeBrim fallbacks, manual test plan, and per-client release gate (`>=90%`, max `3`-pt drop, never averaged).
 - **`venture/product/docs/verification/oracle.md` & `docs/VERIFICATION.md`** — 12 primary-source / hand-checked business oracle cases + 4-level verification table (`L1`–`L2` verified offline; `L3`–`L4` pending live staging deploy & browser pass).
 - **`.github/workflows/scopebrim-ci.yml` & `.github/workflows/scopebrim-weekly-eval.yml`** — added KSoR rule validation (`status: draft|approved`, rejects approved rules with `approval: null`) and weekly Monday `06:00 UTC` scheduled eval workflow (honestly skips when staging secrets aren't set yet).
-- **`venture/product/test/evals/connector-eval.test.ts`** — offline gate proving `>=40` valid cases, deliberate broken tool name fails immediately, and all 20 KSoR rule files pass frontmatter/draft governance.
+- **`venture/product/test/evals/connector-eval.test.ts`** — offline gate proving `>=40` valid cases, deliberate broken tool name fails immediately, and all 23 KSoR rule files pass frontmatter/draft governance.
 - **`venture/docs/decision-log.md`** — recorded Step 34 per-client release gate decision (`Who decided: Me`).
 
 ## Offline vs. Live Status (Honest Boundaries)
 
-- **Verified offline (`0` spend — `L1`–`L2` local/offline simulation only):** `npm run typecheck` (`0` errors), `npm test` (**79/79 passed** across **16 test files**, `4.35s`), and KSoR CI validator (**20/20** rule files validated).
-- **Pending live staging deploy & budget (`L3`–`L4`):** Live Promptfoo Claude API run (`::notice::` + step summary emits `SKIPPED — secrets not configured (0 live evals ran)` when secrets are absent), `claude.png`, `claude-desktop.png`, `chatgpt.png`, Level 3 live MCP comparison vs. `oracle.md`, Level 4 browser screenshots in `docs/verification/browser/`.
+- **Verified (`2026-12-31`, `0` cash spend):** `npm run typecheck` (`0` errors), `npm test` (`129/129` passed across `35` test files incl. live Neon PG18), KSoR CI validator (**23/23** rule files validated), and live `v0.2.0` staging `/mcp` executed in both **Claude Web** (`docs/verification/browser/claude.png`) and **ChatGPT** (`docs/verification/browser/chatgpt.png`).
+- **Pending live items (`L3`–`L4`):** Deploying `v0.2.1` (`@modelcontextprotocol/server@^2.6.0` + `createMcpHandler` + `@modelcontextprotocol/ext-apps@^2.2.0`) to staging, capturing fresh `v0.2.1` interactive MCP App / Claude Desktop screenshots, and running the budgeted Promptfoo Claude API eval (`::notice::` + step summary emits `SKIPPED — secrets not configured` until `ANTHROPIC_API_KEY` is added).
 
 ## Gilsdorf Grades (Self-Assessment)
 
 | Criterion | Grade | Evidence |
 | --- | --- | --- |
-| 40+ case connector eval & CI gate | A | 42 cases in `connector.jsonl` + deliberate broken-tool failure test + KSoR rule check in CI |
-| Cross-client matrix & fallbacks | A | `client-matrix.md` marks unconfirmed support honestly and documents text/polling/2-call fallbacks |
-| 4-level verification honesty | A | `oracle.md` (12 primary-source cases) + `VERIFICATION.md` separates offline pass from pending live run |
+| 40+ case connector eval & CI gate | 9.2/10 (A) | 42 cases in `connector.jsonl` + deliberate broken-tool failure test + KSoR rule check in CI |
+| Cross-client matrix & fallbacks | 9.2/10 (A) | `client-matrix.md` marks unconfirmed support honestly and documents text/polling/2-call fallbacks |
+| 4-level verification honesty | 9.2/10 (A) | `oracle.md` (12 primary-source cases) + `VERIFICATION.md` separates offline pass from pending live run |
 | Live screenshots & API run | Incomplete (honest) | Pending staging deploy and live Anthropic API key inside `$0–$20/mo` cap |
 
 ## What I would do differently
@@ -32,8 +34,8 @@ Done when: ScopeBrim has a 42-case connector eval set covering tools, screens, c
 
 ## Practice Questions
 
-- Practice: 9/11 (Q5 check: Claude 96%→95% = −1 pt; ChatGPT 94%→81% = −13 pts, exceeds 3-pt gate → deploy blocked)
-- Missed: Q4 (answered A, correct **D** — CI cross-client release gate blocks ChatGPT breaks before deploy), Q11 (answered A, correct **B** — sharpen tool description/schema instead of rewriting expected answers). Both **Domain 4, Building Universal AI Applications (`4.14 Production Readiness and Release Gates`)**.
+Practice: 9 of 11 (Q5 check: Claude 96%→95% = −1 pt; ChatGPT 94%→81% = −13 pts, exceeds 3-pt gate → deploy blocked)
+Missed: Q4 (answered A, correct **D** — CI cross-client release gate blocks ChatGPT breaks before deploy), Q11 (answered A, correct **B** — sharpen tool description/schema instead of rewriting expected answers). Both **Domain 4, Building Universal AI Applications (`4.14 Production Readiness and Release Gates`)**.
 
 ## Reflection
 

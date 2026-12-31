@@ -1,7 +1,7 @@
 Done when: `venture/docs/founders.md` sets solo ownership, pair decision/dispute protocol, time commitment, and lawyer note; `venture/ksor/` holds 20 anonymized ScopeBrim rules left strictly as `status: draft` (zero AI-recorded approvals); `venture/docs/review-contract.md` defines pass/fail vs. judgment checks and who must sign before customers rely on outputs; decisions are logged; my practice score and reflection are recorded; and `step-08-done` is tagged and pushed.
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people 0 · total ___
+Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 # Step 08 notes: The Founding Pair
 

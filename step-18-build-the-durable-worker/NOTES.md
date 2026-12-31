@@ -1,7 +1,7 @@
 Done when: `venture/product/` implements the ScopeBrim Durable Worker (`ScopeBrimWorkerDO`), single tool registry (`src/tools/registry.ts`), DSoR governed door (`src/dsor/` with `fake` and `native-neon` adapters), HMAC-SHA256 expiring approval links, 25/25 passing offline contract & hard tests, `docs/cost-report.md` (50 synthetic jobs vs. Step 13), and the 5-mistake review from lesson 33.8.
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people 0 · total ___
+Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 # Step 18 notes: Build the Durable Worker
 

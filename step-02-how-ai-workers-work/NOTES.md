@@ -1,7 +1,7 @@
 Done when: `venture/toolkit/tiny-worker/` runs one ScopeBrim tool (`lookupScopeTemplates`) inside a 5-turn / $0.05 capped agent loop, offline fixture tests pass with zero key, one real run saves `trace.json` with no key inside it, and I explain the six words in my own words.
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people 0 · total ___
+Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 # Step 02 notes: How AI Workers Work
 

@@ -21,9 +21,9 @@ Done when: ScopeBrim documents an enterprise gap analysis for three anonymized t
 
 | Criterion | Grade | Evidence |
 | --- | --- | --- |
-| Gap analysis & prioritization | A | 3 anonymized segments; SSO prioritized first; declines one-off on-prem |
-| Product docs, support & honest SLAs | A | Every claim checked against code; flags unmeasured live SLAs & `203ms` offline limit |
-| SSO model & sandbox isolation | A (offline) | Unique domain claims, cross-org SSO blocked, sandbox blocked from real data + nightly reset |
+| Gap analysis & prioritization | 9.2/10 (A) | 3 anonymized segments; SSO prioritized first; declines one-off on-prem |
+| Product docs, support & honest SLAs | 9.2/10 (A) | Every claim checked against code; flags unmeasured live SLAs & `203ms` offline limit |
+| SSO model & sandbox isolation | 8.8/10 (offline) | Unique domain claims, cross-org SSO blocked, sandbox blocked from real data + nightly reset |
 | Live IdP & 30-day SLO logs | Incomplete (honest) | Pending staging deploy & live customers |
 
 ## What I would do differently
@@ -32,8 +32,8 @@ Done when: ScopeBrim documents an enterprise gap analysis for three anonymized t
 
 ## Practice Questions
 
-- Practice: 10/10 (Domain 5 — 5.2 Compliance and Enterprise Readiness, 5.3 Real People, Privacy and Honest Evidence; Domain 3 — 3.2 The Moat; Q10 order: `2` find what three target accounts ask for → `3` write the gap analysis → `1` build the gaps that matter most → `4` set up the sandbox tenant and demo environment)
-- Missed: none
+Practice: 10 of 10 (Domain 5 — 5.2 Compliance and Enterprise Readiness, 5.3 Real People, Privacy and Honest Evidence; Domain 3 — 3.2 The Moat; Q10 order: `2` find what three target accounts ask for → `3` write the gap analysis → `1` build the gaps that matter most → `4` set up the sandbox tenant and demo environment)
+Missed: none
 
 ## Reflection
 

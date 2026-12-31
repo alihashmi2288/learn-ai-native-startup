@@ -1,7 +1,7 @@
 Done when: `venture/docs/metrics.md` (dated `2026-12-20`, pre-user targets + false positives), `venture/docs/sean-ellis-survey.md` (zero-PII, triggered after 2nd approved proposal), `venture/product/src/metrics/usage.ts` (forced-RLS SQL ref, correlation IDs, weekly report + verified autonomy rate), and passing usage tests are complete with zero secrets or PII.
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people 0 · total ___
+Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 # Step 25 notes: Measure Before Launch
 

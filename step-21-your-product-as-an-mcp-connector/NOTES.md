@@ -1,7 +1,9 @@
 Done when: `venture/product/` exposes a stateless `/mcp` connector sharing `src/tools/registry.ts` with Face 1, guarded by `resolveTenantContext()` and honest annotations, wraps returned records as `untrustedData`, answers numeric questions via typed code math (`ask_proposals`), ships 20 tool-selection eval cases (`evals/tool-selection.jsonl`), and passes all MCP security tests with zero secrets or PII.
 
+**Staging URL:** https://scopebrim-staging.hashmi-ali2288.workers.dev/mcp · **Production URL:** https://scopebrim-prod.hashmi-ali2288.workers.dev/mcp
+
 Route: On my own
-Hours: in class 0 · at home ___ · with real people 0 · total ___
+Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 # Step 21 notes: Your Product as an MCP Connector
 
@@ -16,8 +18,11 @@ Hours: in class 0 · at home ___ · with real people 0 · total ___
 - **`venture/product/evals/tool-selection.jsonl`** — 20 realistic requests (including 3 no-tool requests and 2 ambiguous ones).
 - **`venture/product/test/mcp/mcp-server.test.ts`** — 6 test suites verifying shared registry identity, expired token refusal, spoofed arg refusal, cross-tenant tool & resource isolation, prompt-injection safety, `ask_proposals` math + role hiding, log hygiene, and eval set completeness.
 
-> **Honest pending items (no fabricated screenshots or scores):**
-> - Live staging deploy + MCP Inspector, Claude (`claude.png`), and ChatGPT (`chatgpt.png`) screenshots: **`[PENDING — requires staging deploy]`**.
+- **`venture/product/src/index.ts` (`v0.2.1`, `2026-12-31`):** Unified Cloudflare Worker `/mcp` endpoint powered directly by `createMcpHandler` (`agents/mcp/server`) + `McpServer` (`@modelcontextprotocol/server@^2.6.0`), delegating directly to `TOOL_REGISTRY`, `DsorDoor`, and `NativeNeonProposalAdapter` behind per-user PBKDF2-SHA256 OAuth 2.1 PKCE (`S256`) + RFC 7591 DCR + atomic single-use `oauth_auth_codes`.
+
+> **Live verification status (`2026-12-31`):**
+> - Live `v0.2.0` staging `/mcp` connected via OAuth 2.1 PKCE & executed inside **Claude Web** (`docs/verification/browser/claude.png`) and **ChatGPT** (`docs/verification/browser/chatgpt.png`).
+> - Fresh `v0.2.1` per-user login + MCP Inspector / Claude / ChatGPT screenshots: **`[PENDING v0.2.1 staging deploy]`**.
 > - Live LLM tool-selection eval run score on `evals/tool-selection.jsonl`: **`[PENDING — 20 cases created & schema-checked offline; run live with Gemini key after deploy]`**.
 
 ## Dr. Gilsdorf grades (honest draft)

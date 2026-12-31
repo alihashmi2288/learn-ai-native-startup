@@ -1,7 +1,7 @@
 Done when: `venture/toolkit/cost-model/` has `SPEC.md`, `model.ts`, and passing `model.test.ts` (including negative Contribution I below cost and `measured | quoted | guessed` labels on every input); `venture/docs/first-price.md` sets a draft price per result, computes Contribution I and a `0.5×`/`2×` sensitivity table, and names the #1 line that matters most (human review minutes); decision is logged; my practice score and reflection are recorded; and `step-13-done` is tagged and pushed.
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people 0 · total ___
+Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 # Step 13 notes: Price It Before You Build
 

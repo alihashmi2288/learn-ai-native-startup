@@ -1,7 +1,7 @@
 Done when: Cloudflare billing alert and Neon free-tier limits are recorded, `venture/toolkit/cloud-afternoon/` has the Worker (`scopebrim-toolkit`), SQLite Durable Object (`CompanyCounter`), forced-RLS Neon migration, `.dev.vars.example`, passing isolation tests (3 tenant-wall checks + unforced failure proof), `cloud.png` screenshot of live `/rows`, `CLEANUP.md` confirming deletion, my practice score and reflection lines, and `step-05-done` tagged and pushed.
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people 0 · total ___
+Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 # Step 05 notes: The Cloud in an Afternoon
 
@@ -41,5 +41,5 @@ Missed: 10 (Domain 4, 4.7, re-read Key concepts — shared tables with forced RL
 ## Reflection
 
 - What I learned: App-layer `WHERE` filters and browser-sent workspace headers aren't enough—tenant isolation has to come from verified auth passed into transaction-scoped `set_config('app.company_id', ..., true)` with `FORCE ROW LEVEL SECURITY` enabled on the table and server-controlled Durable Object names.
-- What was hard, and how I got past it: Remembering why normal RLS still leaks to the table owner and why passing tests must actually try cross-tenant reads/writes—I handled it by keeping the SQLite migration with `NOBYPASSRLS` + `FORCE ROW LEVEL SECURITY` and writing explicit negative isolation tests in `test/rls.test.ts` (5/5 passing).
+- What was hard, and how I got past it: Remembering why normal RLS still leaks to the table owner and why passing tests must actually try cross-tenant reads/writes—I handled it by keeping the PostgreSQL migration with `NOBYPASSRLS` + `FORCE ROW LEVEL SECURITY` and writing explicit negative isolation tests in `test/rls.test.ts` (5/5 passing).
 - What I will learn next on my own: Running this exact RLS migration and `CompanyCounter` Worker live on Neon + Cloudflare free tiers with billing alerts set and executing a clean teardown check from `CLEANUP.md`.

@@ -1,7 +1,7 @@
 Done when: `venture/docs/vertical-decision.md` has all 6 sections (body of work, 8 honestly scored tests, beachhead, work-vs-software decision, AI's 5 strongest objections + my answer, and PPP entry route with all 4 questions), `venture/CLAUDE.md` is rewritten for the company (< 60 lines), decisions are logged in `venture/docs/decision-log.md`, my practice score and reflection are recorded, and `step-07-done` is tagged and pushed.
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people 0 · total ___
+Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 # Step 07 notes: Choose Your Vertical
 

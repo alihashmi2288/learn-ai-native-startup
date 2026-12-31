@@ -1,7 +1,7 @@
 Done when: `venture/product/docs/personal-data-flows.md` assigns an explicit action to all 8 flows, `docs/privacy-filter-eval.md` documents the model card's 3 expected failure modes and Workers Paid Container requirement, `src/privacy/filter.ts` fails closed with a tenant-scoped 7-day `PlaceholderMappingStore`, `stores.md` adds Store #11, and canary tests pass in CI with zero secrets or PII.
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people 0 · total ___
+Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 # Step 31 notes: Keep Personal Data in Its Place
 

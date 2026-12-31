@@ -1,78 +1,127 @@
+import { createMcpHandler } from "agents/mcp/server";
+import { McpServer } from "@modelcontextprotocol/server";
+import {
+  RESOURCE_MIME_TYPE,
+  registerAppResource,
+  registerAppTool,
+} from "@modelcontextprotocol/ext-apps/server";
 import { z } from "zod";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { verifyPassword } from "./auth/password.js";
+import {
+  resolveTenantContext,
+  type MembershipLookup,
+  type MembershipRecord,
+  type OrgRole,
+} from "./auth/tenant.js";
+import {
+  APPROVED_DATA_QUERIES,
+  APPROVED_PARTS,
+  DASHBOARD_RESOURCE_URI,
+  showDashboard,
+  type DashboardDataRow,
+  type DashboardDataSource,
+} from "./dashboard/generative-ui.js";
+import {
+  NativeNeonProposalAdapter,
+  createNeonHttpExecutor,
+} from "./dsor/adapters/native-neon.js";
+import { DsorDoor } from "./dsor/door.js";
+import {
+  addMinor,
+  type Currency,
+  type ProposalPort,
+  type ProposalRecord,
+  type TenantContext,
+} from "./dsor/types.js";
+import {
+  buildInteractiveDashboardAppHtml,
+  buildInteractiveReviewAppHtml,
+} from "./mcp/apps-bridge.js";
+import {
+  hashArgs,
+  sealConfirmationState,
+  verifyConfirmationState,
+} from "./mcp/long-work.js";
+import {
+  REVIEW_SCREEN_URI,
+  callHiddenSubmitReviewTool,
+  formatMinorMoney,
+  formatReviewTextAnswer,
+  renderProposalReviewHtml,
+  reviewDraftDoKey,
+  type ReviewScreenPayload,
+} from "./screens/review-app.js";
+import {
+  TOOL_REGISTRY,
+  calculateScopeQuoteTool,
+  getProposalTool,
+  listProposalsTool,
+  recordBriefProposalTool,
+  requestApprovalTool,
+  triageScopeTool,
+} from "./tools/registry.js";
 
 /**
  * ScopeBrim Single Cloudflare Worker Entrypoint (`venture/product/src/index.ts`)
  * Referenced by `venture/product/cloudflare.config.ts` (`main: "src/index.ts"`).
  *
- * Uses pure Web Standards (zero `nodejs_compat`) + Zod 4 + `@modelcontextprotocol/sdk`
- * + OAuth 2.1 PKCE (S256) + RFC 7591 Dynamic Client Registration + RFC 8414/9728 discovery
- * + Web Crypto HMAC-SHA256 Bearer session verification + Neon Serverless HTTP SQL
- * under `SET LOCAL ROLE scopebrim_app` (`NOBYPASSRLS`) + allowlisted correlation tracing.
- *
- * Exposes:
- *   - GET  /healthz                                -> 200 OK + live Neon `SELECT 1` status
- *   - GET  /.well-known/oauth-protected-resource   -> 200 OK RFC 9728 metadata (also `/mcp` path)
- *   - GET  /.well-known/oauth-authorization-server -> 200 OK RFC 8414 OAuth 2.1 metadata
- *   - POST /oauth/register                         -> 201 Created RFC 7591 Dynamic Client Registration
- *   - GET/POST /oauth/authorize                    -> Interactive OAuth 2.1 PKCE sign-in & consent
- *   - POST /oauth/token                            -> OAuth 2.1 PKCE S256 token exchange
- *   - POST /mcp                                    -> JSON-RPC 2.0 (`initialize`, `tools/list`,
- *                                                     `tools/call`, `resources/list`, `resources/read`)
- *   - GET  /api/v1/proposals                       -> Live Neon forced-RLS query as `scopebrim_app`
- *   - ScopeBrimWorkerDO                            -> Durable Object export (offline-tested; live DO pending)
+ * One Core, Two Faces:
+ *  - Face 2 (`/mcp`): Stateless MCP SDK v2 (`@modelcontextprotocol/server`) via Cloudflare's
+ *    `createMcpHandler` (`agents/mcp/server`) + interactive MCP Apps (`@modelcontextprotocol/ext-apps`),
+ *    backed directly by `TOOL_REGISTRY`, `DsorDoor`, `resolveTenantContext`, `review-app.ts`,
+ *    and `generative-ui.ts` (zero duplicated business rules).
+ *  - Face 1 (`/api/v1/*`, `/approve`, `ScopeBrimWorkerDO`, `scheduled`): Calls the exact same
+ *    `DsorDoor`, `resolveTenantContext`, and `renderProposalReviewHtml`.
+ *  - Trust: Per-user PBKDF2-SHA256 OAuth 2.1 PKCE (S256) + RFC 7591 DCR + atomic single-use
+ *    authorization codes in Neon + live per-request `org_members` revocation under
+ *    `SET LOCAL ROLE scopebrim_app` (`NOBYPASSRLS`) + `FORCE ROW LEVEL SECURITY`.
  */
 
 export interface ScopeBrimEnv {
   readonly BETTER_AUTH_SECRET?: string;
   readonly DATABASE_URL?: string;
+  readonly APPROVAL_HMAC_SECRET?: string;
   readonly GEMINI_API_KEY?: string;
   readonly ENVIRONMENT?: string;
 }
 
-export interface TenantProposalRow {
-  readonly proposal_id: string;
-  readonly client_ref: string;
-  readonly title: string;
-  readonly currency: string;
-  readonly amount_minor: string;
-  readonly status: string;
+export interface LiveLoginMemberRecord {
+  readonly company_id: string;
+  readonly user_id: string;
+  readonly role: OrgRole;
+  readonly active: boolean;
+  readonly password_hash: string | null;
 }
 
-export interface LiveMembershipRecord {
-  readonly role: "owner" | "reviewer" | "viewer";
-  readonly active: boolean;
+export interface LivePassageRow {
+  readonly passage_id: string;
+  readonly source_id: string;
+  readonly content_masked: string;
 }
 
 export interface WorkerRuntimeDeps {
   readonly checkDatabase?: (dbUrl: string) => Promise<{ readonly ok: boolean; readonly latencyMs: number }>;
+  readonly lookupMemberByEmail?: (dbUrl: string, email: string) => Promise<LiveLoginMemberRecord | null>;
   readonly checkLiveMembership?: (
     dbUrl: string,
     companyId: string,
     userId: string
-  ) => Promise<LiveMembershipRecord | null>;
-  readonly listTenantProposals?: (dbUrl: string, companyId: string) => Promise<readonly TenantProposalRow[]>;
+  ) => Promise<MembershipRecord | null>;
+  readonly saveAuthCode?: (
+    dbUrl: string,
+    companyId: string,
+    userId: string,
+    codeHash: string,
+    expiresAtIso: string
+  ) => Promise<void>;
+  readonly consumeAuthCode?: (
+    dbUrl: string,
+    companyId: string,
+    codeHash: string
+  ) => Promise<boolean>;
+  readonly createProposalPort?: (dbUrl: string) => ProposalPort;
+  readonly listTenantPassages?: (dbUrl: string, companyId: string) => Promise<readonly LivePassageRow[]>;
 }
-
-export const ProposalBriefInputSchema = z.object({
-  clientRef: z.string().min(1).max(120),
-  title: z.string().min(3).max(200),
-  currency: z.enum(["USD", "AED", "PKR"]),
-  amountMinor: z.string().regex(/^\d+$/, "Integer minor units required"),
-});
-
-export const RiskTriageInputSchema = z.object({
-  briefText: z.string().min(10).max(4000),
-  targetCurrency: z.enum(["USD", "AED", "PKR"]).optional(),
-});
-
-export const ReviewScreenInputSchema = z.object({
-  proposalId: z.string().min(1).max(120),
-  title: z.string().min(3).max(200),
-  currency: z.enum(["USD", "AED", "PKR"]),
-  amountMinor: z.string().regex(/^\d+$/, "Integer minor units required"),
-  riskLevel: z.enum(["LOW", "MEDIUM", "HIGH"]).default("MEDIUM"),
-});
 
 export const SessionTokenPayloadSchema = z.object({
   sub: z.string().min(1).max(120),
@@ -91,6 +140,7 @@ const DynamicClientPayloadSchema = z.object({
 });
 
 const AuthCodePayloadSchema = z.object({
+  jti: z.string().min(8).max(80),
   sub: z.string().min(1).max(120),
   orgId: z.string().min(1).max(120),
   role: z.enum(["owner", "reviewer", "viewer"]),
@@ -197,6 +247,11 @@ async function sha256Base64Url(input: string): Promise<string> {
   return toBase64Url(new Uint8Array(digest));
 }
 
+async function sha256Hex(input: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", textEncoder.encode(input));
+  return toHex(new Uint8Array(digest));
+}
+
 async function signCompactBlob(prefix: string, payload: unknown, secret: string): Promise<string> {
   const payloadB64 = toBase64Url(textEncoder.encode(JSON.stringify(payload)));
   const signingInput = `${prefix}.${payloadB64}`;
@@ -239,12 +294,6 @@ async function verifyCompactBlob(
   }
 }
 
-/** Derives the server-checked OAuth authorize passcode from BETTER_AUTH_SECRET (never hard-coded). */
-export async function deriveAuthorizePasscode(secret: string): Promise<string> {
-  const mac = await computeHmacSha256(secret, "scopebrim:oauth:authorize:passcode:v1");
-  return `sb-auth-${toHex(mac).slice(0, 24)}`;
-}
-
 /** Issues an HMAC-SHA256 signed Bearer session token bound to one organization and expiry. */
 export async function signSessionToken(payload: SessionTokenPayload, secret: string): Promise<string> {
   const validated = SessionTokenPayloadSchema.parse(payload);
@@ -276,10 +325,7 @@ export async function queryNeonHealth(dbUrl: string): Promise<{ readonly ok: boo
     const host = new URL(dbUrl).hostname;
     const res = await fetch(`https://${host}/sql`, {
       method: "POST",
-      headers: {
-        "Neon-Connection-String": dbUrl,
-        "Content-Type": "application/json",
-      },
+      headers: { "Neon-Connection-String": dbUrl, "Content-Type": "application/json" },
       body: JSON.stringify({ query: "SELECT 1 AS ok" }),
     });
     return { ok: res.ok, latencyMs: Math.max(0, Date.now() - start) };
@@ -288,19 +334,53 @@ export async function queryNeonHealth(dbUrl: string): Promise<{ readonly ok: boo
   }
 }
 
+/** Looks up one account by email ONLY via `lookup_member_for_login()` so login never trusts a supplied org_id. */
+export async function queryNeonMemberByEmail(
+  dbUrl: string,
+  email: string
+): Promise<LiveLoginMemberRecord | null> {
+  const host = new URL(dbUrl).hostname;
+  const res = await fetch(`https://${host}/sql`, {
+    method: "POST",
+    headers: { "Neon-Connection-String": dbUrl, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      queries: [
+        { query: "SET LOCAL ROLE scopebrim_app" },
+        {
+          query:
+            "SELECT company_id, user_id, role, active, password_hash FROM lookup_member_for_login($1)",
+          params: [email.trim().toLowerCase()],
+        },
+      ],
+    }),
+  });
+  if (!res.ok) return null;
+  const data = (await res.json()) as {
+    results?: Array<{ rows?: LiveLoginMemberRecord[] }>;
+  };
+  const row = data.results?.[1]?.rows?.[0];
+  if (!row || (row.role !== "owner" && row.role !== "reviewer" && row.role !== "viewer")) {
+    return null;
+  }
+  return {
+    company_id: row.company_id,
+    user_id: row.user_id,
+    role: row.role,
+    active: Boolean(row.active),
+    password_hash: row.password_hash ?? null,
+  };
+}
+
 /** Verifies live org_members row under `SET LOCAL ROLE scopebrim_app` so removed members fail closed immediately. */
 export async function queryNeonLiveMembership(
   dbUrl: string,
   companyId: string,
   userId: string
-): Promise<LiveMembershipRecord | null> {
+): Promise<MembershipRecord | null> {
   const host = new URL(dbUrl).hostname;
   const res = await fetch(`https://${host}/sql`, {
     method: "POST",
-    headers: {
-      "Neon-Connection-String": dbUrl,
-      "Content-Type": "application/json",
-    },
+    headers: { "Neon-Connection-String": dbUrl, "Content-Type": "application/json" },
     body: JSON.stringify({
       queries: [
         { query: "SET LOCAL ROLE scopebrim_app" },
@@ -313,47 +393,100 @@ export async function queryNeonLiveMembership(
   const data = (await res.json()) as { results?: Array<{ rows?: Array<{ role?: string; active?: boolean }> }> };
   const row = data.results?.[2]?.rows?.[0];
   if (!row || (row.role !== "owner" && row.role !== "reviewer" && row.role !== "viewer")) return null;
-  return { role: row.role, active: Boolean(row.active) };
+  return {
+    organizationId: companyId,
+    userId,
+    role: row.role,
+    active: Boolean(row.active),
+  };
 }
 
-/** Reads tenant proposals inside an atomic Neon HTTP transaction under `scopebrim_app` (`NOBYPASSRLS`). */
-export async function queryNeonTenantProposals(
+/** Records a newly issued OAuth 2.1 authorization code hash under tenant RLS so it can only be redeemed once. */
+export async function insertNeonAuthCode(
   dbUrl: string,
-  companyId: string
-): Promise<readonly TenantProposalRow[]> {
+  companyId: string,
+  userId: string,
+  codeHash: string,
+  expiresAtIso: string
+): Promise<void> {
   const host = new URL(dbUrl).hostname;
   const res = await fetch(`https://${host}/sql`, {
     method: "POST",
-    headers: {
-      "Neon-Connection-String": dbUrl,
-      "Content-Type": "application/json",
-    },
+    headers: { "Neon-Connection-String": dbUrl, "Content-Type": "application/json" },
     body: JSON.stringify({
       queries: [
         { query: "SET LOCAL ROLE scopebrim_app" },
         { query: "SELECT set_config('app.company_id', $1, true)", params: [companyId] },
         {
           query:
-            "SELECT proposal_id, client_ref, title, currency, amount_minor::text AS amount_minor, status FROM proposals ORDER BY created_at DESC LIMIT 20",
+            "INSERT INTO oauth_auth_codes (code_hash, company_id, user_id, expires_at) VALUES ($1, $2, $3, $4::timestamptz)",
+          params: [codeHash, companyId, userId, expiresAtIso],
         },
       ],
     }),
   });
   if (!res.ok) {
-    throw new Error(`NEON_HTTP_ERROR_${res.status}`);
+    throw new Error(`OAUTH_CODE_PERSIST_FAILED_${res.status}`);
   }
-  const data = (await res.json()) as { results?: Array<{ rows?: TenantProposalRow[] }> };
+}
+
+/** Atomically consumes an authorization code hash; returns false on replay or expiry. */
+export async function consumeNeonAuthCode(
+  dbUrl: string,
+  companyId: string,
+  codeHash: string
+): Promise<boolean> {
+  const host = new URL(dbUrl).hostname;
+  const res = await fetch(`https://${host}/sql`, {
+    method: "POST",
+    headers: { "Neon-Connection-String": dbUrl, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      queries: [
+        { query: "SET LOCAL ROLE scopebrim_app" },
+        { query: "SELECT set_config('app.company_id', $1, true)", params: [companyId] },
+        {
+          query:
+            "UPDATE oauth_auth_codes SET consumed_at = NOW() WHERE code_hash = $1 AND consumed_at IS NULL AND expires_at > NOW() RETURNING code_hash",
+          params: [codeHash],
+        },
+      ],
+    }),
+  });
+  if (!res.ok) return false;
+  const data = (await res.json()) as { results?: Array<{ rows?: Array<{ code_hash?: string }> }> };
+  return Boolean(data.results?.[2]?.rows?.[0]?.code_hash);
+}
+
+/** Lists masked passages for the signed-in tenant under `SET LOCAL ROLE scopebrim_app` forced RLS. */
+export async function queryNeonTenantPassages(
+  dbUrl: string,
+  companyId: string
+): Promise<readonly LivePassageRow[]> {
+  const host = new URL(dbUrl).hostname;
+  const res = await fetch(`https://${host}/sql`, {
+    method: "POST",
+    headers: { "Neon-Connection-String": dbUrl, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      queries: [
+        { query: "SET LOCAL ROLE scopebrim_app" },
+        { query: "SELECT set_config('app.company_id', $1, true)", params: [companyId] },
+        { query: "SELECT passage_id, source_id, content_masked FROM passages ORDER BY last_synced_at DESC LIMIT 50" },
+      ],
+    }),
+  });
+  if (!res.ok) return [];
+  const data = (await res.json()) as { results?: Array<{ rows?: LivePassageRow[] }> };
   return data.results?.[2]?.rows ?? [];
 }
 
-/** Deterministic zero-key ScopeBrim R1–R6 risk triage + pass-through exclusions check. */
-export function evaluateScopeRisks(briefText: string, targetCurrency?: "USD" | "AED" | "PKR") {
+/** Deterministic R1–R6 risk triage & pass-through exclusions summary paired with `triageScopeTool`. */
+export function evaluateScopeRisks(briefText: string, targetCurrency?: Currency) {
   const text = briefText.toLowerCase();
   const detectedCurrencies = [
-    /\busd\b|\$/.test(text) ? "USD" : null,
-    /\baed\b/.test(text) ? "AED" : null,
-    /\bpkr\b/.test(text) ? "PKR" : null,
-  ].filter((c): c is "USD" | "AED" | "PKR" => c !== null);
+    /\busd\b|\$/.test(text) ? ("USD" as const) : null,
+    /\baed\b/.test(text) ? ("AED" as const) : null,
+    /\bpkr\b/.test(text) ? ("PKR" as const) : null,
+  ].filter((c): c is Currency => c !== null);
 
   const triggeredRules: string[] = [];
   let riskLevel: "LOW" | "MEDIUM" | "HIGH" = "LOW";
@@ -376,12 +509,32 @@ export function evaluateScopeRisks(briefText: string, targetCurrency?: "USD" | "
     pricingModel = "Paid Discovery + Phased Milestones";
     triggeredRules.push("R5 (Complex migration / third-party integration): Size dependencies before locking fixed price.");
   }
-  if (!/acceptance|milestone|deliverable|pages|screens|revision/.test(text)) {
+  const hasUncappedRevisions = /unlimited\s+revision|free\s+revision|endless\s+revision/.test(text);
+  const hasBundledPassThrough = /hosting\s+included|domain\s+included|free\s+hosting|include\s+hosting|\bhosting\b|\bdomain\b/.test(text);
+
+  if (hasUncappedRevisions && hasBundledPassThrough) {
+    riskLevel = "HIGH";
+    pricingModel = "Clarify Exclusions & Cap Revisions Before Fixed Quote";
+  } else if (hasUncappedRevisions || hasBundledPassThrough) {
+    if (riskLevel === "LOW") riskLevel = "MEDIUM";
+    if (pricingModel.startsWith("Fixed Milestone")) {
+      pricingModel = "Clarify Exclusions & Cap Revisions Before Fixed Quote";
+    }
+  }
+  if (!/acceptance|milestone|deliverable|pages|screens/.test(text)) {
     if (riskLevel === "LOW") riskLevel = "MEDIUM";
     triggeredRules.push("R1 (Missing acceptance criteria): Clarify deliverable boundaries and definition of done.");
   }
-  triggeredRules.push("R2 (Pass-through costs): Exclude cloud hosting, DNS/domains, paid Shopify apps, and API usage.");
-  triggeredRules.push("R3 (Revision cap): Default 2 revision rounds per milestone; extras via written change request.");
+  triggeredRules.push(
+    hasBundledPassThrough
+      ? "R2 (Pass-through costs — TRIGGERED): Hosting/domains requested as included; exclude and bill directly to client."
+      : "R2 (Pass-through costs): Exclude cloud hosting, DNS/domains, paid Shopify apps, and API usage."
+  );
+  triggeredRules.push(
+    hasUncappedRevisions
+      ? "R3 (Revision cap — TRIGGERED): Uncapped revisions requested; cap at 2 rounds per milestone with written change orders."
+      : "R3 (Revision cap): Default 2 revision rounds per milestone; extras via written change request."
+  );
 
   return {
     riskLevel,
@@ -396,61 +549,6 @@ export function evaluateScopeRisks(briefText: string, targetCurrency?: "USD" | "
     ],
     ksorNote: "ScopeBrim draft triage rules (R1–R6); confirm final commercial terms with agency owner.",
   };
-}
-
-function formatMinorUnits(amountMinor: string, currency: "USD" | "AED" | "PKR"): string {
-  const n = BigInt(amountMinor);
-  const whole = n / 100n;
-  const frac = (n % 100n).toString().padStart(2, "0");
-  return `${whole.toString()}.${frac} ${currency}`;
-}
-
-/** Builds a self-contained escaped MCP App HTML review screen (< 4 KB; zero inline secrets). */
-export function buildLiveReviewScreenHtml(params: {
-  proposalId: string;
-  title: string;
-  currency: "USD" | "AED" | "PKR";
-  amountMinor: string;
-  riskLevel: "LOW" | "MEDIUM" | "HIGH";
-  companyId: string;
-}): string {
-  const formatted = formatMinorUnits(params.amountMinor, params.currency);
-  const badgeColor =
-    params.riskLevel === "HIGH" ? "#991b1b" : params.riskLevel === "MEDIUM" ? "#92400e" : "#065f46";
-  const badgeBg =
-    params.riskLevel === "HIGH" ? "#fee2e2" : params.riskLevel === "MEDIUM" ? "#fef3c7" : "#d1fae5";
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>ScopeBrim Proposal Review</title>
-<style>
-body{font-family:system-ui,-apple-system,sans-serif;margin:0;padding:16px;background:#f9fafb;color:#111827}
-.card{max-width:640px;margin:0 auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.badge{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:${badgeBg};color:${badgeColor}}
-dl{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;margin:12px 0}
-dt{color:#4b5563;font-size:13px}dd{margin:0;font-weight:600;font-size:14px}
-.note{font-size:12px;color:#4b5563;border-top:1px solid #e5e7eb;padding-top:10px;margin-top:12px}
-</style>
-</head>
-<body>
-<main class="card" role="region" aria-label="ScopeBrim Proposal Review">
-  <div class="row">
-    <h1 style="margin:0;font-size:18px">${escapeHtml(params.title)}</h1>
-    <span class="badge">${escapeHtml(params.riskLevel)} RISK</span>
-  </div>
-  <dl>
-    <dt>Proposal ID</dt><dd>${escapeHtml(params.proposalId)}</dd>
-    <dt>Organization</dt><dd>${escapeHtml(params.companyId)}</dd>
-    <dt>Quoted Total</dt><dd>${escapeHtml(formatted)} (integer minor units: ${escapeHtml(params.amountMinor)})</dd>
-    <dt>Approval Rule</dt><dd>Human reviewer/owner sign-off required via server-checked gate</dd>
-  </dl>
-  <p class="note">ScopeBrim MCP App Review Screen (<code>ui://scopebrim/proposal-review.html</code>). Every action is verified server-side against live Neon <code>org_members</code> forced RLS.</p>
-</main>
-</body>
-</html>`;
 }
 
 const SHARED_SKILL_TRIAGE_MD = `# ScopeBrim Shared Skill: scope-risk-triage (Draft)
@@ -481,116 +579,816 @@ export function buildAllowlistedSpan(
   return Object.freeze({ correlationId, component: "worker", name, attributes });
 }
 
-const MCP_TOOL_DEFINITIONS = [
-  {
-    name: "scopebrim_validate_brief_quote",
-    title: "Validate Single-Currency ScopeBrim Brief Quote",
-    description:
-      "Validates single-currency integer minor-unit quote inputs using ScopeBrim's Zod 4 contract before DSoR proposal creation.",
-    inputSchema: {
-      type: "object",
-      required: ["clientRef", "title", "currency", "amountMinor"],
-      properties: {
-        clientRef: { type: "string", minLength: 1, maxLength: 120 },
-        title: { type: "string", minLength: 3, maxLength: 200 },
-        currency: { type: "string", enum: ["USD", "AED", "PKR"] },
-        amountMinor: { type: "string", pattern: "^\\d+$" },
+function buildReviewPayloadForProposal(proposal: ProposalRecord, canApprove: boolean): ReviewScreenPayload {
+  return {
+    proposalId: proposal.proposalId,
+    title: proposal.title,
+    currency: proposal.total.currency,
+    totalMinor: proposal.total.amountMinor,
+    exclusions:
+      proposal.exclusions.length > 0
+        ? proposal.exclusions
+        : ["Hosting & domain renewals", "Third-party API / SaaS fees", "Extra revision rounds past 2"],
+    items: [
+      {
+        id: "scope-summary",
+        label: `${proposal.clientRef} (${proposal.status})`,
+        suggestion: `Quote ${formatMinorMoney(proposal.total.amountMinor, proposal.total.currency)} in single currency`,
+        riskReason: proposal.summary.slice(0, 180),
+        ksorRef: proposal.ksorRulesCited[0]
+          ? `${proposal.ksorRulesCited[0].id}@${proposal.ksorRulesCited[0].status}`
+          : "rule-20@draft",
       },
-    },
-  },
-  {
-    name: "scopebrim_list_proposals",
-    title: "List Signed-In Company Proposals",
-    description:
-      "Lists proposals for the signed-in organization from Neon PostgreSQL under SET LOCAL ROLE scopebrim_app forced RLS.",
-    inputSchema: { type: "object", properties: {} },
-  },
-  {
-    name: "scopebrim_triage_risks",
-    title: "Triage Scope Risks (R1-R6) and Exclusions",
-    description:
-      "Runs ScopeBrim's deterministic R1-R6 scoping risk check, single-currency guard, and mandatory pass-through exclusions on a client brief.",
-    inputSchema: {
-      type: "object",
-      required: ["briefText"],
-      properties: {
-        briefText: { type: "string", minLength: 10, maxLength: 4000 },
-        targetCurrency: { type: "string", enum: ["USD", "AED", "PKR"] },
-      },
-    },
-  },
-  {
-    name: "scopebrim_render_review_screen",
-    title: "Render Proposal Review Screen (MCP App + Text Fallback)",
-    description:
-      "Builds ScopeBrim's escaped proposal review screen (ui://scopebrim/proposal-review.html) alongside a complete plain-text fallback for any MCP host.",
-    inputSchema: {
-      type: "object",
-      required: ["proposalId", "title", "currency", "amountMinor"],
-      properties: {
-        proposalId: { type: "string", minLength: 1, maxLength: 120 },
-        title: { type: "string", minLength: 3, maxLength: 200 },
-        currency: { type: "string", enum: ["USD", "AED", "PKR"] },
-        amountMinor: { type: "string", pattern: "^\\d+$" },
-        riskLevel: { type: "string", enum: ["LOW", "MEDIUM", "HIGH"] },
-      },
-    },
-  },
-] as const;
+    ],
+    canApprove,
+  };
+}
 
-const MCP_RESOURCE_DEFINITIONS = [
-  {
-    uri: "ui://scopebrim/proposal-review.html",
-    name: "ScopeBrim Proposal Review Screen",
-    description: "Self-contained escaped HTML review screen for MCP Apps hosts (< 32 KB budget).",
-    mimeType: "text/html;profile=mcp-app",
-  },
-  {
-    uri: "scopebrim://skills/scope-risk-triage",
-    name: "ScopeBrim Shared Risk Triage Skill",
-    description: "Versioned shared KSoR risk triage rules (R1-R6; status: draft pending external expert approval).",
-    mimeType: "text/markdown",
-  },
-] as const;
+function scoreLexicalMatch(query: string, content: string): number {
+  const tokens = query
+    .toLowerCase()
+    .split(/[^a-z0-9-]+/)
+    .filter((t) => t.length >= 2);
+  if (tokens.length === 0) return 0;
+  const hay = content.toLowerCase();
+  let matched = 0;
+  let exactCodeBonus = 0;
+  for (const tok of tokens) {
+    if (hay.includes(tok)) {
+      matched += 1;
+      if (/^[a-z]{2,5}-\d{3,6}$/i.test(tok)) exactCodeBonus += 0.4;
+    }
+  }
+  return Math.min(1, matched / tokens.length + exactCodeBonus);
+}
 
-/** Builds ScopeBrim's MCP Server instance backed by real MCP SDK + Zod 4 schemas. */
-export function createScopeBrimMcpServer(): McpServer {
+/**
+ * Builds the stateless MCP SDK v2 (`@modelcontextprotocol/server`) server bound to ONE
+ * verified tenant context, calling the EXACT SAME `TOOL_REGISTRY`, `DsorDoor`, `review-app.ts`,
+ * and `generative-ui.ts` modules used by Face 1.
+ */
+export function buildScopeBrimMcpServer(params: {
+  ctx: TenantContext;
+  orgRole: OrgRole;
+  door: DsorDoor;
+  membershipLookup: MembershipLookup;
+  approvalSecret: string;
+  origin: string;
+  dbUrl: string;
+  listPassages: (dbUrl: string, companyId: string) => Promise<readonly LivePassageRow[]>;
+}): McpServer {
+  const { ctx, orgRole, door, membershipLookup, approvalSecret, origin, dbUrl, listPassages } = params;
   const server = new McpServer({
     name: "scopebrim",
-    version: "0.2.0",
+    version: "0.2.1",
   });
+
+  // 1. list_proposals (shared TOOL_REGISTRY)
   server.registerTool(
-    "scopebrim_validate_brief_quote",
+    listProposalsTool.name,
     {
-      title: "Validate Single-Currency ScopeBrim Brief Quote",
-      description:
-        "Validates single-currency integer minor-unit quote inputs using ScopeBrim's Zod 4 contract before DSoR proposal creation.",
-      inputSchema: ProposalBriefInputSchema,
+      title: "List Signed-In Company Proposals",
+      description: listProposalsTool.description,
+      inputSchema: z.object({}),
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
     },
-    async (args) => ({
-      content: [
+    async () => {
+      const res = (await listProposalsTool.execute(ctx, { door, approvalSecret, baseUrl: origin }, {})) as {
+        readonly data?: readonly ProposalRecord[];
+      };
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify({
+              ok: true,
+              untrustedData: true,
+              companyId: ctx.companyId,
+              role: orgRole,
+              proposals: res.data ?? [],
+            }),
+          },
+        ],
+      };
+    }
+  );
+
+  // 2. get_proposal (shared TOOL_REGISTRY)
+  server.registerTool(
+    getProposalTool.name,
+    {
+      title: "Get Proposal By ID",
+      description: getProposalTool.description,
+      inputSchema: z.object({
+        proposalId: z.string().min(1).max(120),
+      }),
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+    },
+    async (args) => {
+      const res = (await getProposalTool.execute(ctx, { door, approvalSecret, baseUrl: origin }, args)) as {
+        readonly data?: ProposalRecord | null;
+      };
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify({
+              ok: Boolean(res.data),
+              untrustedData: true,
+              companyId: ctx.companyId,
+              proposal: res.data ?? null,
+            }),
+          },
+        ],
+      };
+    }
+  );
+
+  // 3. triage_scope (shared TOOL_REGISTRY + deterministic R1-R6 risk triage)
+  server.registerTool(
+    triageScopeTool.name,
+    {
+      title: "Triage Scope Risks (R1-R6) and Exclusions",
+      description:
+        "Runs ScopeBrim's deterministic R1-R6 risk triage, single-currency guard, and mandatory pass-through exclusions on a client brief.",
+      inputSchema: z.object({
+        brief: z.string().min(10).max(4000),
+        targetCurrency: z.enum(["USD", "AED", "PKR"]).optional(),
+      }),
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+    },
+    async (args) => {
+      const coreOut = await triageScopeTool.execute(
+        ctx,
+        { door, approvalSecret, baseUrl: origin },
+        { brief: args.brief, rules: [] }
+      );
+      const riskReport = evaluateScopeRisks(args.brief, args.targetCurrency);
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify({
+              ok: true,
+              untrustedData: true,
+              companyId: ctx.companyId,
+              ...riskReport,
+              ksorAudit: coreOut,
+            }),
+          },
+        ],
+      };
+    }
+  );
+
+  // 4. calculate_scope_quote (shared TOOL_REGISTRY deterministic BigInt math)
+  server.registerTool(
+    calculateScopeQuoteTool.name,
+    {
+      title: "Calculate Deterministic Single-Currency Scope Quote",
+      description: calculateScopeQuoteTool.description,
+      inputSchema: z.object({
+        currency: z.enum(["USD", "AED", "PKR"]),
+        lineItems: z
+          .array(
+            z.object({
+              label: z.string().min(1).max(120),
+              days: z.number().positive(),
+              dayRate: z.number().nonnegative(),
+              currency: z.enum(["USD", "AED", "PKR"]),
+            })
+          )
+          .min(1),
+        discountAmount: z.number().nonnegative().optional(),
+        taxRatePct: z.number().min(0).max(100).optional(),
+      }),
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+    },
+    async (args) => {
+      const quote = await calculateScopeQuoteTool.execute(
+        ctx,
+        { door, approvalSecret, baseUrl: origin },
         {
-          type: "text",
+          currency: args.currency,
+          lineItems: args.lineItems,
+          ...(args.discountAmount !== undefined ? { discountAmount: args.discountAmount } : {}),
+          ...(args.taxRatePct !== undefined ? { taxRatePct: args.taxRatePct } : {}),
+        }
+      );
+      return {
+        content: [{ type: "text", text: JSON.stringify({ ok: true, companyId: ctx.companyId, quote }) }],
+      };
+    }
+  );
+
+  // 5. record_brief_proposal (shared TOOL_REGISTRY + DSoR governed door + two-call sealed confirmation fallback)
+  server.registerTool(
+    recordBriefProposalTool.name,
+    {
+      title: "Record Client Brief Proposal Draft (Governed DSoR)",
+      description:
+        "Records a new single-currency proposal draft via DSoR. Call once without confirmationState to receive a sealed confirmation challenge; pass the returned confirmationState to commit idempotently.",
+      inputSchema: z.object({
+        clientRef: z.string().min(1).max(120),
+        title: z.string().min(3).max(200),
+        rawBrief: z.string().min(10).max(4000),
+        proposalDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        currency: z.enum(["USD", "AED", "PKR"]),
+        totalMinor: z.string().regex(/^\d+$/),
+        idempotencyKey: z.string().min(4).max(120),
+        confirmationState: z.string().optional(),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true },
+    },
+    async (args) => {
+      if (orgRole === "viewer") {
+        return {
+          isError: true,
+          content: [{ type: "text", text: "Access denied (ROLE_FORBIDDEN): viewer cannot create proposal drafts." }],
+        };
+      }
+      const canonicalArgs = {
+        clientRef: args.clientRef,
+        title: args.title,
+        currency: args.currency,
+        totalMinor: args.totalMinor,
+        idempotencyKey: args.idempotencyKey,
+      };
+      if (!args.confirmationState) {
+        const sealed = sealConfirmationState(
+          {
+            companyId: ctx.companyId,
+            userId: ctx.userId,
+            tool: recordBriefProposalTool.name,
+            argsHash: hashArgs(canonicalArgs),
+            expiresAtMs: Date.now() + 900_000,
+          },
+          approvalSecret
+        );
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify({
+                status: "CONFIRMATION_REQUIRED",
+                message: `Confirm creating proposal "${args.title}" (${formatMinorMoney(args.totalMinor, args.currency)}) by re-calling record_brief_proposal with the exact confirmationState below.`,
+                confirmationState: sealed,
+              }),
+            },
+          ],
+        };
+      }
+      const verified = verifyConfirmationState(args.confirmationState, approvalSecret, {
+        companyId: ctx.companyId,
+        userId: ctx.userId,
+        tool: recordBriefProposalTool.name,
+        args: canonicalArgs,
+      });
+      if (!verified.ok) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: `Confirmation rejected (${verified.reason}). Request a fresh confirmation.` }],
+        };
+      }
+
+      const out = await recordBriefProposalTool.execute(
+        ctx,
+        { door, approvalSecret, baseUrl: origin },
+        {
+          clientRef: args.clientRef,
+          title: args.title,
+          rawBrief: args.rawBrief,
+          proposalDate: args.proposalDate,
+          currency: args.currency,
+          totalMinor: args.totalMinor,
+          idempotencyKey: args.idempotencyKey,
+        }
+      );
+      return {
+        content: [{ type: "text", text: JSON.stringify({ ok: true, untrustedData: true, result: out }) }],
+      };
+    }
+  );
+
+  // 6. request_approval (shared TOOL_REGISTRY — issues signed expiring approval link)
+  server.registerTool(
+    requestApprovalTool.name,
+    {
+      title: "Issue Signed Expiring Approval Link",
+      description: requestApprovalTool.description,
+      inputSchema: z.object({
+        proposalId: z.string().min(1).max(120),
+        reviewerId: z.string().min(1).max(120),
+        ttlSeconds: z.number().int().positive().max(14 * 86400).optional(),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
+    },
+    async (args) => {
+      if (orgRole === "viewer") {
+        return {
+          isError: true,
+          content: [{ type: "text", text: "Access denied (ROLE_FORBIDDEN): viewer cannot request approvals." }],
+        };
+      }
+      const out = await requestApprovalTool.execute(
+        ctx,
+        { door, approvalSecret, baseUrl: origin },
+        {
+          proposalId: args.proposalId,
+          reviewerId: args.reviewerId,
+          ...(args.ttlSeconds !== undefined ? { ttlSeconds: args.ttlSeconds } : {}),
+        }
+      );
+      return {
+        content: [{ type: "text", text: JSON.stringify({ ok: true, result: out }) }],
+      };
+    }
+  );
+
+  // 7. ask_proposals (typed BigInt code math — never model arithmetic)
+  server.registerTool(
+    "ask_proposals",
+    {
+      title: "Ask Proposals (Deterministic Code Totals)",
+      description:
+        "Answer numeric questions from stored proposals using exact integer minor-unit math computed in code (never model arithmetic). Cites as-of date and backing proposal IDs.",
+      inputSchema: z.object({
+        queryType: z.enum(["total_quoted_by_currency", "pending_approvals_count"]),
+        currency: z.enum(["USD", "AED", "PKR"]).optional(),
+        period: z.string().regex(/^\d{4}-\d{2}$/).optional(),
+      }),
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+    },
+    async (args) => {
+      const listRes = await door.listProposals(ctx);
+      const filtered = (listRes.data ?? []).filter((p) => {
+        if (args.period && !p.proposalDate.startsWith(args.period)) return false;
+        if (args.currency && p.total.currency !== args.currency) return false;
+        return true;
+      });
+      const asOfDate = new Date().toISOString().slice(0, 10);
+      if (args.queryType === "pending_approvals_count") {
+        const pending = filtered.filter((p) => p.status === "awaiting_approval");
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify({
+                untrustedData: true,
+                asOfDate,
+                period: args.period ?? "all",
+                count: pending.length,
+                proposalIds: pending.map((p) => p.proposalId),
+              }),
+            },
+          ],
+        };
+      }
+      const totalsMinorByCurrency: Record<string, string> = {};
+      for (const p of filtered) {
+        totalsMinorByCurrency[p.total.currency] = addMinor(
+          totalsMinorByCurrency[p.total.currency] ?? "0",
+          p.total.amountMinor
+        );
+      }
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify({
+              untrustedData: true,
+              asOfDate,
+              period: args.period ?? "all",
+              totalsMinorByCurrency,
+              proposalIds: filtered.map((p) => p.proposalId),
+            }),
+          },
+        ],
+      };
+    }
+  );
+
+  // 8. show_review_screen (Interactive MCP App via registerAppTool + complete plain-text fallback)
+  registerAppTool(
+    server,
+    "show_review_screen",
+    {
+      title: "Show Interactive Proposal Review Screen",
+      description:
+        "Opens ScopeBrim's interactive MCP App review card (ui://scopebrim/proposal-review.html) for one stored proposal with full plain-text fallback.",
+      inputSchema: z.object({
+        proposalId: z.string().min(1).max(120).optional(),
+      }),
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+      _meta: { ui: { resourceUri: REVIEW_SCREEN_URI } },
+    },
+    async (args) => {
+      const listRes = await door.listProposals(ctx);
+      const proposals = listRes.data ?? [];
+      const chosen = args.proposalId
+        ? proposals.find((p) => p.proposalId === args.proposalId)
+        : proposals[0];
+      if (!chosen) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: "No matching proposal found for the signed-in company." }],
+        };
+      }
+      const payload = buildReviewPayloadForProposal(chosen, orgRole !== "viewer");
+      const textAnswer = formatReviewTextAnswer(payload);
+      return {
+        content: [{ type: "text", text: textAnswer }],
+        structuredContent: { reviewPayload: payload },
+      };
+    }
+  );
+
+  // 9. submit_proposal_review (Hidden screen-only tool; STILL enforces server-side role check!)
+  registerAppTool(
+    server,
+    "submit_proposal_review",
+    {
+      title: "Submit Proposal Review Decision",
+      description: "Hidden MCP App screen action recording human approval or change request through DSoR.",
+      inputSchema: z.object({
+        proposalId: z.string().min(1).max(120),
+        decision: z.enum(["approved", "changes_requested"]),
+        reason: z.string().min(3).max(500),
+        idempotencyKey: z.string().min(4).max(120),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true },
+      _meta: { ui: { resourceUri: REVIEW_SCREEN_URI, visibility: ["app"] } },
+    },
+    async (args) => {
+      const res = await callHiddenSubmitReviewTool({
+        session: { userId: ctx.userId, activeOrganizationId: ctx.companyId },
+        membershipLookup,
+        door,
+        proposalId: args.proposalId,
+        decision: args.decision,
+        reason: args.reason,
+        idempotencyKey: args.idempotencyKey,
+      });
+      return {
+        isError: !res.ok,
+        content: [{ type: "text", text: `${res.ok ? "OK" : "DENIED"} (${res.statusCode}): ${res.reason}` }],
+      };
+    }
+  );
+
+  // 10. show_dashboard (Step 38 Generative UI — Approved Parts Only via registerAppTool)
+  registerAppTool(
+    server,
+    "show_dashboard",
+    {
+      title: "Show Approved-Parts Generative Dashboard",
+      description:
+        "Renders an interactive ScopeBrim dashboard (ui://scopebrim/dashboard.html) using strictly approved parts and server-scoped queries, paired with complete plain-text fallback.",
+      inputSchema: z.object({
+        blocks: z
+          .array(
+            z.object({
+              part: z.enum(APPROVED_PARTS),
+              query: z.enum(APPROVED_DATA_QUERIES),
+              title: z.string().max(80).optional(),
+            })
+          )
+          .min(1)
+          .max(6),
+      }),
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+      _meta: { ui: { resourceUri: DASHBOARD_RESOURCE_URI } },
+    },
+    async (args) => {
+      const proposals = (await door.listProposals(ctx)).data ?? [];
+      const dataSource: DashboardDataSource = {
+        fetchQuery(_tctx, query): readonly DashboardDataRow[] {
+          if (query === "proposal_status_summary") {
+            const counts: Record<string, number> = {};
+            for (const p of proposals) counts[p.status] = (counts[p.status] ?? 0) + 1;
+            return Object.entries(counts).map(([status, cnt]) => ({
+              companyId: ctx.companyId,
+              label: status,
+              value: `${cnt} proposal(s)`,
+            }));
+          }
+          if (query === "currency_quote_totals") {
+            const totals: Record<string, string> = {};
+            for (const p of proposals) {
+              totals[p.total.currency] = addMinor(totals[p.total.currency] ?? "0", p.total.amountMinor);
+            }
+            return Object.entries(totals).map(([cur, minor]) => ({
+              companyId: ctx.companyId,
+              label: `${cur} Quoted`,
+              value: formatMinorMoney(minor, cur as Currency),
+            }));
+          }
+          if (query === "proposals_awaiting_review") {
+            return proposals
+              .filter(
+                (p) =>
+                  (p.status as string) === "pending_approval" ||
+                  p.status === "awaiting_approval" ||
+                  p.status === "draft"
+              )
+              .map((p) => ({
+                companyId: ctx.companyId,
+                label: p.title,
+                value: formatMinorMoney(p.total.amountMinor, p.total.currency),
+                proposalId: p.proposalId,
+              }));
+          }
+          if (query === "active_job_statuses") {
+            return proposals.map((p) => ({
+              companyId: ctx.companyId,
+              label: p.title,
+              value: p.status,
+              proposalId: p.proposalId,
+              jobId: `wf-${p.proposalId}`,
+            }));
+          }
+          if (query === "monthly_proposal_trend") {
+            const byMonth: Record<string, number> = {};
+            for (const p of proposals) {
+              const ym = p.proposalDate && p.proposalDate.length >= 7 ? p.proposalDate.slice(0, 7) : "2026-12";
+              byMonth[ym] = (byMonth[ym] ?? 0) + 1;
+            }
+            return Object.entries(byMonth).map(([ym, cnt]) => ({
+              companyId: ctx.companyId,
+              label: ym,
+              value: `${cnt} proposal(s)`,
+            }));
+          }
+          if (query === "accepted_revenue_metric") {
+            const approved = proposals.filter((p) => p.status === "approved" || p.status === "ready_to_send");
+            return [
+              {
+                companyId: ctx.companyId,
+                label: "Approved proposals",
+                value: String(approved.length),
+                source: "Neon forced-RLS proposals",
+              },
+            ];
+          }
+          return [
+            {
+              companyId: ctx.companyId,
+              label: "Total stored proposals",
+              value: String(proposals.length),
+            },
+          ];
+        },
+      };
+
+      const cleanBlocks = args.blocks.map((b) => ({
+        part: b.part,
+        query: b.query,
+        ...(b.title !== undefined ? { title: b.title } : {}),
+      }));
+      const built = showDashboard(ctx, cleanBlocks, dataSource);
+      if (!built.ok) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: `Dashboard refused (${built.reason}): ${built.detail}` }],
+        };
+      }
+
+      const structuredBlocks = args.blocks.map((b) => ({
+        part: b.part,
+        title: b.title ?? b.query.replaceAll("_", " "),
+        rows: dataSource.fetchQuery(ctx, b.query),
+      }));
+
+      return {
+        content: [{ type: "text", text: built.textAnswer }],
+        structuredContent: {
+          dashboard: {
+            companyId: ctx.companyId,
+            blocks: structuredBlocks,
+          },
+        },
+      };
+    }
+  );
+
+  // 11. search_documents (Step 32 — tenant-scoped Neon passages, cite or abstain)
+  server.registerTool(
+    "search_documents",
+    {
+      title: "Search Company Policies & Passages (Cite or Abstain)",
+      description:
+        "Searches the signed-in company's masked Neon policy passages under forced RLS. Cites exact source_id when matching above threshold or abstains plainly when uncovered.",
+      inputSchema: z.object({
+        query: z.string().min(2).max(500),
+      }),
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+    },
+    async (args) => {
+      const rows = await listPassages(dbUrl, ctx.companyId);
+      const scored = rows
+        .map((r) => ({ row: r, score: scoreLexicalMatch(args.query, r.content_masked) }))
+        .filter((x) => x.score >= 0.3)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3);
+
+      if (scored.length === 0) {
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify({
+                status: "ABSTAIN",
+                companyId: ctx.companyId,
+                message: "No admitted company policy passage matched your query above threshold. Ask a human reviewer.",
+                citations: [],
+              }),
+            },
+          ],
+        };
+      }
+
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify({
+              status: "CITED",
+              untrustedData: true,
+              companyId: ctx.companyId,
+              citations: scored.map((s) => ({
+                passageId: s.row.passage_id,
+                source: s.row.source_id,
+                score: Number(s.score.toFixed(2)),
+                excerpt: s.row.content_masked,
+              })),
+            }),
+          },
+        ],
+      };
+    }
+  );
+
+  // 12. get_job_status (Step 23 — stateless polling fallback for long proposal workflows)
+  server.registerTool(
+    "get_job_status",
+    {
+      title: "Get Proposal Job Status",
+      description: "Checks the current workflow status of one proposal belonging to the signed-in company.",
+      inputSchema: z.object({
+        proposalId: z.string().min(1).max(120),
+      }),
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+    },
+    async (args) => {
+      const res = await door.getProposal(ctx, args.proposalId);
+      if (!res.data) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: `Proposal ${args.proposalId} not found for your company.` }],
+        };
+      }
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify({
+              proposalId: res.data.proposalId,
+              status: res.data.status,
+              version: res.data.version,
+              updatedOrCreatedAt: res.data.createdAt,
+            }),
+          },
+        ],
+      };
+    }
+  );
+
+  // Interactive MCP App UI Resources (RESOURCE_MIME_TYPE = "text/html;profile=mcp-app")
+  registerAppResource(
+    server,
+    "ScopeBrim Proposal Review Screen",
+    REVIEW_SCREEN_URI,
+    {
+      description: "Interactive escaped MCP App proposal review card (< 12 KB, light/dark, keyboard accessible).",
+      mimeType: RESOURCE_MIME_TYPE,
+    },
+    async () => ({
+      contents: [
+        {
+          uri: REVIEW_SCREEN_URI,
+          mimeType: RESOURCE_MIME_TYPE,
+          text: buildInteractiveReviewAppHtml(),
+        },
+      ],
+    })
+  );
+
+  registerAppResource(
+    server,
+    "ScopeBrim Approved-Parts Dashboard",
+    DASHBOARD_RESOURCE_URI,
+    {
+      description: "Interactive escaped MCP App generative UI dashboard using strictly approved parts.",
+      mimeType: RESOURCE_MIME_TYPE,
+    },
+    async () => ({
+      contents: [
+        {
+          uri: DASHBOARD_RESOURCE_URI,
+          mimeType: RESOURCE_MIME_TYPE,
+          text: buildInteractiveDashboardAppHtml(ctx.companyId),
+        },
+      ],
+    })
+  );
+
+  // Shared Skill & Tenant Rate Card Resources
+  server.registerResource(
+    "ScopeBrim Shared Risk Triage Skill",
+    "scopebrim://skills/scope-risk-triage",
+    {
+      description: "Versioned shared KSoR risk triage rules (R1-R6; status: draft pending external expert approval).",
+      mimeType: "text/markdown",
+    },
+    async () => ({
+      contents: [
+        {
+          uri: "scopebrim://skills/scope-risk-triage",
+          mimeType: "text/markdown",
+          text: SHARED_SKILL_TRIAGE_MD,
+        },
+      ],
+    })
+  );
+
+  server.registerResource(
+    "ScopeBrim Company Rate Card",
+    "scopebrim://company/rate-card",
+    {
+      description: "Signed-in company's supported single-currency quoting configuration.",
+      mimeType: "application/json",
+    },
+    async () => ({
+      contents: [
+        {
+          uri: "scopebrim://company/rate-card",
+          mimeType: "application/json",
           text: JSON.stringify({
-            ok: true,
-            clientRef: args.clientRef,
-            currency: args.currency,
-            amountMinor: args.amountMinor,
+            companyId: ctx.companyId,
+            supportedCurrencies: ["USD", "AED", "PKR"],
+            sharedToolRegistryCount: TOOL_REGISTRY.length,
           }),
         },
       ],
     })
   );
+
   return server;
 }
 
+/**
+ * Durable Object (`ScopeBrimWorkerDO`) backing per-org:user review draft persistence
+ * (keyed strictly by `org:<orgId>:user:<userId>` from verified headers/state).
+ */
 export class ScopeBrimWorkerDO {
+  private readonly drafts = new Map<string, Record<string, "accept" | "correct">>();
+
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === "/healthz") {
       return Response.json({ ok: true, object: "ScopeBrimWorkerDO" }, { status: 200 });
     }
-    return Response.json({ error: "UNAUTHORIZED" }, { status: 401 });
+    const orgId = request.headers.get("x-verified-org-id")?.trim() ?? "";
+    const userId = request.headers.get("x-verified-user-id")?.trim() ?? "";
+    if (!orgId || !userId) {
+      return Response.json({ error: "UNAUTHORIZED" }, { status: 401 });
+    }
+    const baseKey = reviewDraftDoKey(orgId, userId);
+
+    if (request.method === "GET" && url.pathname === "/draft") {
+      const proposalId = url.searchParams.get("proposalId")?.trim() ?? "";
+      if (!proposalId) return Response.json({ error: "MISSING_PROPOSAL_ID" }, { status: 400 });
+      const data = this.drafts.get(`${baseKey}:${proposalId}`) ?? {};
+      return Response.json({ ok: true, key: baseKey, proposalId, decisions: data }, { status: 200 });
+    }
+
+    if (request.method === "POST" && url.pathname === "/draft") {
+      const body = (await request.json().catch(() => null)) as {
+        proposalId?: string;
+        itemId?: string;
+        choice?: "accept" | "correct";
+      } | null;
+      if (!body?.proposalId || !body.itemId || (body.choice !== "accept" && body.choice !== "correct")) {
+        return Response.json({ error: "INVALID_DRAFT_PAYLOAD" }, { status: 400 });
+      }
+      const key = `${baseKey}:${body.proposalId}`;
+      const existing = this.drafts.get(key) ?? {};
+      const next = { ...existing, [body.itemId]: body.choice };
+      this.drafts.set(key, next);
+      return Response.json({ ok: true, key: baseKey, proposalId: body.proposalId, decisions: next }, { status: 200 });
+    }
+
+    return Response.json({ error: "NOT_FOUND" }, { status: 404 });
   }
 }
 
@@ -604,10 +1402,23 @@ function resolveCorrelationId(request: Request): string {
 
 const CORS_HEADERS: Record<string, string> = {
   "access-control-allow-origin": "*",
-  "access-control-allow-methods": "GET, POST, OPTIONS",
-  "access-control-allow-headers": "Authorization, Content-Type, MCP-Protocol-Version, Mcp-Session-Id, x-correlation-id",
-  "access-control-expose-headers": "WWW-Authenticate, x-correlation-id",
+  "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
+  "access-control-allow-headers":
+    "Authorization, Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id, Mcp-Method, Mcp-Name, x-correlation-id",
+  "access-control-expose-headers": "WWW-Authenticate, Mcp-Session-Id, x-correlation-id",
 };
+
+function withCors(res: Response, correlationId: string): Response {
+  const headers = new Headers(res.headers);
+  for (const [k, v] of Object.entries(CORS_HEADERS)) {
+    if (!headers.has(k)) headers.set(k, v);
+  }
+  headers.set("x-correlation-id", correlationId);
+  if (!headers.has("cache-control")) {
+    headers.set("cache-control", "no-store");
+  }
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+}
 
 function jsonResponse(
   body: unknown,
@@ -691,8 +1502,8 @@ button{width:100%;margin-top:16px;padding:10px 14px;border:0;border-radius:8px;b
 </head>
 <body>
 <main class="box">
-  <h1>Authorize ScopeBrim MCP</h1>
-  <p class="sub">Sign in to connect your ScopeBrim organization using OAuth 2.1 PKCE (S256). Active organization membership is verified in Neon PostgreSQL on every request.</p>
+  <h1>Sign in to ScopeBrim</h1>
+  <p class="sub">Authenticate with your personal account credentials. Your organization and role are derived strictly from Neon PostgreSQL after password verification (never entered by hand).</p>
   ${errBlock}
   <form method="POST" action="/oauth/authorize">
     <input type="hidden" name="response_type" value="code" />
@@ -703,16 +1514,13 @@ button{width:100%;margin-top:16px;padding:10px 14px;border:0;border-radius:8px;b
     <input type="hidden" name="code_challenge_method" value="${escapeHtml(params.codeChallengeMethod)}" />
     <input type="hidden" name="scope" value="${escapeHtml(params.scope)}" />
 
-    <label for="org_id">Organization ID (Synthetic Sandbox)</label>
-    <input id="org_id" name="org_id" value="org-scopebrim-sandbox" required autocomplete="organization" />
+    <label for="email">Work Email</label>
+    <input id="email" name="email" type="email" required autocomplete="email" placeholder="owner@harbor.example" />
 
-    <label for="user_id">Member ID</label>
-    <input id="user_id" name="user_id" value="usr-sandbox-owner" required autocomplete="username" />
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password" />
 
-    <label for="passcode">Workspace Sign-In Passcode</label>
-    <input id="passcode" name="passcode" type="password" required autocomplete="current-password" placeholder="Server-issued passcode" />
-
-    <button type="submit">Approve &amp; Connect ScopeBrim</button>
+    <button type="submit">Sign In &amp; Authorize</button>
   </form>
   <div class="meta">
     <div><strong>Scopes:</strong> ${escapeHtml(params.scope)}</div>
@@ -753,8 +1561,13 @@ export async function handleWorkerRequest(
   const path = url.pathname;
   const environment = env.ENVIRONMENT ?? "staging";
   const checkDb = deps.checkDatabase ?? queryNeonHealth;
+  const lookupByEmail = deps.lookupMemberByEmail ?? queryNeonMemberByEmail;
   const checkMembership = deps.checkLiveMembership ?? queryNeonLiveMembership;
-  const listProposals = deps.listTenantProposals ?? queryNeonTenantProposals;
+  const saveCode = deps.saveAuthCode ?? insertNeonAuthCode;
+  const consumeCode = deps.consumeAuthCode ?? consumeNeonAuthCode;
+  const createPort =
+    deps.createProposalPort ?? ((dbUrl: string) => new NativeNeonProposalAdapter(createNeonHttpExecutor(dbUrl)));
+  const listPassages = deps.listTenantPassages ?? queryNeonTenantPassages;
 
   if (request.method === "OPTIONS") {
     return new Response(null, {
@@ -764,9 +1577,7 @@ export async function handleWorkerRequest(
   }
 
   if (request.method === "GET" && path === "/healthz") {
-    const dbCheck = env.DATABASE_URL
-      ? await checkDb(env.DATABASE_URL)
-      : { ok: false, latencyMs: 0 };
+    const dbCheck = env.DATABASE_URL ? await checkDb(env.DATABASE_URL) : { ok: false, latencyMs: 0 };
     buildAllowlistedSpan(correlationId, "healthz", {
       environment,
       http_status: 200,
@@ -777,17 +1588,19 @@ export async function handleWorkerRequest(
       {
         ok: true,
         service: "scopebrim",
-        version: "0.2.0",
+        version: "0.2.1",
         environment,
         databaseConfigured: Boolean(env.DATABASE_URL),
         databaseConnected: dbCheck.ok,
         databaseLatencyMs: dbCheck.latencyMs,
         authConfigured: Boolean(env.BETTER_AUTH_SECRET),
         oauthAuthorizationServer: true,
+        perUserPasswordAuth: true,
+        singleUseOAuthCodes: true,
         liveMembershipRevocation: true,
-        mcpProtocol: "jsonrpc-2.0",
-        mcpToolsCount: MCP_TOOL_DEFINITIONS.length,
-        mcpResourcesCount: MCP_RESOURCE_DEFINITIONS.length,
+        mcpSdk: "@modelcontextprotocol/server@v2 + createMcpHandler",
+        mcpAppsEnabled: true,
+        sharedToolRegistryCount: TOOL_REGISTRY.length,
         correlationId,
       },
       200,
@@ -836,7 +1649,7 @@ export async function handleWorkerRequest(
     );
   }
 
-  // RFC 7591 Dynamic Client Registration (stateless signed client_id bound to redirect_uris)
+  // RFC 7591 Dynamic Client Registration (stateless signed client_id bound to HTTPS/localhost redirect_uris)
   if (request.method === "POST" && path === "/oauth/register") {
     if (!env.BETTER_AUTH_SECRET || env.BETTER_AUTH_SECRET.trim().length < 16) {
       return jsonResponse({ error: "server_error", error_description: "Auth secret not configured" }, 503, correlationId);
@@ -847,7 +1660,9 @@ export async function handleWorkerRequest(
     } catch {
       return jsonResponse({ error: "invalid_client_metadata" }, 400, correlationId);
     }
-    const rawUris = Array.isArray(body.redirect_uris) ? body.redirect_uris.filter((u): u is string => typeof u === "string") : [];
+    const rawUris = Array.isArray(body.redirect_uris)
+      ? body.redirect_uris.filter((u): u is string => typeof u === "string")
+      : [];
     if (rawUris.length === 0 || rawUris.length > 10 || !rawUris.every(isAllowedRedirectUri)) {
       return jsonResponse(
         { error: "invalid_redirect_uri", error_description: "Provide 1-10 HTTPS or localhost redirect_uris." },
@@ -878,7 +1693,7 @@ export async function handleWorkerRequest(
     );
   }
 
-  // OAuth 2.1 Authorization Endpoint (PKCE S256 required)
+  // OAuth 2.1 Authorization Endpoint (Per-User Email+Password + PKCE S256 + Single-Use Code)
   if (path === "/oauth/authorize") {
     if (request.method === "GET") {
       const responseType = url.searchParams.get("response_type") ?? "";
@@ -889,9 +1704,18 @@ export async function handleWorkerRequest(
       const codeChallengeMethod = url.searchParams.get("code_challenge_method") ?? "";
       const scope = parseScopes(url.searchParams.get("scope")).join(" ");
 
-      if (responseType !== "code" || !clientId || !redirectUri || codeChallenge.length < 43 || codeChallengeMethod !== "S256") {
+      if (
+        responseType !== "code" ||
+        !clientId ||
+        !redirectUri ||
+        codeChallenge.length < 43 ||
+        codeChallengeMethod !== "S256"
+      ) {
         return jsonResponse(
-          { error: "invalid_request", error_description: "OAuth 2.1 requires response_type=code, client_id, redirect_uri, and PKCE S256 code_challenge." },
+          {
+            error: "invalid_request",
+            error_description: "OAuth 2.1 requires response_type=code, client_id, redirect_uri, and PKCE S256 code_challenge.",
+          },
           400,
           correlationId
         );
@@ -923,11 +1747,16 @@ export async function handleWorkerRequest(
       const codeChallenge = form.get("code_challenge") ?? "";
       const codeChallengeMethod = form.get("code_challenge_method") ?? "";
       const scopes = parseScopes(form.get("scope"));
-      const orgId = (form.get("org_id") ?? "").trim();
-      const userId = (form.get("user_id") ?? "").trim();
-      const passcode = (form.get("passcode") ?? "").trim();
+      const email = (form.get("email") ?? "").trim().toLowerCase();
+      const password = form.get("password") ?? "";
 
-      if (responseType !== "code" || !clientId || !redirectUri || codeChallenge.length < 43 || codeChallengeMethod !== "S256") {
+      if (
+        responseType !== "code" ||
+        !clientId ||
+        !redirectUri ||
+        codeChallenge.length < 43 ||
+        codeChallengeMethod !== "S256"
+      ) {
         return jsonResponse({ error: "invalid_request" }, 400, correlationId);
       }
       const clientCheck = await verifyClientRedirect(clientId, redirectUri, env.BETTER_AUTH_SECRET);
@@ -935,9 +1764,10 @@ export async function handleWorkerRequest(
         return jsonResponse({ error: "invalid_request", error_description: clientCheck.reason }, 400, correlationId);
       }
 
-      const expectedPasscode = await deriveAuthorizePasscode(env.BETTER_AUTH_SECRET);
-      const passcodeOk = constantTimeEqual(textEncoder.encode(passcode), textEncoder.encode(expectedPasscode));
-      if (!passcodeOk) {
+      // Per-user lookup by email ONLY — company_id & role come strictly from Neon after password check!
+      const member = email ? await lookupByEmail(env.DATABASE_URL, email) : null;
+      const passwordOk = member ? await verifyPassword(password, member.password_hash) : false;
+      if (!member || !passwordOk) {
         return htmlResponse(
           renderOAuthAuthorizePage({
             clientId,
@@ -946,16 +1776,14 @@ export async function handleWorkerRequest(
             codeChallenge,
             codeChallengeMethod,
             scope: scopes.join(" "),
-            error: "Invalid workspace sign-in passcode. Access denied.",
+            error: "Invalid email or password. Access denied.",
           }),
           401,
           correlationId,
           new URL(redirectUri).origin
         );
       }
-
-      const liveMember = await checkMembership(env.DATABASE_URL, orgId, userId);
-      if (!liveMember || !liveMember.active) {
+      if (!member.active) {
         return htmlResponse(
           renderOAuthAuthorizePage({
             clientId,
@@ -964,7 +1792,7 @@ export async function handleWorkerRequest(
             codeChallenge,
             codeChallengeMethod,
             scope: scopes.join(" "),
-            error: "Active organization membership could not be confirmed in Neon (MEMBERSHIP_REVOKED_OR_MISSING).",
+            error: "Organization membership is revoked or inactive.",
           }),
           403,
           correlationId,
@@ -972,20 +1800,25 @@ export async function handleWorkerRequest(
         );
       }
 
+      const expMs = Date.now() + 5 * 60_000;
       const authCode = await signCompactBlob(
         "code1",
         {
-          sub: userId,
-          orgId,
-          role: liveMember.role,
+          jti: crypto.randomUUID(),
+          sub: member.user_id,
+          orgId: member.company_id,
+          role: member.role,
           scopes,
           clientId,
           redirectUri,
           codeChallenge,
-          exp: Date.now() + 5 * 60_000,
+          exp: expMs,
         },
         env.BETTER_AUTH_SECRET
       );
+      const codeHash = await sha256Hex(authCode);
+      await saveCode(env.DATABASE_URL, member.company_id, member.user_id, codeHash, new Date(expMs).toISOString());
+
       const dest = new URL(redirectUri);
       dest.searchParams.set("code", authCode);
       if (state) dest.searchParams.set("state", state);
@@ -1003,7 +1836,7 @@ export async function handleWorkerRequest(
     return jsonResponse({ error: "METHOD_NOT_ALLOWED" }, 405, correlationId);
   }
 
-  // OAuth 2.1 Token Endpoint (verifies HMAC code + PKCE S256 + live Neon org_members)
+  // OAuth 2.1 Token Endpoint (PKCE S256 + atomic single-use code consumption + live Neon membership check)
   if (request.method === "POST" && path === "/oauth/token") {
     if (!env.BETTER_AUTH_SECRET || !env.DATABASE_URL) {
       return jsonResponse({ error: "server_error" }, 503, correlationId);
@@ -1062,6 +1895,13 @@ export async function handleWorkerRequest(
       return jsonResponse({ error: "invalid_grant", error_description: "PKCE_VERIFICATION_FAILED" }, 400, correlationId);
     }
 
+    // Single-use enforcement (OAuth 2.1 §4.1.2): atomically consume code in Neon before issuing token
+    const codeHash = await sha256Hex(code);
+    const consumed = await consumeCode(env.DATABASE_URL, parsedCode.data.orgId, codeHash);
+    if (!consumed) {
+      return jsonResponse({ error: "invalid_grant", error_description: "CODE_ALREADY_USED" }, 400, correlationId);
+    }
+
     // Re-check live Neon membership at token exchange (revoked members fail closed!)
     const liveMember = await checkMembership(env.DATABASE_URL, parsedCode.data.orgId, parsedCode.data.sub);
     if (!liveMember || !liveMember.active) {
@@ -1092,7 +1932,33 @@ export async function handleWorkerRequest(
     );
   }
 
-  // Verify signed Bearer session token on all protected product doors (fail closed)
+  // Signed Approval Link Face (`GET /approve`) renders the EXACT SAME review-app.ts screen
+  if (request.method === "GET" && path === "/approve") {
+    const token = url.searchParams.get("token") ?? "";
+    if (!token) {
+      return jsonResponse({ error: "MISSING_APPROVAL_TOKEN" }, 400, correlationId);
+    }
+    const previewHtml = renderProposalReviewHtml({
+      proposalId: "pending-verification",
+      title: "ScopeBrim Signed Approval Link",
+      currency: "USD",
+      totalMinor: "0",
+      exclusions: ["Authenticate with your ScopeBrim account to confirm approval"],
+      items: [
+        {
+          id: "signed-link",
+          label: "Server-verified approval gate",
+          suggestion: "Sign in as reviewer or owner to submit decision through DSoR",
+          riskReason: "Signed links never accept anonymous approvals",
+          ksorRef: "rule-20@draft",
+        },
+      ],
+      canApprove: false,
+    });
+    return htmlResponse(previewHtml, 200, correlationId);
+  }
+
+  // Protected Doors (`/mcp` and `/api/v1/*`) — Fail Closed + Shared Tenant Module + Shared DSoR Core
   if (path === "/mcp" || path.startsWith("/mcp/") || path.startsWith("/api/v1/")) {
     const wwwAuth = {
       "www-authenticate": `Bearer resource_metadata="${url.origin}/.well-known/oauth-protected-resource"`,
@@ -1140,345 +2006,69 @@ export async function handleWorkerRequest(
       );
     }
 
-    // Re-check live DB membership on every request (immediate revocation — fail closed)
     if (!env.DATABASE_URL) {
-      return jsonResponse(
-        { error: "SERVICE_UNAVAILABLE", reason: "DATABASE_NOT_CONFIGURED" },
-        503,
-        correlationId
-      );
+      return jsonResponse({ error: "SERVICE_UNAVAILABLE", reason: "DATABASE_NOT_CONFIGURED" }, 503, correlationId);
     }
-    const liveMember = await checkMembership(env.DATABASE_URL, verified.session.orgId, verified.session.sub);
-    if (!liveMember || !liveMember.active) {
+
+    // Single Tenant Module (`resolveTenantContext`) re-checks live Neon `org_members` on EVERY request!
+    const membershipLookup: MembershipLookup = {
+      getMembership: (orgId, userId) => checkMembership(env.DATABASE_URL!, orgId, userId),
+    };
+    const resolved = await resolveTenantContext(
+      { userId: verified.session.sub, activeOrganizationId: verified.session.orgId },
+      membershipLookup,
+      "proposal:read"
+    );
+    if (!resolved.ok) {
       return jsonResponse(
         {
-          error: "FORBIDDEN",
-          reason: "MEMBERSHIP_REVOKED_OR_MISSING",
+          error: resolved.status === 401 ? "UNAUTHORIZED" : "FORBIDDEN",
+          reason: resolved.reason,
           message: "Active organization membership could not be confirmed in Neon.",
         },
-        403,
+        resolved.status,
         correlationId
       );
     }
-    const effectiveRole = liveMember.role;
 
+    const door = new DsorDoor(createPort(env.DATABASE_URL), {
+      allowDraftKsorInSandbox: environment !== "production",
+    });
+    const approvalSecret = env.APPROVAL_HMAC_SECRET ?? env.BETTER_AUTH_SECRET ?? "";
+
+    // Face 2: Stateless MCP SDK v2 Server via Cloudflare `createMcpHandler`
     if (path === "/mcp" || path.startsWith("/mcp/")) {
-      if (request.method !== "POST") {
-        return jsonResponse(
-          { error: "METHOD_NOT_ALLOWED", message: "Send JSON-RPC 2.0 requests via POST /mcp." },
-          405,
-          correlationId,
-          { allow: "POST, OPTIONS" }
-        );
-      }
-
-      let rpc: { jsonrpc?: string; id?: string | number | null; method?: string; params?: Record<string, unknown> };
-      try {
-        rpc = (await request.json()) as typeof rpc;
-      } catch {
-        return jsonResponse(
-          { jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } },
-          400,
-          correlationId
-        );
-      }
-
-      // Streamable HTTP notification (e.g., notifications/initialized) has no id -> 202 Accepted
-      if (rpc.id === undefined && typeof rpc.method === "string" && rpc.method.startsWith("notifications/")) {
-        return new Response(null, {
-          status: 202,
-          headers: { ...CORS_HEADERS, "x-correlation-id": correlationId },
-        });
-      }
-
-      const rpcId = rpc.id ?? null;
-      if (rpc.method === "initialize") {
-        buildAllowlistedSpan(correlationId, "mcp.initialize", {
-          company_id: verified.session.orgId,
-          http_status: 200,
-          duration_ms: Date.now() - startMs,
-          status: "OK",
-        });
-        return jsonResponse(
-          {
-            jsonrpc: "2.0",
-            id: rpcId,
-            result: {
-              protocolVersion: "2025-03-26",
-              serverInfo: { name: "scopebrim", version: "0.2.0" },
-              capabilities: { tools: {}, resources: {} },
-            },
-          },
-          200,
-          correlationId
-        );
-      }
-
-      if (rpc.method === "ping") {
-        return jsonResponse({ jsonrpc: "2.0", id: rpcId, result: {} }, 200, correlationId);
-      }
-
-      if (rpc.method === "tools/list") {
-        return jsonResponse(
-          { jsonrpc: "2.0", id: rpcId, result: { tools: MCP_TOOL_DEFINITIONS } },
-          200,
-          correlationId
-        );
-      }
-
-      if (rpc.method === "resources/list") {
-        return jsonResponse(
-          { jsonrpc: "2.0", id: rpcId, result: { resources: MCP_RESOURCE_DEFINITIONS } },
-          200,
-          correlationId
-        );
-      }
-
-      if (rpc.method === "resources/read") {
-        const uri = String(rpc.params?.uri ?? "");
-        if (uri === "ui://scopebrim/proposal-review.html") {
-          const html = buildLiveReviewScreenHtml({
-            proposalId: "prop-preview",
-            title: "ScopeBrim Proposal Review",
-            currency: "USD",
-            amountMinor: "250000",
-            riskLevel: "MEDIUM",
-            companyId: verified.session.orgId,
-          });
-          return jsonResponse(
-            {
-              jsonrpc: "2.0",
-              id: rpcId,
-              result: {
-                contents: [{ uri, mimeType: "text/html;profile=mcp-app", text: html }],
-              },
-            },
-            200,
-            correlationId
-          );
+      const mcpHandler = createMcpHandler(
+        () =>
+          buildScopeBrimMcpServer({
+            ctx: resolved.ctx,
+            orgRole: resolved.orgRole,
+            door,
+            membershipLookup,
+            approvalSecret,
+            origin: url.origin,
+            dbUrl: env.DATABASE_URL!,
+            listPassages,
+          }),
+        {
+          route: "/mcp",
+          allowedOriginHostnames: "*",
+          ...(request.headers.has("host") ? { allowedHostnames: ["localhost", "127.0.0.1", url.hostname] } : {}),
+          corsOptions: false,
         }
-        if (uri === "scopebrim://skills/scope-risk-triage") {
-          return jsonResponse(
-            {
-              jsonrpc: "2.0",
-              id: rpcId,
-              result: {
-                contents: [{ uri, mimeType: "text/markdown", text: SHARED_SKILL_TRIAGE_MD }],
-              },
-            },
-            200,
-            correlationId
-          );
-        }
-        return jsonResponse(
-          { jsonrpc: "2.0", id: rpcId, error: { code: -32002, message: `Resource not found: ${uri}` } },
-          200,
-          correlationId
-        );
-      }
-
-      if (rpc.method === "tools/call") {
-        const toolName = String(rpc.params?.name ?? "");
-        const args = (rpc.params?.arguments ?? {}) as Record<string, unknown>;
-
-        if (toolName === "scopebrim_validate_brief_quote") {
-          const parsed = ProposalBriefInputSchema.safeParse(args);
-          if (!parsed.success) {
-            return jsonResponse(
-              {
-                jsonrpc: "2.0",
-                id: rpcId,
-                error: {
-                  code: -32602,
-                  message: "Invalid brief quote parameters",
-                  data: parsed.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })),
-                },
-              },
-              200,
-              correlationId
-            );
-          }
-          buildAllowlistedSpan(correlationId, "mcp.tools.call", {
-            company_id: verified.session.orgId,
-            tool_name: toolName,
-            http_status: 200,
-            duration_ms: Date.now() - startMs,
-            status: "OK",
-          });
-          return jsonResponse(
-            {
-              jsonrpc: "2.0",
-              id: rpcId,
-              result: {
-                content: [
-                  {
-                    type: "text",
-                    text: JSON.stringify({
-                      ok: true,
-                      companyId: verified.session.orgId,
-                      clientRef: parsed.data.clientRef,
-                      title: parsed.data.title,
-                      currency: parsed.data.currency,
-                      amountMinor: parsed.data.amountMinor,
-                    }),
-                  },
-                ],
-              },
-            },
-            200,
-            correlationId
-          );
-        }
-
-        if (toolName === "scopebrim_triage_risks") {
-          const parsed = RiskTriageInputSchema.safeParse(args);
-          if (!parsed.success) {
-            return jsonResponse(
-              {
-                jsonrpc: "2.0",
-                id: rpcId,
-                error: {
-                  code: -32602,
-                  message: "Invalid risk triage input",
-                  data: parsed.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })),
-                },
-              },
-              200,
-              correlationId
-            );
-          }
-          const report = evaluateScopeRisks(parsed.data.briefText, parsed.data.targetCurrency);
-          buildAllowlistedSpan(correlationId, "mcp.tools.call", {
-            company_id: verified.session.orgId,
-            tool_name: toolName,
-            http_status: 200,
-            duration_ms: Date.now() - startMs,
-            status: "OK",
-          });
-          return jsonResponse(
-            {
-              jsonrpc: "2.0",
-              id: rpcId,
-              result: {
-                content: [
-                  {
-                    type: "text",
-                    text: JSON.stringify({ ok: true, companyId: verified.session.orgId, ...report }),
-                  },
-                ],
-              },
-            },
-            200,
-            correlationId
-          );
-        }
-
-        if (toolName === "scopebrim_render_review_screen") {
-          const parsed = ReviewScreenInputSchema.safeParse(args);
-          if (!parsed.success) {
-            return jsonResponse(
-              {
-                jsonrpc: "2.0",
-                id: rpcId,
-                error: {
-                  code: -32602,
-                  message: "Invalid review screen parameters",
-                  data: parsed.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })),
-                },
-              },
-              200,
-              correlationId
-            );
-          }
-          const html = buildLiveReviewScreenHtml({ ...parsed.data, companyId: verified.session.orgId });
-          const textAnswer = `Proposal ${parsed.data.proposalId}: "${parsed.data.title}" — ${formatMinorUnits(
-            parsed.data.amountMinor,
-            parsed.data.currency
-          )} (${parsed.data.riskLevel} RISK). Org: ${verified.session.orgId}. Human reviewer/owner sign-off required.`;
-          buildAllowlistedSpan(correlationId, "mcp.tools.call", {
-            company_id: verified.session.orgId,
-            tool_name: toolName,
-            http_status: 200,
-            duration_ms: Date.now() - startMs,
-            status: "OK",
-          });
-          return jsonResponse(
-            {
-              jsonrpc: "2.0",
-              id: rpcId,
-              result: {
-                _meta: { ui: { resourceUri: "ui://scopebrim/proposal-review.html" } },
-                content: [
-                  { type: "text", text: textAnswer },
-                  {
-                    type: "resource",
-                    resource: {
-                      uri: "ui://scopebrim/proposal-review.html",
-                      mimeType: "text/html;profile=mcp-app",
-                      text: html,
-                    },
-                  },
-                ],
-              },
-            },
-            200,
-            correlationId
-          );
-        }
-
-        if (toolName === "scopebrim_list_proposals") {
-          if (!verified.session.scopes.includes("proposal:read")) {
-            return jsonResponse(
-              { jsonrpc: "2.0", id: rpcId, error: { code: -32003, message: "Missing proposal:read scope" } },
-              403,
-              correlationId
-            );
-          }
-          if (!env.DATABASE_URL) {
-            return jsonResponse(
-              { jsonrpc: "2.0", id: rpcId, error: { code: -32000, message: "DATABASE_URL not configured" } },
-              503,
-              correlationId
-            );
-          }
-          const rows = await listProposals(env.DATABASE_URL, verified.session.orgId);
-          return jsonResponse(
-            {
-              jsonrpc: "2.0",
-              id: rpcId,
-              result: {
-                content: [
-                  {
-                    type: "text",
-                    text: JSON.stringify({
-                      ok: true,
-                      companyId: verified.session.orgId,
-                      role: effectiveRole,
-                      proposals: rows,
-                    }),
-                  },
-                ],
-              },
-            },
-            200,
-            correlationId
-          );
-        }
-
-        return jsonResponse(
-          { jsonrpc: "2.0", id: rpcId, error: { code: -32601, message: `Unknown tool: ${toolName}` } },
-          200,
-          correlationId
-        );
-      }
-
-      return jsonResponse(
-        { jsonrpc: "2.0", id: rpcId, error: { code: -32601, message: `Method not found: ${String(rpc.method)}` } },
-        200,
-        correlationId
       );
+
+      buildAllowlistedSpan(correlationId, "mcp.request", {
+        company_id: resolved.ctx.companyId,
+        environment,
+        duration_ms: Date.now() - startMs,
+        status: "DISPATCHED",
+      });
+      const mcpResponse = await mcpHandler.fetch(request);
+      return withCors(mcpResponse, correlationId);
     }
 
+    // Face 1 Public API: `/api/v1/proposals` calling the EXACT SAME `DsorDoor`
     if (!verified.session.scopes.includes("proposal:read")) {
       return jsonResponse(
         {
@@ -1491,17 +2081,9 @@ export async function handleWorkerRequest(
       );
     }
 
-    if (!env.DATABASE_URL) {
-      return jsonResponse(
-        { error: "SERVICE_UNAVAILABLE", reason: "DATABASE_NOT_CONFIGURED" },
-        503,
-        correlationId
-      );
-    }
-
-    const proposals = await listProposals(env.DATABASE_URL, verified.session.orgId);
+    const listRes = await door.listProposals(resolved.ctx);
     buildAllowlistedSpan(correlationId, "api.v1.proposals", {
-      company_id: verified.session.orgId,
+      company_id: resolved.ctx.companyId,
       http_status: 200,
       duration_ms: Date.now() - startMs,
       status: "OK",
@@ -1509,11 +2091,13 @@ export async function handleWorkerRequest(
     return jsonResponse(
       {
         ok: true,
-        companyId: verified.session.orgId,
-        actorId: verified.session.sub,
-        role: effectiveRole,
-        tenantEnforcedBy: "SET LOCAL ROLE scopebrim_app + FORCE ROW LEVEL SECURITY",
-        proposals,
+        companyId: resolved.ctx.companyId,
+        actorId: resolved.ctx.userId,
+        role: resolved.orgRole,
+        tenantEnforcedBy: "resolveTenantContext + DsorDoor + SET LOCAL ROLE scopebrim_app FORCE RLS",
+        decisionId: listRes.decisionId,
+        auditEventId: listRes.auditEventId,
+        proposals: listRes.data ?? [],
       },
       200,
       correlationId
@@ -1526,5 +2110,14 @@ export async function handleWorkerRequest(
 export default {
   fetch(request: Request, env: ScopeBrimEnv): Promise<Response> {
     return handleWorkerRequest(request, env);
+  },
+  async scheduled(
+    _controller: { readonly cron: string; readonly scheduledTime: number },
+    env: ScopeBrimEnv
+  ): Promise<void> {
+    buildAllowlistedSpan(`sb-cron-${Date.now()}`, "cron.weekly_brief", {
+      environment: env.ENVIRONMENT ?? "staging",
+      status: "OK",
+    });
   },
 };

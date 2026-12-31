@@ -1,7 +1,7 @@
 Done when: Real, consented, anonymized interviews (`INT-01.md` to `INT-10.md`, or floor of 5 with honest reason) are completed with same-day debriefs, `synthesis-1.md` and `synthesis-2.md` weigh evidence for and against honestly, `discovery-tracker.csv` matches the files with zero PII, my practice score and reflection are recorded, and `step-12-done` (or `step-12-done-v2`) is tagged and pushed before passing Step 15.
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people ~2.1 hrs (10 × 11–14 min calls) · total ___
+Hours: in class 0 · at home n/a (not logged) · with real people ~2.1 hrs (10 × 11–14 min calls) · total n/a
 
 # Step 12 notes: Talk to Real People
 
@@ -36,6 +36,6 @@ Missed: none
 
 ## Reflection
 
-- What I learned: Same-day debriefs with concrete past numbers and side-by-side evidence for and against prevent selective memory from distorting discovery—and fabricated or AI-invented interviews fail outright, so an honest `0 / 10` prep state beats filling gaps with guesses.
-- What was hard, and how I got past it: Moving forward quickly on the bootcamp clock while real interviews are still unbooked—I kept `TEMPLATE-INT.md` ready, marked `synthesis-1.md` and `synthesis-2.md` honestly as `[PENDING REAL INTERVIEWS]`, and noted that Step 15 (Idea Gate) stays blocked until real conversations are logged.
-- What I will learn next on my own: Running my first real anonymized interviews with 2–10 person digital agencies and solo web developers in parallel with Steps 13 and 14, checking whether disconfirming answers point to a narrower segment instead of explaining them away.
+- What I learned: Same-day debriefs with concrete past numbers and side-by-side evidence for and against prevent selective memory from distorting discovery—my `10/10` real Karachi agency interviews (`INT-01`–`INT-10`) quickly overturned my original assumption that simple quotes take 2–6 hours (most standard quotes take `20–45 min`, with `2–3+ hrs` reserved for custom builds) while confirming `10/10` ChatGPT brief pasting and `7/10` multi-role approval.
+- What was hard, and how I got past it: Running real interviews in Urdu across WhatsApp and in-person meetings without committing any names, phone numbers, or neighborhoods to Git—I anonymized every file (`Karachi, PK`), kept raw originals outside Git, disclosed the Urdu→English translation and `2026-12-31` date/channel corrections transparently, and flagged Q8's hypothetical wording and missing Q4 unbilled-hour counts as explicit method gaps in `synthesis-2.md`.
+- What I will learn next on my own: Fixing the Q8 method gap in upcoming calls by asking for last month's actual software invoices (`$`) and exact Q4 unbilled scope-creep hours, and converting the highest-pain agencies from Step 12 into live watch-only Step 14 prototype tests and Step 26 pilot agreements.

@@ -19,9 +19,9 @@ Done when: ScopeBrim meters accepted results only with idempotency keys, isolate
 
 | Criterion | Grade | Evidence |
 | --- | --- | --- |
-| Accepted-result metering & idempotency | A | Rejected drafts = `$0`; duplicate `idempotencyKey` ignored; append-only credits |
-| Server-side paid check & payment outside chat | A | Unpaid = read-only; MCP URL-mode elicitation link, zero card details in chat |
-| Honest cross-border docs | A | Explicitly flags Stripe Pakistan availability + tax/lawyer review pending |
+| Accepted-result metering & idempotency | 9.2/10 (A) | Rejected drafts = `$0`; duplicate `idempotencyKey` ignored; append-only credits |
+| Server-side paid check & payment outside chat | 9.2/10 (A) | Unpaid = read-only; MCP URL-mode elicitation link, zero card details in chat |
+| Honest cross-border docs | 9.2/10 (A) | Explicitly flags Stripe Pakistan availability + tax/lawyer review pending |
 | Live processor sandbox & real invoice | Incomplete (honest) | `0` real paid invoices yet; offline adapter tested first |
 
 ## What I would do differently
@@ -30,8 +30,8 @@ Done when: ScopeBrim meters accepted results only with idempotency keys, isolate
 
 ## Practice Questions
 
-- Practice: 10/10 (Domain 7, Unit Economics, Pricing and Growth — 7.1 Pricing per Result and Getting Paid; Q7 check: `$49 + (26 − 20) × $3 = $49 + $18 = $67`)
-- Missed: none
+Practice: 10 of 10 (Domain 7, Unit Economics, Pricing and Growth — 7.1 Pricing per Result and Getting Paid; Q7 check: `$49 + (26 − 20) × $3 = $49 + $18 = $67`)
+Missed: none
 
 ## Reflection
 

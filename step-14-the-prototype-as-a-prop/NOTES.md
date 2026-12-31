@@ -1,7 +1,7 @@
 Done when: `venture/docs/solution-concept.md` defines the one core interaction and is updated to v2 from `P-01`–`P-05` feedback; `venture/prototype/` runs offline from its README with synthetic data only (no auth, no DB, no deploy); `venture/evidence/prototype-sessions.md` logs all 5 real sessions honestly (translated from Roman Urdu to English, clearly separating opinions from unrecorded click-by-click behaviour); my practice score and reflection are recorded; and `step-14-done` / `step-14-done-v2` is tagged and pushed.
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people ~1 *(shown during `INT-01`–`INT-05` sessions, `2026-12-22`–`2026-12-27`)* · total ___
+Hours: in class 0 · at home n/a (not logged) · with real people ~1 *(shown during `INT-01`–`INT-05` sessions, `2026-12-22`–`2026-12-27`)* · total n/a
 
 # Step 14 notes: The Prototype as a Prop
 

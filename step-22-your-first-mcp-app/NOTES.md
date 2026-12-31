@@ -1,7 +1,7 @@
 Done when: `venture/product/` provides the standard MCP App review screen (`ui://scopebrim/proposal-review.html`), complete text answer fallback, 32 KB payload budget guard, XSS-safe text escaping, host theme & keyboard/a11y support, `org:<orgId>:user:<userId>` draft store, server-checked hidden `submit_proposal_review` tool, and passing screen tests with zero secrets or PII.
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people 0 · total ___
+Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 # Step 22 notes: Your First MCP App: Approve in the Chat
 
@@ -17,9 +17,11 @@ Hours: in class 0 · at home ___ · with real people 0 · total ___
   - **Hidden screen-only tool (`submit_proposal_review`):** still calls `resolveTenantContext(..., "proposal:approve")` so a `viewer` calling it directly gets `403`.
 - **`venture/product/test/screens/mcp-app-screen.test.ts`** — 5 comprehensive suites verifying text parity, XSS escaping, 32 KB budget, hidden-tool role enforcement, and `org:user` draft isolation.
 
-> **Honest pending items (no fabricated screenshots):**
-> - Live staging deploy + `claude.png`, `chatgpt.png`, and `text.png` screenshots: **`[PENDING — requires staging deploy]`**.
-> - Full React + `@modelcontextprotocol/ext-apps` bundler step (`build:screens`): queued alongside Step 18+ live runtime package install so offline zero-key CI stays fast and free inside `$0–$20/mo`.
+- **`venture/product/src/mcp/apps-bridge.ts` & `src/index.ts` (`v0.2.1`, `2026-12-31`):** Registered `show_review_screen` and `ui://scopebrim/proposal-review.html` via `@modelcontextprotocol/ext-apps@^2.2.0` (`registerAppTool` + `registerAppResource`, MIME `text/html;profile=mcp-app`), implementing standard `window.parent.postMessage` (`ui/initialize`, `ui/notifications/tool-result`, `tools/call` → hidden `submit_proposal_review`) with DOM `textContent`-only rendering (zero `innerHTML`, `< 12 KB`).
+
+> **Live verification status (`2026-12-31`):**
+> - Live `v0.2.0` staging review screen verified in Claude Web (`docs/verification/browser/claude.png`).
+> - Fresh `v0.2.1` interactive MCP App screenshots (`claude.png` light/dark, `chatgpt.png`, `text.png`): **`[PENDING v0.2.1 staging deploy]`**.
 
 ## Dr. Gilsdorf grades (honest draft)
 - **Portability & text parity (9.6/10):** Standard MCP Apps API only, zero vendor-specific globals, complete text answer parity behind the screen.

@@ -26,9 +26,9 @@ Done when: ScopeBrim maps its controls honestly to SOC 2 + GDPR baseline (not ce
 
 | Criterion | Grade | Evidence |
 | --- | --- | --- |
-| Honest framework mapping & gaps | A | `framework-review.md` explicitly states **not certified** and sequences `G-01`–`G-06` |
-| Product controls built & isolated | A | `AdminAuditLog`, `generateMonthlyAccessReview()`, `runScheduledRetentionJob()` + owner-only cross-tenant tests |
-| Evidence-backed customer docs | A | Every claim in `security-page.md`, `subprocessors.md`, `questionnaire.md` cites repo files or marks `GAP` |
+| Honest framework mapping & gaps | 9.2/10 (A) | `framework-review.md` explicitly states **not certified** and sequences `G-01`–`G-06` |
+| Product controls built & isolated | 9.2/10 (A) | `AdminAuditLog`, `generateMonthlyAccessReview()`, `runScheduledRetentionJob()` + owner-only cross-tenant tests |
+| Evidence-backed customer docs | 9.2/10 (A) | Every claim in `security-page.md`, `subprocessors.md`, `questionnaire.md` cites repo files or marks `GAP` |
 | External auditor / live deploy | Incomplete (honest) | Pre-launch; required before accepting paid customer data |
 
 ## What I would do differently
@@ -37,8 +37,8 @@ Done when: ScopeBrim maps its controls honestly to SOC 2 + GDPR baseline (not ce
 
 ## Practice Questions
 
-- Practice: 11/11 (Domain 5, Trust: Security, Compliance and Honest Evidence — 5.2 Compliance and Enterprise Readiness)
-- Missed: none
+Practice: 11 of 11 (Domain 5, Trust: Security, Compliance and Honest Evidence — 5.2 Compliance and Enterprise Readiness)
+Missed: none
 
 ## Reflection
 

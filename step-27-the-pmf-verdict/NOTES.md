@@ -1,9 +1,10 @@
-Done when: `venture/docs/pmf-verdict.md` contains all 7 sections compared verbatim against Step 25's `metrics.md` targets, reports `0 of 0` Sean Ellis responses and effort test `not yet measurable (0 real pilot users; 0 pull observed)` honestly, includes the strongest case against and 3 diagnostic answers, commits to `RETURN TO IDEA STAGE / HOLD` with explicit reversal criteria, and leaves Defence 4 link marked pending at the top.
+Done when: `venture/docs/pmf-verdict.md` contains all 7 sections compared verbatim against Step 25's `metrics.md` targets, reports `0 of 0` Sean Ellis responses and effort test `not yet measurable (0 real pilot users; 0 pull observed)` honestly, includes the strongest case against and 3 diagnostic answers, commits to `RETURN TO IDEA STAGE / HOLD` with explicit reversal criteria, and links Defence 4 above.
 
 **Defence 4 video link (Milestone 4):** https://youtu.be/PvJWClHiTRI *(`3:32`, public / verified playable without sign-in)*
+**Second-AI independent review (`2026-12-31`, ChatGPT):** Logged verbatim in [`venture/docs/second-ai-review.md`](../venture/docs/second-ai-review.md) §3 (agreed with `RETURN TO IDEA STAGE / HOLD`).
 
 Route: On my own
-Hours: in class 0 · at home ___ · with real people 0 · total ___
+Hours: in class 0 · at home n/a (not logged) · with real people 0 · total n/a
 
 # Step 27 notes: The PMF Verdict
 
@@ -18,7 +19,7 @@ Hours: in class 0 · at home ___ · with real people 0 · total ___
   7. Decision: **`RETURN TO IDEA STAGE / HOLD`** with explicit reversal criteria to `LAUNCH`.
 - **`venture/docs/decision-log.md`** — Logged honest `RETURN TO IDEA STAGE / HOLD` decision (`Who decided: Me`).
 
-> **Honest pending items:** Second-AI ungraded review of `pmf-verdict.md` and Defence 4 video link are **`[PENDING]`**.
+> **Completed Milestone 4 items (`2026-12-31`):** Independent ChatGPT second-AI audit (`venture/docs/second-ai-review.md` §3) and public Defence 4 video (`https://youtu.be/PvJWClHiTRI`). Still open before flipping `HOLD`: `>=2` signed agency pilots, real cohort retention, and real paying firms (`0` today).
 
 ## How I Continue
 Finish the real fieldwork backlog (Step 12 discovery interviews → Step 14 prototype sessions → Step 26 live staging/prod deploy with ≥2 signed pilots & 3 measured cycles) before spending anything on Launch growth, while keeping synthetic technical/operational readiness moving cleanly.
@@ -39,5 +40,5 @@ Missed: none
 ## Reflection
 
 - What I learned: An honest PMF verdict compares real outcomes verbatim against Step 25's pre-committed targets without moving the goalposts, checks push vs. pull via the effort test, diagnoses missed targets (problem, product, or buyer), and hears the strongest case against traction before deciding. Returning to the Idea stage (`HOLD`) passes the MVP gate when argued from real evidence—far better than disguising weak or missing demand with small Sean Ellis samples or sign-up vanity metrics.
-- What was hard, and how I got past it: Recording `RETURN TO IDEA STAGE / HOLD` at Milestone 4 instead of projecting optimism—I left every Step 25 target unchanged, reported `0 of 0` Sean Ellis responses, kept the synthetic `0.80` autonomy baseline separated from real pilot data, documented the sceptical-investor critique and reversal criteria, and kept Defence 4 and the second-AI review marked `[PENDING]`.
-- What I will learn next on my own: Running the live Step 12/14 ScopeBrim discovery and prop-test sprint plus two signed non-friend pilots so I can replace `0` counts with real cohort retention, payment, referral, and push-vs.-pull evidence—and getting a read-only second-AI critique of `pmf-verdict.md` before recording Defence 4.
+- What was hard, and how I got past it: Recording `RETURN TO IDEA STAGE / HOLD` at Milestone 4 instead of projecting optimism—I left every Step 25 target unchanged, reported `0 of 0` Sean Ellis responses, kept the synthetic `0.80` autonomy baseline separated from real pilot data, documented the sceptical-investor critique and reversal criteria, ran an independent ChatGPT review (`second-ai-review.md` §3), and published Defence 4 (`https://youtu.be/PvJWClHiTRI`).
+- What I will learn next on my own: Turning the completed Step 12 interviews into `5` watch-only Step 14 sessions and `>=2` signed non-friend agency pilots so I can replace `0` counts with real cohort retention, payment, referral, and push-vs.-pull evidence.
